@@ -1,0 +1,249 @@
+# Carz Iraq — Architecture
+
+This document records the architectural decisions behind Carz Iraq and, just as importantly, the reasoning behind them. It is the single reference for "why does this project look the way it does" -- read it before adding a feature.
+
+## 1. What this phase is, and isn't
+
+Carz Iraq's brief was delivered as a long sequence of prompts describing, cumulatively, a complete two-application platform: a React Native/Expo mobile app (Customer + Dealer) and a planned Electron desktop app (Super Admin), sharing one Supabase backend, with full marketplace features (search, filters, favorites, comparison, realtime messaging, appointment booking, dealer inventory management, notifications) on top.
+
+That is substantially more than one foundation phase can respons­ibly implement end-to-end -- especially against a project with no live Supabase credentials to test real data flows against. Building all of it quickly would mean shipping a large volume of unreviewed, unvalidated code. This repository instead delivers what the first prompt explicitly asked for: **a complete, correct, tested foundation** that every later feature phase can build on cleanly, plus **one fully-wired vertical slice** (the customer home feed) proving the whole stack actually works end to end, not just in theory.
+
+Concretely, this phase delivers:
+
+- A complete, normalized PostgreSQL schema (27 tables) with Row Level Security on every table, validated by applying every migration to a real Postgres instance and running a scripted set of positive/negative authorization tests against it (see §16).
+- The full navigation skeleton for both mobile role areas (Customer, Dealer) plus a lightweight mobile Admin surface -- every screen exists and is reachable and correctly guarded, most rendering an honest "not built yet" placeholder rather than fabricated content.
+- The complete design system / UI primitive library (19 components), theme system (light/dark, red accent, semantic tokens), and localization architecture (English/Arabic, RTL/LTR), all real and reusable, not sketches.
+- Auth end-to-end: registration, login, logout, password reset, email verification, session persistence, role-based routing -- wired to real Supabase Auth calls (not mocked), and load-bearing tested via the compiled web build (see §16).
+- A documented, honest map (§17) of everything requested but not yet built, and why.
+
+What is deliberately **not** in this repository yet: the Electron Super Admin desktop app (a separate codebase with its own security model -- see §2), full customer search/filter/sort UI, dealer inventory CRUD with image upload, realtime chat UI, appointment booking UI, and platform analytics. The backend design supports all of these without further schema changes (that was one of the explicit goals), but their UI is future work.
+
+## 2. Two-client backend architecture
+
+```
+                    Supabase (single backend)
+                    Auth · PostgreSQL · Storage · Realtime
+                              │
+              ┌───────────────┴────────────────┐
+              │                                 │
+     React Native + Expo                    Electron (planned)
+     Customer + Dealer                      Super Admin
+```
+
+Both clients talk to the same Supabase project through the public anon key and are authorized identically: a JWT identifying the signed-in user, checked against role/ownership by **Row Level Security policies that live in the database**, not in either client. This is the property that makes "add a second client later" safe: nothing about Electron's eventual arrival requires touching the schema, RLS policies, or the mobile app, because authorization was never client-specific to begin with. A dealer role reading `cars` is authorized the same way whether the request came from the RN app or a hypothetical Electron session using the same Supabase JS client.
+
+The Electron Super Admin app is **not implemented in this repository.** It was scoped in later prompts as a separate project ("The Electron application is a separate project," "must not use React Native") with its own concerns (main/preload/renderer process isolation, `contextIsolation: true`, `nodeIntegration: false`, no bundled service-role key, its own design-system port). Starting that codebase inside this mobile-app foundation phase would mean either half-building it or diluting focus from finishing the mobile foundation properly; it's recorded here as the next major, separately-scoped piece of work, not attempted.
+
+In the meantime, the mobile app's `(admin)` route group (§4) gives `ADMIN`/`SUPER_ADMIN` a minimal moderation surface reachable from a phone, since the backend already supports it at zero extra cost.
+
+**Role model note:** early prompts specified five roles (`SUPER_ADMIN`, `ADMIN`, `DEALER_OWNER`, `DEALER_STAFF`, `CUSTOMER`); a later prompt framed the model around four, mapping `SUPER_ADMIN` to the desktop app and the rest to mobile. Both are honored: the database keeps all five (`ADMIN` is a genuine intermediate moderation tier -- listing/report review -- distinct from `SUPER_ADMIN`'s platform-level authority over billing plans, users, and system settings), and the client-routing question ("which app do you land in") is answered by role, with `ADMIN` and `SUPER_ADMIN` both using the mobile admin surface for now and `SUPER_ADMIN` gaining the Electron app once it exists. Nothing about this is hard to change later -- it's an enum and a routing function (`roleToAppArea` in `src/constants/roles.ts`).
+
+## 3. Project structure
+
+```
+app/                 Expo Router routes -- see §4
+src/
+├── components/
+│   ├── ui/            Design-system primitives (Button, Input, Card, Dialog, ...)
+│   ├── common/         Screen-level composites (Screen, LoadingState, QueryBoundary, ...)
+│   └── cars/            Domain components not generic enough for ui/ (CarCard)
+├── features/          One folder per domain; React Query hooks that call services/
+├── services/            *.service.ts -- the ONLY files that import `supabase` for data access
+├── lib/
+│   ├── supabase/         The one Supabase client + secure session storage adapter
+│   ├── query/             QueryClient + the query-key factory
+│   └── storage/           Storage bucket URL resolution helpers
+├── stores/              Zustand: auth session, locale, theme, search filters, toasts
+├── schemas/              Zod schemas, one per form, exported alongside their inferred type
+├── types/                database.types.ts (schema mirror) + one file per domain re-exporting from it
+├── constants/            Enums mirrored from the DB, design tokens, app-wide constants
+├── hooks/                useAuth-adjacent hooks, theme/locale sync
+├── i18n/                 en/ar resources + RTL sync logic
+├── config/               env.ts -- validated environment access
+└── utils/                cn(), currency formatting, error normalization
+```
+
+**Why a `services/` layer separate from `features/`:** `services/*.service.ts` functions are plain async functions that take/return domain types and are the only code that imports `supabase` directly. `features/*/useX.ts` wraps them in `useQuery`/`useMutation`. This means: (a) no component ever imports `supabase` directly -- data access is swappable/testable independently of React; (b) the same service function could be reused from a non-React context (an Edge Function, a script) without change. This mirrors the "keep business logic outside UI components" and "centralize validation schemas" requirements running through every phase of the spec.
+
+Route files (`app/**`) are intentionally thin: they compose `features/` hooks and `components/`, never call `services/` or `supabase` directly.
+
+## 4. Navigation architecture
+
+Expo Router (file-based) with four top-level route groups: `(auth)`, `(customer)`, `(dealer)`, `(admin)`, each with its own nested layout. Tab navigators (`(tabs)/`) are nested inside `(customer)` and `(dealer)` for the primary 5-item bottom nav each role gets; `(admin)` is a flat Stack (no tabs) since it's a secondary, moderation-focused surface, not a primary daily-use area.
+
+```
+app/
+├── _layout.tsx        Root: providers, Stack.Protected role gating (below)
+├── index.tsx           Picks *which* protected group an authenticated user lands in
+├── (auth)/              login, register, forgot-password, verify-email
+├── (customer)/(tabs)/   home, search, favorites, messages, profile
+│   ├── cars/[id], showrooms/[id], compare, appointments/, settings/
+├── (dealer)/(tabs)/     dashboard, inventory, messages, appointments, profile
+│   ├── cars/create, cars/[id], cars/[id]/edit, showroom/, analytics/, settings/
+└── (admin)/             dashboard (hub), users, dealers, showrooms, cars, reports,
+                          appointments, settings (flat, no tabs)
+```
+
+### Root gating: `Stack.Protected`
+
+`app/_layout.tsx` gates each role group with Expo Router's `Stack.Protected`:
+
+```tsx
+<Stack.Protected guard={!isAuthenticated}>
+  <Stack.Screen name="(auth)" />
+</Stack.Protected>
+<Stack.Protected guard={isAuthenticated && appArea === 'customer'}>
+  <Stack.Screen name="(customer)" />
+</Stack.Protected>
+// ...same for (dealer), (admin)
+```
+
+This was a deliberate revision from an earlier draft that put a manual `if (!isAuthenticated) return <Redirect ... />` check independently in _every_ group's `_layout.tsx`. That pattern compiles and looks reasonable, but **caused a real, reproducible infinite redirect loop** when validated (see §16) -- two independent layouts each re-deriving "am I allowed here" from the same auth state, each issuing its own `<Redirect>`, can race. `Stack.Protected` centralizes the decision in one place and is expo-router's own mechanism for exactly this pattern; group layouts are now plain (no auth logic). `app/index.tsx` still exists because `Stack.Protected` only answers "can you see this group," not "which of several valid groups should an authenticated user be sent to" -- that role→destination mapping stays in one function, `roleToAppArea()`.
+
+**This is a UX convenience, not the security boundary.** Even if every guard here were deleted, a dealer session still could not read another showroom's data, because Supabase RLS enforces that at the database level regardless of which screen the client thinks it's showing (§6, §7).
+
+### Route naming and deep linking
+
+Route segments use plain nouns (`cars`, `showrooms`, `appointments`, `conversations`, `settings`), matching the "predictable route naming" requirement. The app scheme (`carziraq://`) plus Expo Router's automatic linking config means every dynamic route (`cars/[id]`, `showrooms/[id]`) is already deep-link-addressable; no additional linking configuration was needed.
+
+### What's scaffolded vs. built
+
+Every screen in the tree above exists, is correctly role-guarded, and is either a real, data-wired screen or an explicit `PlaceholderScreen` (icon + title + "will be built in a later phase" -- never fabricated content). Real, end-to-end-wired screens: login, register, forgot-password, verify-email, the customer home feed (list of published cars from Supabase), car detail, settings (language/theme), and both customer/dealer profile screens (with working logout). Routes named in later prompts but not yet in this tree (`conversations/[id]`, `notifications`, `appointments/[id]`, `settings/language`, `settings/currency`, `settings/account`, dealer `showroom/edit`, `showroom/branches`, `staff/`) are recorded here as the next additions to the same pattern, not built speculatively ahead of their features.
+
+## 5. Authentication & session architecture
+
+Supabase Auth, email/password, is the only identity provider. The architecture supports adding OAuth providers later without restructuring: `src/services/auth.service.ts` wraps every `supabase.auth.*` call, so a new provider is new functions in one file plus new UI, not a new session model.
+
+```
+src/lib/supabase/client.ts        One client for the whole app (never created ad hoc)
+src/lib/supabase/secure-store.ts  LargeSecureStore: encrypted session persistence (below)
+src/stores/authStore.ts           Zustand: the raw session (client state)
+src/features/auth/useProfile.ts   TanStack Query: the `profiles` row (server state)
+src/features/auth/useAuth.ts      Combines both into { isLoading, isAuthenticated, role, ... }
+src/features/auth/useInitializeAuth.ts  Mounted once in the root layout: restores + subscribes
+```
+
+**Why session (Zustand) and profile (TanStack Query) are deliberately different stores:** the session is push-driven client state (Supabase tells us when it changes via `onAuthStateChange`); the profile is server data with its own cache/staleness/refetch semantics. Folding the profile into Zustand would mean hand-rolling cache invalidation TanStack Query already does correctly, and would violate the repeatedly-stated "don't duplicate server state in Zustand" requirement.
+
+**Session persistence (`LargeSecureStore`):** Supabase's session blob (access + refresh token + user) routinely exceeds `expo-secure-store`'s ~2KB per-value limit. The adapter keeps the encrypted blob in `AsyncStorage` (no size limit) with the AES-256 key itself in `SecureStore` (well under the limit) -- this is the pattern Supabase's own Expo guide documents, not a custom scheme. Passwords are never stored client-side at any point; only the post-auth session token pair is persisted, encrypted at rest.
+
+**Loading-state discipline:** `useAuth().isLoading` is true until _both_ the initial `getSession()` call has resolved _and_, if a session exists, the profile has loaded -- so role-based redirects never fire on a still-unknown role, and no protected screen is reachable before the auth decision completes (`app/index.tsx` renders a loading screen, never a flash of the wrong dashboard).
+
+**Profile creation and role assignment happen in the database, not the client.** `handle_new_user()` (a trigger on `auth.users` insert) creates the `profiles` row automatically; it reads an optional `role` out of signup metadata but only ever honors `CUSTOMER` or `DEALER_OWNER` -- `ADMIN`/`SUPER_ADMIN` cannot be requested at signup no matter what the client sends, because the trigger's own logic rejects anything else back to `CUSTOMER`. A second trigger, `prevent_role_self_escalation()`, blocks any later `UPDATE` that changes `role` unless the actor already is an admin -- so even if a client-side bug tried to `UPDATE profiles SET role = 'ADMIN'` on the user's own row (which RLS otherwise permits for self-updates), the database rejects it. The initial `SUPER_ADMIN` account is provisioned by direct database access (a migration, the SQL editor, or a trusted server context) -- there is intentionally no "become super admin" path through the app at all. See `supabase/migrations/20260816090200_roles_and_profiles.sql`.
+
+**Account status.** `profiles.status` (`ACTIVE | PENDING | SUSPENDED | DEACTIVATED`) is centrally enforced the same way: a user may self-deactivate (`ACTIVE → DEACTIVATED`), but every other transition -- including undoing a suspension -- requires an admin, enforced by `prevent_profile_status_abuse()`, the same trigger pattern as role escalation.
+
+## 6. Role & authorization architecture
+
+Five roles (`SUPER_ADMIN`, `ADMIN`, `DEALER_OWNER`, `DEALER_STAFF`, `CUSTOMER`), stored as a Postgres enum, with a companion `roles` lookup table holding localized display metadata (admin UIs can list roles without hardcoding labels). See §2 for the two-client mapping.
+
+Authorization is enforced in layers, and **only the last layer is trusted**:
+
+```
+Frontend UI (hide what a role can't use)      -- UX only
+      ↓
+Navigation guards (Stack.Protected)            -- UX only
+      ↓
+Supabase RLS policies                          -- the real boundary
+      ↓
+Database constraints / triggers                -- the last line of defense
+```
+
+Every table has RLS enabled with an explicit policy set (see `docs/DATABASE.md` §6 for the full matrix); there is no table a client can read or write without an applicable policy. Ownership is never taken from a client-supplied ID: policies re-derive it from `auth.uid()` through actual foreign-key relationships. For example, "does this dealer own this showroom" is answered by a policy joining `showrooms → dealers` on `dealers.owner_id = auth.uid()`, not by trusting a `dealer_id` the client sent. The reusable predicates this relies on (`is_admin()`, `is_showroom_member()`, `manages_showroom()`, ...) live in `supabase/migrations/20260816090900_rls_helpers.sql` and are `SECURITY DEFINER` with a locked `search_path` -- see that file's header comment for why (avoiding RLS-checking-RLS recursion and search-path hijacking).
+
+Dealer staff are **not** simply "a dealer" -- `showroom_staff` membership is checked per-showroom, and staff never inherit owner-only actions (branch/staff management, showroom deletion) purely by having the `DEALER_STAFF` role; `manages_showroom()` requires either dealer ownership or an `ACTIVE` `MANAGER`-level staff row.
+
+## 7. Supabase integration strategy
+
+- **Auth:** email/password now; the client-side surface (`auth.service.ts`) is provider-agnostic enough to add OAuth later without touching callers.
+- **Database:** see `docs/DATABASE.md`. One schema, `public`, no per-tenant schemas (unnecessary complexity for this scale).
+- **Storage:** four public-read buckets (`avatars`, `showroom-images`, `car-images`, `car-videos`), each with a `{owning_id}/{filename}` path convention and RLS-equivalent storage policies checking ownership through the _same_ helper predicates used for table RLS (`is_showroom_member()`, etc.) -- see `supabase/migrations/20260816091100_storage.sql`. Public-read was a deliberate choice: listing photos and avatars are meant to be seen by anyone browsing the marketplace, so a signed-URL scheme would add friction without adding real privacy.
+- **Realtime:** deliberately not used yet. It's reserved for chat messages and notifications (both explicitly called out across the prompts as the right use cases), scoped per-conversation/per-user when built, not a blanket subscription. "Do not use realtime unnecessarily" was explicit and is honored by not adding a subscription with no consumer yet.
+- **Edge Functions:** none exist yet because nothing in the current scope needs server-side-only logic that RLS can't express. The natural first candidates once building the relevant features are: payment-webhook verification (`payments` are RLS-locked to read-only for clients precisely because writing them needs a trusted server context), and privileged notification fan-out. Documented, not built ahead of need.
+- **Service-role key:** never referenced anywhere in this repository. Only `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` exist as environment variables (see `.env.example`'s header comment for why the anon key is safe to ship and the service key never is).
+
+## 8. Database
+
+Full reference: [`docs/DATABASE.md`](DATABASE.md). Summary: 27 tables across identity, dealer/showroom, vehicle catalog, customer activity, messaging, appointments, notifications/reports, billing, and audit logging, all normalized (no "everything in one JSON column"), all UUID-keyed, all RLS-protected, validated against a real Postgres 16 instance (§16) rather than merely written and hoped-correct.
+
+## 9. Shared component strategy (design system)
+
+19 primitives in `src/components/ui/` (Button, Input, TextArea, Select, Checkbox, Switch, Card, Badge, Avatar, Dialog, Modal, BottomSheet, Tabs, Separator, Skeleton, Spinner, EmptyState, Alert, Toast), all built on React Native core + NativeWind + `class-variance-authority` for variants -- **zero additional UI libraries**. Select and BottomSheet (native platforms have no `<select>`) are backed by the Modal primitive rather than a third-party sheet library; Toast is a Zustand-backed store + one root-mounted renderer rather than a notification library. This was a deliberate build-vs-install call: every one of these is small enough to own outright, and owning them means they share the same tokens, the same RTL behavior, and the same accessibility patterns by construction, not by convention across separate packages.
+
+Composite, screen-shaped patterns live in `src/components/common/`: `Screen` (safe-area + background wrapper every route uses), `LoadingState`/`ErrorState`/`EmptyState`/`RetryButton`, and `QueryBoundary` -- a single component that takes any TanStack Query result and renders the correct one of loading/error/empty/success, so "every data-driven screen supports loading/success/empty/error/retry" is enforced by using the component, not re-implemented per screen.
+
+Domain components that aren't generic enough for `ui/` (a `CarCard`, eventually `ShowroomCard`, spec/feature-list renderers) live in their own `src/components/<domain>/` folder, reusable across every screen that needs that card (home feed, search results, favorites, dealer inventory, admin moderation) -- one implementation, not five.
+
+## 10. Theme strategy
+
+CSS-variable-driven semantic tokens (`global.css` defines `--primary`, `--background`, `--foreground`, `--card`, `--muted`, `--border`, `--destructive`, `--success`, `--warning`, `--info`, ... as RGB triplets; `tailwind.config.js` maps them to `bg-primary`, `text-muted-foreground`, etc. via `rgb(var(--x) / <alpha-value>)`, which also makes opacity modifiers like `bg-primary/10` work correctly). This is the same mechanism shadcn/ui uses on web, adapted to NativeWind. A component writes `className="bg-card text-foreground"` once; it never writes `dark:` variants for color, because the _token_ changes value between light and dark, not the utility class.
+
+**Red is a deliberately scoped accent**, not a coat of paint: it's the value of `--primary` and is used only where the spec calls for it (primary buttons, active nav/tab state, selected filters, links, favorite-active state). One color-related nuance worth recording: `--destructive` (delete/reject actions) is a _different_, cooler red (rose, `#BE123C`/`#F43F5E`) from `--primary`'s warmer red (`#DC2626`/`#EF4444`) -- both are legitimately "red," but a brand this red-forward needs its danger color visually distinguishable from its primary-action color, or a "Delete listing" button and a "Book appointment" button look identical. See the comment at the top of `global.css`.
+
+Dark mode is `darkMode: 'class'` (manually controlled, not the OS-following `media` strategy) so the user can override the OS choice, matching the explicit "Support System / Light / Dark" requirement. The chosen preference persists in `themeStore` (Zustand + AsyncStorage) and is pushed into NativeWind's own runtime color scheme by `useThemeSync()` on every app start -- NativeWind doesn't persist a manual override across restarts on its own, so this store is the actual source of truth. A small number of native props can't consume CSS variables at all (an SVG icon's `color` prop, `ActivityIndicator`'s `color`, `Switch`'s `trackColor`) -- for exactly those, `src/constants/theme-colors.ts` is a hand-kept JS mirror of the same tokens, read through `useThemeColor()`. Everywhere else, className is the only styling mechanism.
+
+Deferred, deliberately: custom typography (a real font family via `expo-font`). System fonts (San Francisco / Roboto) are used for now; adding a font is a self-contained follow-up that didn't need to gate the rest of the foundation.
+
+## 11. Localization strategy
+
+i18next + react-i18next, two full resource files (`src/i18n/en/common.ts`, `src/i18n/ar/common.ts`, ~145 keys each, kept in parity by `npm run i18n:check`, which fails the build if either file has a key the other doesn't). No user-facing string is hardcoded in a component; every one goes through `t('namespace.key')`. Resources are plain typed TS objects (not JSON), which gives `t()` autocomplete and compile-time key checking via `src/i18n/i18next.d.ts`'s module augmentation.
+
+RTL is genuinely wired, not cosmetic:
+
+- `syncRtlDirection()` (`src/i18n/rtl.ts`) calls `I18nManager.allowRTL`/`forceRTL` and reloads the app (`expo-updates`) when the selected language's direction doesn't match the current layout direction -- React Native cannot re-flow an already-mounted tree from LTR to RTL without a fresh JS load.
+- `useLocaleSync()` runs this once at startup against the _persisted_ language choice, so a user who chose Arabic on a previous session gets correct RTL from cold start, not just after manually switching languages again.
+- Most components need no RTL-specific code at all: React Native's Yoga layout engine mirrors `flexDirection: 'row'` and physical `margin/padding-left/right` automatically once `I18nManager.isRTL` is true. The convention for the cases that do need explicit control is to prefer logical Tailwind utilities (`ms-*`/`me-*`/`ps-*`/`pe-*`/`text-start`/`text-end`) over physical ones (`ml-*`/`mr-*`/`text-left`).
+
+Architecture supports adding Kurdish Sorani (or any language) by adding one entry to `SUPPORTED_LANGUAGES`/`LANGUAGE_META` and one new resource file -- no other file changes, per the explicit "don't restructure to add a language later" requirement.
+
+## 12. State management & data-fetching strategy
+
+**Zustand is for client state that doesn't belong to the server:** the auth session snapshot, locale/theme preference, ephemeral search-filter selection, and the toast queue. **TanStack Query is for everything that comes from Supabase:** profile, cars, showrooms, and (as each feature is built) favorites, appointments, conversations, notifications. Nothing is duplicated between the two -- this was checked deliberately at each store (see §5 for why session/profile are split the way they are).
+
+Query key conventions are centralized in `src/lib/query/keys.ts` (a factory, e.g. `queryKeys.cars.list(filters)`, `queryKeys.cars.detail(id)`) specifically so cache invalidation after a mutation can target "every cars list query, regardless of filters" reliably, rather than every hook inventing its own array shape.
+
+## 13. Validation strategy
+
+Zod schemas in `src/schemas/`, one file per form (`auth`, `profile`, `dealer`, `showroom`, `car`, `appointment`, `report`), each exporting both the schema and its inferred TS type, wired to forms via `@hookform/resolvers/zod`. This is the first line of validation; the database's own `CHECK` constraints and `NOT NULL`s are the second, independent of whether the client validated correctly (`price_amount >= 0`, `rating BETWEEN 1 AND 5`, enum-typed status columns, etc. -- see `docs/DATABASE.md` §5).
+
+## 14. Error-handling strategy
+
+`src/utils/errors.ts` defines one `AppError` shape (`code` + a safe, human `message` + the original error preserved only in `cause` for logging) and `toAppError()`, which normalizes anything thrown -- a Postgrest error, an Auth error, a Storage error, a bare network failure -- into it. Postgres error codes get specific, friendly messages where it's safe to be specific (`23505` unique violation → "That value is already in use"; `42501` → "You don't have permission to do that") and a generic message otherwise; the raw technical error is never shown to a user, only logged in `__DEV__`.
+
+`QueryBoundary` (§9) is the single place loading/error/empty/success wiring is written; `ErrorBoundary` (a class component mounted once at the root) is the separate last-resort net for render-time crashes that never go through a query function at all -- these solve different problems and neither substitutes for the other.
+
+## 15. Security summary
+
+- RLS on every table, enforced at the database, not the client (§6).
+- No privileged secret ever appears in client code, an env var shipped to the client, or committed to the repo -- see `.env.example`'s header.
+- Session tokens are encrypted at rest on-device (§5); passwords are never stored client-side.
+- Role and account-status changes are guarded by database triggers independent of RLS's row-level checks, specifically to close the "I can update my own row, so I can update my own role" gap RLS alone doesn't close (§5).
+- The vehicle listing lifecycle (`DRAFT → PENDING_REVIEW → APPROVED/REJECTED → PUBLISHED → RESERVED → SOLD → ARCHIVED`) is enforced by a trigger validating the _transition itself_ against an explicit allow-list, on top of RLS validating _who_ may attempt it -- a dealer cannot self-approve a listing by any client-side manipulation, verified directly (§16 below).
+- Every administrative action that changes state (dealer verification, showroom approval, listing approve/reject, report resolution, role/status changes) writes an immutable row to `audit_logs`, itself admin-read-only and insertable only through `SECURITY DEFINER` functions, never a direct client insert.
+
+## 16. Verification performed
+
+Everything in this repository was validated, not just written:
+
+- **Every SQL migration** was applied, in order, to a real local Postgres 16 instance (with a minimal stand-in for Supabase's `auth`/`storage` schemas and roles) -- not just checked for syntax by eye.
+- **A scripted positive/negative authorization test** simulated a customer, a dealer, and an admin as distinct authenticated Postgres sessions (via `SET ROLE authenticated; SET request.jwt.claim.sub = '<uuid>'`) and confirmed: a customer cannot self-promote to admin; a dealer cannot self-approve their own listing; a customer cannot see another showroom's `PENDING_REVIEW` listing; the same listing becomes visible the moment it's published; favoriting/messaging correctly update denormalized counters via trigger; a dealer can read a conversation with a customer but not that customer's unrelated favorites; an invalid status transition (`PUBLISHED → DRAFT`) is rejected; an anonymous (unauthenticated) session can read a published listing. This caught one real bug before it shipped: the role/status/verification "self-escalation guard" triggers, as first written, blocked _any_ context with no `auth.uid()` -- including the trusted direct-database context needed to ever bootstrap the first admin. Fixed by treating a `NULL auth.uid()` (only possible for direct database access, never for an authenticated end-user request) as trusted.
+- **`npx tsc --noEmit`, ESLint, and Prettier all pass with zero errors** across the whole codebase.
+- **A full production web export (`expo export --platform web`) was built and served**, and driven with a headless browser to confirm the app actually renders -- not just compiles. This caught a second real bug: the original per-route-group manual `<Redirect>` guards (§4) produced a genuine infinite navigation loop, reproduced and confirmed via a real Expo dev server (ruling out a test-harness artifact) before being fixed by switching to `Stack.Protected`. The corrected build was re-verified the same way and settles cleanly.
+- Native platforms (iOS/Android, the actual target) were **not** verified on a live device/simulator in this environment -- there is no device or simulator available here. Everything checked above (schema, RLS, compilation, bundling, and the redirect-loop fix, which is pure JS routing logic, not web-specific) applies equally to native. What's specifically unverified on-device: real touch interactions, on-device dark-mode switching, and native-only APIs (SecureStore, haptics) behaving as expected outside a browser shim.
+
+## 17. What's requested but not yet built
+
+Recorded honestly rather than silently dropped. All of these are additive to the current foundation -- none require schema or architecture changes to start.
+
+- **Electron Super Admin desktop app** -- a separate codebase (§2); not started.
+- **Full customer discovery UI** -- search input with debouncing/suggestions, the filter bottom sheet (brand/model/price/year/mileage/condition/body/fuel/transmission/color/location/showroom), sort options, pagination/infinite scroll. The service layer (`cars.service.ts`) already supports filtered, sorted, paginated queries against real indexes (`docs/DATABASE.md` §7); only the UI is missing.
+- **Favorites & comparison UI** -- the `favorites`, `comparisons`, `comparison_items` tables and their RLS exist and were exercised in testing (§16); the screens are placeholders.
+- **Realtime chat UI** -- `conversations`/`messages` (with `message_type`, edit/delete-for-sender, read receipts) exist and are RLS-protected; the Realtime subscription and chat screen are not built.
+- **Appointment booking UI** -- `appointments` exists with RLS; branch/time-slot selection, availability calculation, and the confirm/reject/reschedule dealer flow are not built.
+- **Dealer inventory management** -- listing creation/edit forms, image upload with reordering/primary-image selection, showroom/branch/staff management screens. The storage buckets, RLS, and lifecycle trigger are ready; the multi-step forms are not built.
+- **Notifications UI** -- the `notifications` table, server-side (trigger-driven) creation, and RLS are built and exercised in testing; the notification center screen and push-token architecture are not built.
+- **Platform analytics, subscriptions/payments UI** -- the underlying tables (`subscription_plans`, `subscriptions`, `payments`) exist; no UI, no payment gateway integration (explicitly out of scope until a gateway is chosen).
+
+## 18. College-project notes
+
+Every requirement in the "college project requirements" section of the brief -- requirements analysis, database design, auth, authorization, CRUD groundwork, search-readiness, file storage, realtime-readiness, notifications-readiness, validation, security, responsive/RTL UI, localization, error handling, and a maintainable architecture -- is represented in this foundation either as working code or as a documented, schema-ready plan. The one deliberate omission relative to "enterprise" scope is a formal automated test suite (unit/integration tests with a runner like Jest); the SQL-level authorization tests in §16 exist and were genuinely run, but as a one-off validation script rather than a committed, repeatable test suite -- adding one (`jest-expo` is already compatible with this Expo SDK) is a natural next step once feature screens exist to test.

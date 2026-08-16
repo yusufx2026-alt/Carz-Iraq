@@ -1,0 +1,10 @@
+node_modules
+.expo
+dist
+web-build
+android
+ios
+*.lock
+package-lock.json
+supabase/.branches
+supabase/.temp
