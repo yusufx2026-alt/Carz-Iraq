@@ -13,6 +13,8 @@ import { useLocaleSync } from '@/hooks/useLocaleSync';
 import { queryClient } from '@/lib/queryClient';
 import { AccessDeniedPage } from '@/pages/AccessDeniedPage';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { DealerDetailsPage } from '@/pages/DealerDetailsPage';
+import { DealersPage } from '@/pages/DealersPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { UserDetailsPage } from '@/pages/UserDetailsPage';
@@ -48,7 +50,8 @@ function RootGate() {
         <Route index element={<DashboardPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="users/:userId" element={<UserDetailsPage />} />
-        <Route path="dealers" element={<PlaceholderPage title={t('nav.dealers')} />} />
+        <Route path="dealers" element={<DealersPage />} />
+        <Route path="dealers/:dealerId" element={<DealerDetailsPage />} />
         <Route path="vehicles" element={<PlaceholderPage title={t('nav.vehicles')} />} />
         <Route path="appointments" element={<PlaceholderPage title={t('nav.appointments')} />} />
         <Route path="reports" element={<PlaceholderPage title={t('nav.reports')} />} />

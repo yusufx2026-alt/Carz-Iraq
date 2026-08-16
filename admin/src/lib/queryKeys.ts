@@ -21,4 +21,19 @@ export const queryKeys = {
     activity: (userId: string) => ['users', userId, 'activity'] as const,
     relations: (userId: string) => ['users', userId, 'relations'] as const,
   },
+  dealers: {
+    all: () => ['dealers'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['dealers', 'list', filters ?? {}] as const,
+    stats: () => ['dealers', 'stats'] as const,
+    detail: (dealerId: string) => ['dealers', 'detail', dealerId] as const,
+    showrooms: (dealerId: string) => ['dealers', dealerId, 'showrooms'] as const,
+    branches: (showroomIds: string[]) => ['dealers', 'branches', showroomIds] as const,
+    staff: (showroomIds: string[]) => ['dealers', 'staff', showroomIds] as const,
+    vehicleCounts: (showroomIds: string[]) => ['dealers', 'vehicle-counts', showroomIds] as const,
+    appointmentCounts: (showroomIds: string[]) =>
+      ['dealers', 'appointment-counts', showroomIds] as const,
+    activity: (dealerId: string, showroomIds: string[]) =>
+      ['dealers', dealerId, 'activity', showroomIds] as const,
+  },
 } as const;

@@ -2,7 +2,7 @@
 
 The Super Admin console for Carz Iraq: an Electron + React + TypeScript desktop app for platform-wide administration, sharing the same Supabase backend as the mobile app (`../`) but built and run as a completely separate package.
 
-> **Status: foundation + User Management.** The secure Electron shell, auth, layout, and design system are built and verified; the only fully-wired feature is platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate). Dealer/Showroom management and Vehicle moderation -- the next two scoped phases -- are not started. See [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
+> **Status: foundation + User Management + Dealer/Showroom Management.** The secure Electron shell, auth, layout, and design system are built and verified. Two features are fully wired: platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate) and dealer/showroom management (verification statistics, search/filter/sort/paginate, a dealer detail view with showrooms/branches/staff/vehicle and appointment counts/activity, and approve/reject/suspend/reactivate for both dealers and showrooms). Vehicle moderation -- the next scoped phase -- is not started. See [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
 
 ## Technology stack
 
@@ -67,21 +67,27 @@ src/
 │   ├── ui/               Design-system primitives (Button, DataTable, ConfirmDialog, ...)
 │   ├── layout/            Sidebar, Header, AppLayout
 │   ├── common/            QueryBoundary
-│   └── users/             Role/status badges, avatar -- domain components for the Users feature
+│   ├── users/             Role/status badges, avatar -- domain components for the Users feature
+│   └── dealers/           Verification/showroom-status badges -- domain components for the Dealers feature
 ├── features/
 │   ├── auth/               useAuth, useLogin, useLogout, useInitializeAuth, useProfile
 │   ├── dashboard/          useDashboardStats
-│   └── users/               useUsers, useUser, useUserStatistics, useUserActivity,
-│                            useUserRelations, useSuspendUser, useReactivateUser
+│   ├── users/               useUsers, useUser, useUserStatistics, useUserActivity,
+│   │                        useUserRelations, useSuspendUser, useReactivateUser
+│   └── dealers/             useDealers, useDealerStatistics, useDealer, useDealerShowrooms,
+│                            useShowroomBranches, useShowroomStaff, useDealerVehicleCounts,
+│                            useDealerAppointmentCounts, useDealerActivity,
+│                            useDealerVerificationMutations, useShowroomStatusMutations,
+│                            useSetBranchActive
 ├── services/               *.service.ts -- the only files that call supabase.from(...) directly
 ├── lib/                    supabase.ts, secureStorageAdapter.ts, queryClient.ts, queryKeys.ts
 ├── stores/                 Zustand: auth session, toast queue
 ├── schemas/                Zod validation schemas
-├── types/                   database.types.ts (copy of the mobile app's), profile.ts, electron.d.ts
+├── types/                   database.types.ts (copy of the mobile app's), profile.ts, dealer.ts, electron.d.ts
 ├── constants/               roles, languages
 ├── hooks/                   useDebouncedValue, useLocaleSync
 ├── i18n/                    en.ts / ar.ts resources, RTL sync
-├── pages/                   Login, Dashboard, Users, UserDetails, AccessDenied, Placeholder
+├── pages/                   Login, Dashboard, Users, UserDetails, Dealers, DealerDetails, AccessDenied, Placeholder
 ├── App.tsx                  RootGate -- the single auth/role navigation decision point
 └── main.tsx                 Renderer entry point
 ```
