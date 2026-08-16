@@ -1,8 +1,17 @@
 # Carz Iraq
 
-A mobile car marketplace for the Iraqi market, connecting customers with verified dealers and showrooms. Built as a final college project to demonstrate production-quality software engineering: role-based auth, a normalized PostgreSQL schema with Row Level Security as the real authorization boundary, offline-friendly client architecture, localization (English/Arabic, LTR/RTL), and a shadcn-inspired design system.
+A car marketplace for the Iraqi market, connecting customers with verified dealers and showrooms -- a mobile app (Customer + Dealer) and a desktop Super Admin console, sharing one Supabase backend. Built as a final college project to demonstrate production-quality software engineering: role-based auth, a normalized PostgreSQL schema with Row Level Security as the real authorization boundary, offline-friendly client architecture, localization (English/Arabic, LTR/RTL), and a shadcn-inspired design system.
 
-> **Project status: foundation.** This repository currently contains the architecture, database schema, design system, navigation skeleton, and one fully-wired vertical feature slice (the customer home feed) -- not the complete marketplace. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what's built versus what's planned, and why.
+> **Project status: foundation.** This repository contains the architecture, database schema, design system, navigation skeleton, and one fully-wired vertical feature slice per app (the mobile customer home feed; the desktop user-management module) -- not the complete marketplace. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what's built versus what's planned, and why.
+
+This is two independent apps in one repository:
+
+| App                                      | Path                       | Stack                   |
+| ---------------------------------------- | -------------------------- | ----------------------- |
+| Mobile (Customer + Dealer, mobile Admin) | repo root (`app/`, `src/`) | React Native + Expo     |
+| Super Admin desktop                      | [`admin/`](admin/)         | Electron + React + Vite |
+
+They share the Supabase backend (`supabase/migrations/`) and a copy of the generated database types, but are built, linted, and run completely independently -- see [`admin/README.md`](admin/README.md) for the desktop app specifically. The rest of this file covers the mobile app.
 
 ## Technology stack
 
@@ -90,6 +99,10 @@ supabase/
 docs/
 ├── ARCHITECTURE.md      Full architecture record -- read this first
 └── DATABASE.md           Entity/relationship reference, lifecycle diagrams, RLS matrix
+
+admin/                  Super Admin desktop app -- separate package, see admin/README.md
+├── electron/             main.ts, preload.ts (secure IPC bridge)
+└── src/                  Same shape as the mobile src/ (components, features, services, ...)
 ```
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the reasoning behind each of these choices, and [`docs/DATABASE.md`](docs/DATABASE.md) for the full schema reference.

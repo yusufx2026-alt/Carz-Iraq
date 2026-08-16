@@ -1,6 +1,8 @@
 node_modules
 .expo
 dist
+dist-electron
+release
 web-build
 android
 ios

@@ -1,0 +1,97 @@
+# Carz Iraq -- Super Admin (desktop)
+
+The Super Admin console for Carz Iraq: an Electron + React + TypeScript desktop app for platform-wide administration, sharing the same Supabase backend as the mobile app (`../`) but built and run as a completely separate package.
+
+> **Status: foundation + User Management.** The secure Electron shell, auth, layout, and design system are built and verified; the only fully-wired feature is platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate). Dealer/Showroom management and Vehicle moderation -- the next two scoped phases -- are not started. See [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
+
+## Technology stack
+
+| Layer              | Choice                                                                                 |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| Shell              | Electron (secure: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`) |
+| Renderer           | React 19 + TypeScript, Vite (`vite-plugin-electron`)                                   |
+| Styling            | Plain Tailwind CSS v3, same design tokens as the mobile app's `global.css`             |
+| Forms & validation | React Hook Form + Zod                                                                  |
+| Server state       | TanStack Query                                                                         |
+| Client state       | Zustand                                                                                |
+| Routing            | React Router (`HashRouter` -- safe under Electron's `file://` production load)         |
+| Backend            | The same Supabase project as the mobile app (PostgreSQL, Auth, RLS)                    |
+| Localization       | i18next / react-i18next (English, Arabic; RTL/LTR)                                     |
+
+## Prerequisites
+
+- Node.js 20+ and npm
+- The same Supabase project the mobile app uses (Project Settings -> API for the URL + anon key)
+
+## Getting started
+
+```bash
+cd admin
+npm install
+cp .env.example .env      # then fill in the same Supabase project URL + anon key as the mobile app
+npm run dev                # starts the Vite dev server + Electron together
+```
+
+Sign-in requires an existing `profiles` row with `role = 'SUPER_ADMIN'` -- there is no self-registration for this app (see `../docs/ARCHITECTURE.md`'s "Super Admin Creation" note). Provision the first Super Admin directly against the database (e.g. `update public.profiles set role = 'SUPER_ADMIN' where id = '<your-auth-user-id>';` from a trusted context, which `prevent_role_self_escalation()` allows since it isn't an end-user request).
+
+### Environment variables
+
+Only `VITE_*` variables are used -- Vite's equivalent of the mobile app's `EXPO_PUBLIC_*` convention (see `.env.example`'s header for why the anon key is safe to ship and the service_role key never is).
+
+```
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+```
+
+## Development commands
+
+| Command                           | Purpose                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | Start Vite + Electron for local development                                                     |
+| `npm run build`                   | `tsc -b` then `vite build` -- produces `dist/` (renderer) and `dist-electron/` (main + preload) |
+| `npm run preview`                 | Preview the built renderer in a browser (not Electron)                                          |
+| `npm run typecheck`               | `tsc -b --noEmit`                                                                               |
+| `npm run lint`                    | ESLint                                                                                          |
+| `npm run format` / `format:check` | Prettier write / check                                                                          |
+| `npm run i18n:check`              | Verify `en`/`ar` translation resources have identical key sets                                  |
+
+## Project structure
+
+```
+electron/
+├── main.ts             Main process: window, safeStorage-backed session IPC handlers
+└── preload.ts           contextBridge -- exposes window.carzIraqAdmin, nothing else
+
+src/
+├── components/
+│   ├── ui/               Design-system primitives (Button, DataTable, ConfirmDialog, ...)
+│   ├── layout/            Sidebar, Header, AppLayout
+│   ├── common/            QueryBoundary
+│   └── users/             Role/status badges, avatar -- domain components for the Users feature
+├── features/
+│   ├── auth/               useAuth, useLogin, useLogout, useInitializeAuth, useProfile
+│   ├── dashboard/          useDashboardStats
+│   └── users/               useUsers, useUser, useUserStatistics, useUserActivity,
+│                            useUserRelations, useSuspendUser, useReactivateUser
+├── services/               *.service.ts -- the only files that call supabase.from(...) directly
+├── lib/                    supabase.ts, secureStorageAdapter.ts, queryClient.ts, queryKeys.ts
+├── stores/                 Zustand: auth session, toast queue
+├── schemas/                Zod validation schemas
+├── types/                   database.types.ts (copy of the mobile app's), profile.ts, electron.d.ts
+├── constants/               roles, languages
+├── hooks/                   useDebouncedValue, useLocaleSync
+├── i18n/                    en.ts / ar.ts resources, RTL sync
+├── pages/                   Login, Dashboard, Users, UserDetails, AccessDenied, Placeholder
+├── App.tsx                  RootGate -- the single auth/role navigation decision point
+└── main.tsx                 Renderer entry point
+```
+
+See [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §2 for the full security model (process architecture, IPC bridge, session storage) and what's built vs. not, and [`../docs/DATABASE.md`](../docs/DATABASE.md) for the schema this app reads and writes -- it's the same database the mobile app uses, no separate admin schema.
+
+## Contributing / continuing development
+
+1. Read `../docs/ARCHITECTURE.md` §2 before adding a feature here -- it explains the process-isolation model and why the IPC bridge (`electron/preload.ts`) must stay narrow.
+2. A new Admin feature follows the same layering as the mobile app: a service file (`services/x.service.ts`, the only place allowed to call `supabase` directly), TanStack Query hooks (`features/x/useX.ts`), and a page (`pages/XPage.tsx`) that composes them.
+3. Every user-facing string goes through `i18next` (`t('namespace.key')`) with matching `en`/`ar` entries -- `npm run i18n:check` enforces this the same way the mobile app's does.
+4. RLS is still the real authorization boundary here, exactly as in the mobile app -- this app never uses a service-role key, and a "privileged" action (suspend, approve, reject) is only ever an admin exercising a policy branch that's already in the database, not a client-side bypass.
+5. Run `npm run typecheck && npm run lint && npm run format:check` before committing.

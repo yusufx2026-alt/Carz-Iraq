@@ -1,0 +1,623 @@
+/**
+ * Copy of the mobile app's src/types/database.types.ts (same repo, ../../..
+ * from here) -- both clients read the same Supabase project, so they share
+ * the same generated types rather than each hand-deriving their own. If this
+ * ever drifts from the root copy, the root copy is the one to trust; re-copy
+ * it here after regenerating.
+ *
+ * Hand-authored to match supabase/migrations/*.sql exactly (validated against
+ * a live Postgres instance while writing those migrations).
+ *
+ * This is a *placeholder* for the real thing: once the project is linked to
+ * an actual Supabase project, regenerate the root copy by running (from the
+ * repo root):
+ *
+ *   npm run db:types
+ *
+ * (supabase gen types typescript --linked > src/types/database.types.ts)
+ *
+ * then copy it here again.
+ *
+ * Everything else in src/types/*.ts imports table shapes from here rather
+ * than redeclaring them, so that regenerating this file is the only step
+ * needed to pick up a schema change.
+ *
+ * Every table entry needs `Relationships: []` -- @supabase/postgrest-js's
+ * GenericTable constraint requires it even though we never populate foreign-
+ * key relationship metadata by hand. Where a table has no client-facing
+ * insert/update path (payments, notifications, ...), the type is
+ * `Record<string, never>` rather than `never`: postgrest-js requires
+ * `Insert`/`Update` to be `Record<string, unknown>`-compatible for the
+ * schema to type-check at all, but `Record<string, never>` still makes it
+ * impossible to actually construct a valid call from application code.
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export interface Database {
+  public: {
+    Tables: {
+      roles: {
+        Row: {
+          code: UserRoleEnum;
+          label_en: string;
+          label_ar: string;
+          description: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database['public']['Tables']['roles']['Row']> & { code: UserRoleEnum };
+        Update: Partial<Database['public']['Tables']['roles']['Row']>;
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          id: string;
+          role: UserRoleEnum;
+          email: string | null;
+          full_name: string | null;
+          phone: string | null;
+          avatar_url: string | null;
+          preferred_locale: string;
+          preferred_currency: CurrencyEnum;
+          status: ProfileStatusEnum;
+          status_reason: string | null;
+          last_seen_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['profiles']['Row'], 'id'> &
+          Partial<Database['public']['Tables']['profiles']['Row']>;
+        Update: Partial<Database['public']['Tables']['profiles']['Row']>;
+        Relationships: [];
+      };
+      dealers: {
+        Row: {
+          id: string;
+          owner_id: string;
+          business_name: string;
+          business_registration_number: string | null;
+          tax_number: string | null;
+          verification_status: DealerVerificationStatusEnum;
+          verification_notes: string | null;
+          verified_by: string | null;
+          verified_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['dealers']['Row'], 'owner_id' | 'business_name'> &
+          Partial<Database['public']['Tables']['dealers']['Row']>;
+        Update: Partial<Database['public']['Tables']['dealers']['Row']>;
+        Relationships: [];
+      };
+      showrooms: {
+        Row: {
+          id: string;
+          dealer_id: string;
+          name: string;
+          slug: string;
+          description: string | null;
+          logo_url: string | null;
+          cover_image_url: string | null;
+          status: ShowroomStatusEnum;
+          phone: string | null;
+          whatsapp_number: string | null;
+          email: string | null;
+          rating_average: number;
+          rating_count: number;
+          is_featured: boolean;
+          approved_by: string | null;
+          approved_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['showrooms']['Row'],
+          'dealer_id' | 'name' | 'slug'
+        > &
+          Partial<Database['public']['Tables']['showrooms']['Row']>;
+        Update: Partial<Database['public']['Tables']['showrooms']['Row']>;
+        Relationships: [];
+      };
+      showroom_branches: {
+        Row: {
+          id: string;
+          showroom_id: string;
+          name: string;
+          is_primary: boolean;
+          governorate: string;
+          address_line: string;
+          latitude: number | null;
+          longitude: number | null;
+          phone: string | null;
+          working_hours: Json;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['showroom_branches']['Row'],
+          'showroom_id' | 'name' | 'governorate' | 'address_line'
+        > &
+          Partial<Database['public']['Tables']['showroom_branches']['Row']>;
+        Update: Partial<Database['public']['Tables']['showroom_branches']['Row']>;
+        Relationships: [];
+      };
+      showroom_staff: {
+        Row: {
+          id: string;
+          showroom_id: string;
+          profile_id: string;
+          staff_role: StaffRoleEnum;
+          status: StaffStatusEnum;
+          invited_by: string | null;
+          invited_at: string;
+          joined_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['showroom_staff']['Row'],
+          'showroom_id' | 'profile_id'
+        > &
+          Partial<Database['public']['Tables']['showroom_staff']['Row']>;
+        Update: Partial<Database['public']['Tables']['showroom_staff']['Row']>;
+        Relationships: [];
+      };
+      brands: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          logo_url: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['brands']['Row'], 'name' | 'slug'> &
+          Partial<Database['public']['Tables']['brands']['Row']>;
+        Update: Partial<Database['public']['Tables']['brands']['Row']>;
+        Relationships: [];
+      };
+      models: {
+        Row: {
+          id: string;
+          brand_id: string;
+          name: string;
+          slug: string;
+          body_type: BodyTypeEnum | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['models']['Row'], 'brand_id' | 'name' | 'slug'> &
+          Partial<Database['public']['Tables']['models']['Row']>;
+        Update: Partial<Database['public']['Tables']['models']['Row']>;
+        Relationships: [];
+      };
+      car_variants: {
+        Row: {
+          id: string;
+          model_id: string;
+          trim: string | null;
+          year: number;
+          engine_capacity_l: number | null;
+          cylinders: number | null;
+          fuel_type: FuelTypeEnum | null;
+          transmission: TransmissionTypeEnum | null;
+          drivetrain: DrivetrainTypeEnum | null;
+          doors: number | null;
+          seats: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['car_variants']['Row'], 'model_id' | 'year'> &
+          Partial<Database['public']['Tables']['car_variants']['Row']>;
+        Update: Partial<Database['public']['Tables']['car_variants']['Row']>;
+        Relationships: [];
+      };
+      car_features: {
+        Row: {
+          id: string;
+          name_en: string;
+          name_ar: string;
+          category: CarFeatureCategoryEnum;
+          icon: string | null;
+          created_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['car_features']['Row'], 'name_en' | 'name_ar'> &
+          Partial<Database['public']['Tables']['car_features']['Row']>;
+        Update: Partial<Database['public']['Tables']['car_features']['Row']>;
+        Relationships: [];
+      };
+      cars: {
+        Row: {
+          id: string;
+          showroom_id: string;
+          branch_id: string | null;
+          created_by: string;
+          variant_id: string | null;
+          brand_id: string;
+          model_id: string;
+          title: string;
+          description: string | null;
+          condition: ConditionTypeEnum;
+          year: number;
+          mileage_km: number;
+          price_amount: number;
+          price_currency: CurrencyEnum;
+          is_price_negotiable: boolean;
+          exterior_color: string | null;
+          interior_color: string | null;
+          vin: string | null;
+          fuel_type: FuelTypeEnum | null;
+          transmission: TransmissionTypeEnum | null;
+          drivetrain: DrivetrainTypeEnum | null;
+          body_type: BodyTypeEnum | null;
+          status: ListingStatusEnum;
+          rejection_reason: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          published_at: string | null;
+          sold_at: string | null;
+          view_count: number;
+          inquiry_count: number;
+          favorite_count: number;
+          is_featured: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['cars']['Row'],
+          'showroom_id' | 'created_by' | 'brand_id' | 'model_id' | 'title' | 'year' | 'price_amount'
+        > &
+          Partial<Database['public']['Tables']['cars']['Row']>;
+        Update: Partial<Database['public']['Tables']['cars']['Row']>;
+        Relationships: [];
+      };
+      car_images: {
+        Row: {
+          id: string;
+          car_id: string;
+          storage_path: string;
+          position: number;
+          is_cover: boolean;
+          width: number | null;
+          height: number | null;
+          created_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['car_images']['Row'], 'car_id' | 'storage_path'> &
+          Partial<Database['public']['Tables']['car_images']['Row']>;
+        Update: Partial<Database['public']['Tables']['car_images']['Row']>;
+        Relationships: [];
+      };
+      car_videos: {
+        Row: {
+          id: string;
+          car_id: string;
+          storage_path: string;
+          thumbnail_path: string | null;
+          duration_seconds: number | null;
+          position: number;
+          created_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['car_videos']['Row'], 'car_id' | 'storage_path'> &
+          Partial<Database['public']['Tables']['car_videos']['Row']>;
+        Update: Partial<Database['public']['Tables']['car_videos']['Row']>;
+        Relationships: [];
+      };
+      car_feature_assignments: {
+        Row: { car_id: string; feature_id: string };
+        Insert: Database['public']['Tables']['car_feature_assignments']['Row'];
+        Update: Partial<Database['public']['Tables']['car_feature_assignments']['Row']>;
+        Relationships: [];
+      };
+      favorites: {
+        Row: { profile_id: string; car_id: string; created_at: string };
+        Insert: Pick<Database['public']['Tables']['favorites']['Row'], 'profile_id' | 'car_id'>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      comparisons: {
+        Row: {
+          id: string;
+          profile_id: string;
+          name: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<Database['public']['Tables']['comparisons']['Row'], 'profile_id'> &
+          Partial<Database['public']['Tables']['comparisons']['Row']>;
+        Update: Partial<Database['public']['Tables']['comparisons']['Row']>;
+        Relationships: [];
+      };
+      comparison_items: {
+        Row: { id: string; comparison_id: string; car_id: string; created_at: string };
+        Insert: Pick<
+          Database['public']['Tables']['comparison_items']['Row'],
+          'comparison_id' | 'car_id'
+        >;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      conversations: {
+        Row: {
+          id: string;
+          customer_id: string;
+          showroom_id: string;
+          car_id: string | null;
+          last_message_at: string | null;
+          customer_unread_count: number;
+          showroom_unread_count: number;
+          is_archived_by_customer: boolean;
+          is_archived_by_showroom: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['conversations']['Row'],
+          'customer_id' | 'showroom_id'
+        > &
+          Partial<Database['public']['Tables']['conversations']['Row']>;
+        Update: Partial<Database['public']['Tables']['conversations']['Row']>;
+        Relationships: [];
+      };
+      messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender_id: string;
+          message_type: MessageTypeEnum;
+          body: string | null;
+          attachment_url: string | null;
+          is_read: boolean;
+          read_at: string | null;
+          edited_at: string | null;
+          deleted_at: string | null;
+          created_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['messages']['Row'],
+          'conversation_id' | 'sender_id'
+        > &
+          Partial<Database['public']['Tables']['messages']['Row']>;
+        Update: Partial<Database['public']['Tables']['messages']['Row']>;
+        Relationships: [];
+      };
+      appointments: {
+        Row: {
+          id: string;
+          customer_id: string;
+          showroom_id: string;
+          branch_id: string | null;
+          car_id: string | null;
+          appointment_type: AppointmentTypeEnum;
+          status: AppointmentStatusEnum;
+          requested_at: string;
+          scheduled_for: string;
+          confirmed_at: string | null;
+          cancelled_at: string | null;
+          cancellation_reason: string | null;
+          notes: string | null;
+          dealer_notes: string | null;
+          handled_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['appointments']['Row'],
+          'customer_id' | 'showroom_id' | 'scheduled_for'
+        > &
+          Partial<Database['public']['Tables']['appointments']['Row']>;
+        Update: Partial<Database['public']['Tables']['appointments']['Row']>;
+        Relationships: [];
+      };
+      reviews: {
+        Row: {
+          id: string;
+          showroom_id: string;
+          customer_id: string;
+          car_id: string | null;
+          rating: number;
+          title: string | null;
+          body: string | null;
+          is_published: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['reviews']['Row'],
+          'showroom_id' | 'customer_id' | 'rating'
+        > &
+          Partial<Database['public']['Tables']['reviews']['Row']>;
+        Update: Partial<Database['public']['Tables']['reviews']['Row']>;
+        Relationships: [];
+      };
+      notifications: {
+        Row: {
+          id: string;
+          profile_id: string;
+          type: NotificationTypeEnum;
+          title: string;
+          body: string | null;
+          data: Json;
+          is_read: boolean;
+          read_at: string | null;
+          created_at: string;
+        };
+        Insert: Record<string, never>;
+        Update: Pick<
+          Partial<Database['public']['Tables']['notifications']['Row']>,
+          'is_read' | 'read_at'
+        >;
+        Relationships: [];
+      };
+      reports: {
+        Row: {
+          id: string;
+          reporter_id: string;
+          target_type: ReportTargetTypeEnum;
+          target_id: string;
+          reason: ReportReasonEnum;
+          details: string | null;
+          status: ReportStatusEnum;
+          resolved_by: string | null;
+          resolution_notes: string | null;
+          resolved_at: string | null;
+          created_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['reports']['Row'],
+          'reporter_id' | 'target_type' | 'target_id' | 'reason'
+        > &
+          Partial<Database['public']['Tables']['reports']['Row']>;
+        Update: Partial<Database['public']['Tables']['reports']['Row']>;
+        Relationships: [];
+      };
+      subscription_plans: {
+        Row: {
+          id: string;
+          code: string;
+          name: string;
+          description: string | null;
+          price_amount: number;
+          price_currency: CurrencyEnum;
+          billing_interval: 'MONTHLY' | 'YEARLY';
+          max_active_listings: number | null;
+          max_branches: number | null;
+          max_staff: number | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database['public']['Tables']['subscription_plans']['Row']>;
+        Update: Partial<Database['public']['Tables']['subscription_plans']['Row']>;
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          id: string;
+          showroom_id: string;
+          plan_id: string;
+          status: SubscriptionStatusEnum;
+          current_period_start: string;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
+          canceled_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['subscriptions']['Row'],
+          'showroom_id' | 'plan_id'
+        > &
+          Partial<Database['public']['Tables']['subscriptions']['Row']>;
+        Update: Partial<Database['public']['Tables']['subscriptions']['Row']>;
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          id: string;
+          subscription_id: string | null;
+          showroom_id: string;
+          amount: number;
+          currency: CurrencyEnum;
+          method: PaymentMethodEnum;
+          status: PaymentStatusEnum;
+          external_reference: string | null;
+          paid_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: {
+          id: string;
+          actor_id: string | null;
+          action: string;
+          entity_type: string;
+          entity_id: string;
+          metadata: Json;
+          created_at: string;
+        };
+        // Written exclusively by write_audit_log() (SECURITY DEFINER) -- see
+        // 20260816091200_audit_logs.sql. No client insert/update path.
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      increment_car_view: {
+        Args: { target_car_id: string };
+        Returns: void;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+}
+
+export type UserRoleEnum = 'SUPER_ADMIN' | 'ADMIN' | 'DEALER_OWNER' | 'DEALER_STAFF' | 'CUSTOMER';
+export type ProfileStatusEnum = 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'DEACTIVATED';
+export type MessageTypeEnum = 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
+export type DealerVerificationStatusEnum = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+export type ShowroomStatusEnum = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+export type StaffRoleEnum = 'MANAGER' | 'SALES_AGENT';
+export type StaffStatusEnum = 'INVITED' | 'ACTIVE' | 'REMOVED';
+export type ListingStatusEnum =
+  | 'DRAFT'
+  | 'PENDING_REVIEW'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'PUBLISHED'
+  | 'RESERVED'
+  | 'SOLD'
+  | 'ARCHIVED';
+export type ConditionTypeEnum = 'NEW' | 'USED' | 'CERTIFIED_PRE_OWNED';
+export type FuelTypeEnum = 'PETROL' | 'DIESEL' | 'HYBRID' | 'ELECTRIC' | 'CNG' | 'OTHER';
+export type TransmissionTypeEnum = 'MANUAL' | 'AUTOMATIC' | 'CVT' | 'SEMI_AUTOMATIC';
+export type DrivetrainTypeEnum = 'FWD' | 'RWD' | 'AWD' | 'FOUR_WD';
+export type BodyTypeEnum =
+  | 'SEDAN'
+  | 'SUV'
+  | 'HATCHBACK'
+  | 'COUPE'
+  | 'CONVERTIBLE'
+  | 'PICKUP'
+  | 'VAN'
+  | 'MINIVAN'
+  | 'WAGON'
+  | 'CROSSOVER'
+  | 'OTHER';
+export type CarFeatureCategoryEnum =
+  'COMFORT' | 'SAFETY' | 'TECHNOLOGY' | 'EXTERIOR' | 'PERFORMANCE';
+export type CurrencyEnum = 'IQD' | 'USD';
+export type AppointmentTypeEnum = 'SHOWROOM_VISIT' | 'TEST_DRIVE' | 'INSPECTION' | 'OTHER';
+export type AppointmentStatusEnum =
+  'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'DECLINED';
+export type NotificationTypeEnum =
+  | 'MESSAGE'
+  | 'APPOINTMENT'
+  | 'LISTING_STATUS'
+  | 'FAVORITE_PRICE_DROP'
+  | 'REPORT_UPDATE'
+  | 'VERIFICATION'
+  | 'SYSTEM';
+export type ReportTargetTypeEnum = 'CAR_LISTING' | 'SHOWROOM' | 'REVIEW' | 'USER';
+export type ReportReasonEnum =
+  | 'SPAM'
+  | 'FRAUD'
+  | 'MISLEADING'
+  | 'INAPPROPRIATE_CONTENT'
+  | 'DUPLICATE'
+  | 'ALREADY_SOLD'
+  | 'OTHER';
+export type ReportStatusEnum = 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
+export type SubscriptionStatusEnum = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
+export type PaymentStatusEnum = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED';
+export type PaymentMethodEnum =
+  'CREDIT_CARD' | 'DEBIT_CARD' | 'BANK_TRANSFER' | 'ZAIN_CASH' | 'QI_CARD' | 'CASH' | 'OTHER';

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      No service-role key, no privileged secret, is ever embedded here or
+      anywhere in this renderer bundle -- only EXPO_PUBLIC-style public
+      config (Supabase URL + anon key) is used, same trust boundary as the
+      mobile app (see .env.example). Row Level Security is the real
+      authorization boundary, not this CSP -- but defense in depth still
+      matters for a renderer that talks to Supabase directly.
+      ws://localhost:* / http://localhost:* are for Vite's dev-server HMR
+      only; a packaged production build only ever needs 'self' + https:.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: ws://localhost:* http://localhost:*;"
+    />
+    <title>Carz Iraq — Super Admin</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -44,12 +44,14 @@ export interface Database {
         Row: {
           id: string;
           role: UserRoleEnum;
+          email: string | null;
           full_name: string | null;
           phone: string | null;
           avatar_url: string | null;
           preferred_locale: string;
           preferred_currency: CurrencyEnum;
           status: ProfileStatusEnum;
+          status_reason: string | null;
           last_seen_at: string | null;
           created_at: string;
           updated_at: string;
@@ -517,6 +519,22 @@ export interface Database {
           created_at: string;
           updated_at: string;
         };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: {
+          id: string;
+          actor_id: string | null;
+          action: string;
+          entity_type: string;
+          entity_id: string;
+          metadata: Json;
+          created_at: string;
+        };
+        // Written exclusively by write_audit_log() (SECURITY DEFINER) -- see
+        // 20260816091200_audit_logs.sql. No client insert/update path.
         Insert: Record<string, never>;
         Update: Record<string, never>;
         Relationships: [];

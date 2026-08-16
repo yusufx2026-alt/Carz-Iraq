@@ -14,7 +14,8 @@
     "jest.config.js",
     "android",
     "ios",
-    "scripts"
+    "scripts",
+    "admin"
   ],
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

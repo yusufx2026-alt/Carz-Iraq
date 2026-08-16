@@ -5,7 +5,10 @@ const typescriptEslintPlugin = require('@typescript-eslint/eslint-plugin');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'ios/*', 'android/*', '.expo/*'],
+    // admin/ is a separate package (Electron + Vite + React DOM, not Expo/RN)
+    // with its own eslint config, dependencies, and parserOptions -- it must
+    // never be linted under this config.
+    ignores: ['dist/*', 'ios/*', 'android/*', '.expo/*', 'admin/**'],
   },
   {
     files: ['**/*.ts', '**/*.tsx'],
