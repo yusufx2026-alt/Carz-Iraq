@@ -385,9 +385,13 @@ export interface Database {
           status: AppointmentStatusEnum;
           requested_at: string;
           scheduled_for: string;
+          original_scheduled_for: string;
           confirmed_at: string | null;
           cancelled_at: string | null;
-          cancellation_reason: string | null;
+          cancelled_by: string | null;
+          customer_cancel_reason: string | null;
+          dealer_cancel_reason: string | null;
+          admin_cancel_reason: string | null;
           notes: string | null;
           dealer_notes: string | null;
           handled_by: string | null;
@@ -607,9 +611,10 @@ export type BodyTypeEnum =
 export type CarFeatureCategoryEnum =
   'COMFORT' | 'SAFETY' | 'TECHNOLOGY' | 'EXTERIOR' | 'PERFORMANCE';
 export type CurrencyEnum = 'IQD' | 'USD';
-export type AppointmentTypeEnum = 'SHOWROOM_VISIT' | 'TEST_DRIVE' | 'INSPECTION' | 'OTHER';
+export type AppointmentTypeEnum =
+  'SHOWROOM_VISIT' | 'TEST_DRIVE' | 'INSPECTION' | 'CONSULTATION' | 'OTHER';
 export type AppointmentStatusEnum =
-  'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'DECLINED';
+  'PENDING' | 'CONFIRMED' | 'RESCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'DECLINED' | 'NO_SHOW';
 export type NotificationTypeEnum =
   | 'MESSAGE'
   | 'APPOINTMENT'

@@ -12,6 +12,8 @@ import { useInitializeAuth } from '@/features/auth/useInitializeAuth';
 import { useLocaleSync } from '@/hooks/useLocaleSync';
 import { queryClient } from '@/lib/queryClient';
 import { AccessDeniedPage } from '@/pages/AccessDeniedPage';
+import { AppointmentDetailsPage } from '@/pages/AppointmentDetailsPage';
+import { AppointmentsPage } from '@/pages/AppointmentsPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DealerDetailsPage } from '@/pages/DealerDetailsPage';
 import { DealersPage } from '@/pages/DealersPage';
@@ -58,7 +60,8 @@ function RootGate() {
         <Route path="dealers/:dealerId" element={<DealerDetailsPage />} />
         <Route path="vehicles" element={<VehiclesPage />} />
         <Route path="vehicles/:vehicleId" element={<VehicleDetailsPage />} />
-        <Route path="appointments" element={<PlaceholderPage title={t('nav.appointments')} />} />
+        <Route path="appointments" element={<AppointmentsPage />} />
+        <Route path="appointments/:appointmentId" element={<AppointmentDetailsPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="reports/:reportId" element={<ReportDetailsPage />} />
         <Route path="notifications" element={<PlaceholderPage title={t('nav.notifications')} />} />

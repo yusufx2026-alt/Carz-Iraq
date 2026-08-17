@@ -39,13 +39,21 @@ export type ShowroomStatus = (typeof SHOWROOM_STATUSES)[number];
 export const APPOINTMENT_STATUSES = [
   'PENDING',
   'CONFIRMED',
+  'RESCHEDULED',
   'COMPLETED',
   'CANCELLED',
   'DECLINED',
+  'NO_SHOW',
 ] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
 
-export const APPOINTMENT_TYPES = ['SHOWROOM_VISIT', 'TEST_DRIVE', 'INSPECTION', 'OTHER'] as const;
+export const APPOINTMENT_TYPES = [
+  'SHOWROOM_VISIT',
+  'TEST_DRIVE',
+  'INSPECTION',
+  'CONSULTATION',
+  'OTHER',
+] as const;
 export type AppointmentType = (typeof APPOINTMENT_TYPES)[number];
 
 export const REPORT_STATUSES = [

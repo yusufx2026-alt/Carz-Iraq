@@ -56,4 +56,14 @@ export const queryKeys = {
     activity: (reportId: string) => ['reports', reportId, 'activity'] as const,
     assignableAdmins: () => ['reports', 'assignable-admins'] as const,
   },
+  appointments: {
+    all: () => ['appointments'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['appointments', 'list', filters ?? {}] as const,
+    stats: () => ['appointments', 'stats'] as const,
+    detail: (appointmentId: string) => ['appointments', 'detail', appointmentId] as const,
+    activity: (appointmentId: string) => ['appointments', appointmentId, 'activity'] as const,
+    conflicts: (appointmentId: string) => ['appointments', appointmentId, 'conflicts'] as const,
+    calendar: (monthStartIso: string) => ['appointments', 'calendar', monthStartIso] as const,
+  },
 } as const;

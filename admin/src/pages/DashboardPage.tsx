@@ -1,4 +1,14 @@
-import { AlertTriangle, Building2, Car, Clock, Flag, Store, UserX, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  Building2,
+  Calendar,
+  Car,
+  Clock,
+  Flag,
+  Store,
+  UserX,
+  Users,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -108,6 +118,31 @@ function ReportsSection({ stats }: { stats: DashboardStats }) {
   );
 }
 
+function AppointmentsSection({ stats }: { stats: DashboardStats }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-foreground">
+        {t('dashboard.appointmentsSection')}
+      </h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <StatCard
+          icon={Calendar}
+          label={t('dashboard.pendingAppointments')}
+          value={stats.pendingAppointments}
+          to="/appointments?status=PENDING"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label={t('dashboard.appointmentConflicts')}
+          value={stats.appointmentConflicts}
+          to="/appointments?conflicts=1"
+        />
+      </div>
+    </div>
+  );
+}
+
 export function DashboardPage() {
   const { t } = useTranslation();
   const { profile } = useAuth();
@@ -128,6 +163,7 @@ export function DashboardPage() {
         {(stats) => (
           <div className="flex flex-col gap-6">
             <StatsGrid stats={stats} />
+            <AppointmentsSection stats={stats} />
             <ReportsSection stats={stats} />
           </div>
         )}
