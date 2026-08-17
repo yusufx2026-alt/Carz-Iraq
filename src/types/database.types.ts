@@ -435,6 +435,7 @@ export interface Database {
           title: string;
           body: string | null;
           data: Json;
+          priority: NotificationPriorityEnum;
           is_read: boolean;
           read_at: string | null;
           created_at: string;
@@ -444,6 +445,31 @@ export interface Database {
           Partial<Database['public']['Tables']['notifications']['Row']>,
           'is_read' | 'read_at'
         >;
+        Relationships: [];
+      };
+      system_notifications: {
+        Row: {
+          id: string;
+          title_en: string;
+          title_ar: string;
+          message_en: string;
+          message_ar: string;
+          priority: NotificationPriorityEnum;
+          audience: NotificationAudienceEnum;
+          target_profile_id: string | null;
+          target_dealer_id: string | null;
+          scheduled_at: string | null;
+          expires_at: string | null;
+          published_at: string | null;
+          created_by: string;
+          created_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['system_notifications']['Row'],
+          'title_en' | 'title_ar' | 'message_en' | 'message_ar' | 'created_by'
+        > &
+          Partial<Database['public']['Tables']['system_notifications']['Row']>;
+        Update: Record<string, never>;
         Relationships: [];
       };
       reports: {
@@ -569,6 +595,14 @@ export interface Database {
         Args: { target_car_id: string };
         Returns: void;
       };
+      log_admin_auth_event: {
+        Args: { event_type: string };
+        Returns: void;
+      };
+      publish_system_notification: {
+        Args: { notification_id: string };
+        Returns: void;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
@@ -622,7 +656,18 @@ export type NotificationTypeEnum =
   | 'FAVORITE_PRICE_DROP'
   | 'REPORT_UPDATE'
   | 'VERIFICATION'
-  | 'SYSTEM';
+  | 'SYSTEM'
+  | 'NEW_DEALER'
+  | 'NEW_SHOWROOM'
+  | 'NEW_VEHICLE_SUBMISSION'
+  | 'NEW_REPORT'
+  | 'CRITICAL_REPORT'
+  | 'APPOINTMENT_CONFLICT'
+  | 'SYSTEM_ALERT'
+  | 'SYSTEM_ANNOUNCEMENT';
+export type NotificationPriorityEnum = 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL';
+export type NotificationAudienceEnum =
+  'ALL_USERS' | 'CUSTOMERS' | 'DEALERS' | 'SPECIFIC_USER' | 'SPECIFIC_DEALER';
 export type ReportTargetTypeEnum =
   'VEHICLE' | 'DEALER' | 'SHOWROOM' | 'REVIEW' | 'USER' | 'MESSAGE' | 'APPOINTMENT' | 'OTHER';
 export type ReportReasonEnum =

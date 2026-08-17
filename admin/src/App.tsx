@@ -12,12 +12,16 @@ import { useInitializeAuth } from '@/features/auth/useInitializeAuth';
 import { useLocaleSync } from '@/hooks/useLocaleSync';
 import { queryClient } from '@/lib/queryClient';
 import { AccessDeniedPage } from '@/pages/AccessDeniedPage';
+import { ActivityPage } from '@/pages/ActivityPage';
 import { AppointmentDetailsPage } from '@/pages/AppointmentDetailsPage';
 import { AppointmentsPage } from '@/pages/AppointmentsPage';
+import { AuditPage } from '@/pages/AuditPage';
+import { CreateSystemNotificationPage } from '@/pages/CreateSystemNotificationPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DealerDetailsPage } from '@/pages/DealerDetailsPage';
 import { DealersPage } from '@/pages/DealersPage';
 import { LoginPage } from '@/pages/LoginPage';
+import { NotificationsPage } from '@/pages/NotificationsPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { ReportDetailsPage } from '@/pages/ReportDetailsPage';
 import { ReportsPage } from '@/pages/ReportsPage';
@@ -64,7 +68,10 @@ function RootGate() {
         <Route path="appointments/:appointmentId" element={<AppointmentDetailsPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="reports/:reportId" element={<ReportDetailsPage />} />
-        <Route path="notifications" element={<PlaceholderPage title={t('nav.notifications')} />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="notifications/create" element={<CreateSystemNotificationPage />} />
+        <Route path="activity" element={<ActivityPage />} />
+        <Route path="audit" element={<AuditPage />} />
         <Route path="settings" element={<PlaceholderPage title={t('nav.settings')} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

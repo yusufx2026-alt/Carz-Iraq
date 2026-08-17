@@ -66,4 +66,24 @@ export const queryKeys = {
     conflicts: (appointmentId: string) => ['appointments', appointmentId, 'conflicts'] as const,
     calendar: (monthStartIso: string) => ['appointments', 'calendar', monthStartIso] as const,
   },
+  notifications: {
+    all: () => ['notifications'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['notifications', 'list', filters ?? {}] as const,
+    stats: () => ['notifications', 'stats'] as const,
+    unreadCount: () => ['notifications', 'unread-count'] as const,
+    systemList: (page: number) => ['notifications', 'system', page] as const,
+  },
+  activity: {
+    all: () => ['activity'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['activity', 'list', filters ?? {}] as const,
+    recent: (limit: number) => ['activity', 'recent', limit] as const,
+  },
+  audit: {
+    all: () => ['audit'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['audit', 'list', filters ?? {}] as const,
+    auditableAdmins: () => ['audit', 'auditable-admins'] as const,
+  },
 } as const;

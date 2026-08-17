@@ -1,15 +1,19 @@
-import { LogOut, User as UserIcon } from 'lucide-react';
+import { Bell, LogOut, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 import type { LanguageCode } from '@/constants/languages';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogout } from '@/features/auth/useLogout';
+import { useUnreadCount } from '@/features/notifications/useUnreadCount';
 
 export function Header() {
   const { t, i18n } = useTranslation();
   const { profile, email } = useAuth();
   const logout = useLogout();
+  const navigate = useNavigate();
+  const unreadCountQuery = useUnreadCount();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const displayName = profile?.full_name || email || '';
@@ -26,6 +30,27 @@ export function Header() {
       <span className="text-sm font-medium text-muted-foreground">{t('roles.SUPER_ADMIN')}</span>
 
       <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => navigate('/notifications')}
+          aria-label={
+            unreadCountQuery.data
+              ? t('notifications.badge.unreadAriaLabel', { count: unreadCountQuery.data })
+              : t('notifications.badge.noneAriaLabel')
+          }
+          className="relative rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          <Bell className="h-4 w-4" aria-hidden="true" />
+          {!!unreadCountQuery.data && (
+            <span
+              className="absolute -end-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-none text-destructive-foreground"
+              aria-hidden="true"
+            >
+              {unreadCountQuery.data > 99 ? '99+' : unreadCountQuery.data}
+            </span>
+          )}
+        </button>
+
         <button
           type="button"
           onClick={toggleLanguage}

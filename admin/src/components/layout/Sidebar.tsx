@@ -4,7 +4,9 @@ import {
   Calendar,
   Car,
   Flag,
+  History,
   LayoutDashboard,
+  ShieldCheck,
   Settings,
   Users,
 } from 'lucide-react';
@@ -21,6 +23,8 @@ const NAV_ITEMS = [
   { to: '/appointments', labelKey: 'nav.appointments', icon: Calendar },
   { to: '/reports', labelKey: 'nav.reports', icon: Flag },
   { to: '/notifications', labelKey: 'nav.notifications', icon: Bell },
+  { to: '/activity', labelKey: 'nav.activity', icon: History },
+  { to: '/audit', labelKey: 'nav.audit', icon: ShieldCheck },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ] as const;
 

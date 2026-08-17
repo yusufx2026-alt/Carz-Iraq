@@ -23,10 +23,20 @@ export async function signInWithPassword(email: string, password: string): Promi
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw toAppError(error);
   if (!data.session) throw toAppError(new Error('Sign-in did not return a session.'));
+  // Best-effort: log_admin_auth_event() rejects a non-admin caller (e.g. a
+  // CUSTOMER who mistakenly signed in here) -- that failure must not block
+  // sign-in itself, since AccessDeniedPage already handles routing a
+  // non-admin away from this app.
+  const { error: logError } = await supabase.rpc('log_admin_auth_event', { event_type: 'LOGIN' });
+  if (logError) console.warn('log_admin_auth_event(LOGIN) failed:', logError.message);
   return data.session;
 }
 
 export async function signOut(): Promise<void> {
+  // Logged before signOut(), not after -- auth.uid() no longer resolves
+  // once the session is gone.
+  const { error: logError } = await supabase.rpc('log_admin_auth_event', { event_type: 'LOGOUT' });
+  if (logError) console.warn('log_admin_auth_event(LOGOUT) failed:', logError.message);
   const { error } = await supabase.auth.signOut();
   if (error) throw toAppError(error);
 }

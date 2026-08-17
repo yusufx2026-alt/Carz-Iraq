@@ -1,9 +1,13 @@
 import { Outlet } from 'react-router-dom';
 
+import { useNotificationRealtime } from '@/features/notifications/useNotificationRealtime';
+
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
 export function AppLayout() {
+  useNotificationRealtime();
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar />

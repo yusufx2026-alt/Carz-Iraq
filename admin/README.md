@@ -2,7 +2,7 @@
 
 The Super Admin console for Carz Iraq: an Electron + React + TypeScript desktop app for platform-wide administration, sharing the same Supabase backend as the mobile app (`../`) but built and run as a completely separate package.
 
-> **Status: foundation + User Management + Dealer/Showroom Management + Vehicle Moderation + Reports & Moderation + Appointment Management.** The secure Electron shell, auth, layout, and design system are built and verified. Five features are fully wired: platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate); dealer/showroom management (verification statistics, search/filter/sort/paginate, a dealer detail view with showrooms/branches/staff/vehicle and appointment counts/activity, and approve/reject/suspend/reactivate for both dealers and showrooms); vehicle moderation (listing statistics across all nine `listing_status` values, search/filter/sort/paginate, a listing detail view with specs/gallery/dealer-showroom-branch links/review history, and approve/reject/suspend/restore/archive); reports & moderation (statistics, search/filter/sort against a priority-then-oldest triage queue, a report detail view with a polymorphic reported-entity preview, assignment, a seven-state status workflow, and admin-only internal notes); and appointment management (statistics including a live scheduling-conflict count, search/filter/sort, a list view and a month-calendar view, an appointment detail view with a scheduling-conflict warning, and confirm/decline/complete/reschedule/cancel/mark-no-show actions backed by a real server-side state machine). Every Admin phase explicitly scoped by the brief's numbered prompts is now built; smaller residual gaps (e.g. dealer verification document review, report evidence attachments, the customer/dealer-facing report and appointment-booking submission screens) are recorded in [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §17. See that document's §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
+> **Status: foundation + User Management + Dealer/Showroom Management + Vehicle Moderation + Reports & Moderation + Appointment Management + Notification Center/Activity/Audit.** The secure Electron shell, auth, layout, and design system are built and verified. Six features are fully wired: platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate); dealer/showroom management (verification statistics, search/filter/sort/paginate, a dealer detail view with showrooms/branches/staff/vehicle and appointment counts/activity, and approve/reject/suspend/reactivate for both dealers and showrooms); vehicle moderation (listing statistics across all nine `listing_status` values, search/filter/sort/paginate, a listing detail view with specs/gallery/dealer-showroom-branch links/review history, and approve/reject/suspend/restore/archive); reports & moderation (statistics, search/filter/sort against a priority-then-oldest triage queue, a report detail view with a polymorphic reported-entity preview, assignment, a seven-state status workflow, and admin-only internal notes); appointment management (statistics including a live scheduling-conflict count, search/filter/sort, a list view and a month-calendar view, an appointment detail view with a scheduling-conflict warning, and confirm/decline/complete/reschedule/cancel/mark-no-show actions backed by a real server-side state machine); and a notification center, activity feed, and audit page (a Realtime-driven header badge and shared unread-count query, tabbed/filterable/searchable notifications with mark-read/mark-all-read and deep links, Super-Admin-only EN/AR system announcements with audience targeting, and a platform-wide activity feed alongside a curated, immutable security-audit page -- both reading the same underlying history table, not a second one). Every Admin phase explicitly scoped by the brief's numbered prompts is now built; smaller residual gaps (e.g. dealer verification document review, report evidence attachments, the customer/dealer-facing report and appointment-booking submission screens, and a scheduled job to auto-fire a "Schedule"-mode system announcement) are recorded in [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §17. See that document's §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
 
 ## Technology stack
 
@@ -71,7 +71,8 @@ src/
 │   ├── dealers/           Verification/showroom-status badges -- domain components for the Dealers feature
 │   ├── vehicles/          Listing-status badge -- domain component for the Vehicles feature
 │   ├── reports/           Status/priority badges -- domain components for the Reports feature
-│   └── appointments/      Status/type badges + month calendar -- domain components for the Appointments feature
+│   ├── appointments/      Status/type badges + month calendar -- domain components for the Appointments feature
+│   └── activity/          Category icon -- shared by the Dashboard widget and the Activity page
 ├── features/
 │   ├── auth/               useAuth, useLogin, useLogout, useInitializeAuth, useProfile
 │   ├── dashboard/          useDashboardStats
@@ -87,20 +88,26 @@ src/
 │   ├── reports/             useReports, useReportStatistics, useReport, useReportedEntityPreview,
 │   │                        useReportNotes, useReportActivity, useAssignableAdmins,
 │   │                        useReportMutations
-│   └── appointments/        useAppointments, useAppointmentStatistics, useAppointment,
-│                            useAppointmentActivity, useAppointmentConflicts,
-│                            useAppointmentCalendar, useAppointmentMutations
+│   ├── appointments/        useAppointments, useAppointmentStatistics, useAppointment,
+│   │                        useAppointmentActivity, useAppointmentConflicts,
+│   │                        useAppointmentCalendar, useAppointmentMutations
+│   ├── notifications/       useAdminNotifications, useNotificationStatistics, useUnreadCount,
+│   │                        useNotificationMutations, useSystemNotifications,
+│   │                        useCreateSystemNotification, useNotificationRealtime
+│   ├── activity/            useActivity, useRecentActivity
+│   └── audit/               useAuditLogs, useAuditableAdmins
 ├── services/               *.service.ts -- the only files that call supabase.from(...) directly
 ├── lib/                    supabase.ts, secureStorageAdapter.ts, queryClient.ts, queryKeys.ts
 ├── stores/                 Zustand: auth session, toast queue
 ├── schemas/                Zod validation schemas
 ├── types/                   database.types.ts (copy of the mobile app's), profile.ts, dealer.ts, vehicle.ts, appointment.ts, electron.d.ts
-├── constants/               roles, languages, currency, vehicleEnums, reportReasons
+├── constants/               roles, languages, currency, vehicleEnums, reportReasons, activityActions
 ├── hooks/                   useDebouncedValue, useLocaleSync
 ├── i18n/                    en.ts / ar.ts resources, RTL sync
 ├── pages/                   Login, Dashboard, Users, UserDetails, Dealers, DealerDetails,
 │                            Vehicles, VehicleDetails, Reports, ReportDetails, Appointments,
-│                            AppointmentDetails, AccessDenied, Placeholder
+│                            AppointmentDetails, Notifications, CreateSystemNotification,
+│                            Activity, Audit, AccessDenied, Placeholder
 ├── App.tsx                  RootGate -- the single auth/role navigation decision point
 └── main.tsx                 Renderer entry point
 ```

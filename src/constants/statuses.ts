@@ -137,8 +137,28 @@ export const NOTIFICATION_TYPES = [
   'REPORT_UPDATE',
   'VERIFICATION',
   'SYSTEM',
+  'NEW_DEALER',
+  'NEW_SHOWROOM',
+  'NEW_VEHICLE_SUBMISSION',
+  'NEW_REPORT',
+  'CRITICAL_REPORT',
+  'APPOINTMENT_CONFLICT',
+  'SYSTEM_ALERT',
+  'SYSTEM_ANNOUNCEMENT',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export const NOTIFICATION_PRIORITIES = ['LOW', 'NORMAL', 'HIGH', 'CRITICAL'] as const;
+export type NotificationPriority = (typeof NOTIFICATION_PRIORITIES)[number];
+
+export const NOTIFICATION_AUDIENCES = [
+  'ALL_USERS',
+  'CUSTOMERS',
+  'DEALERS',
+  'SPECIFIC_USER',
+  'SPECIFIC_DEALER',
+] as const;
+export type NotificationAudience = (typeof NOTIFICATION_AUDIENCES)[number];
 
 export const PAYMENT_METHODS = [
   'CREDIT_CARD',
