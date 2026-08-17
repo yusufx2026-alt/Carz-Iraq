@@ -898,6 +898,9 @@ export default {
     APPOINTMENT_CONFLICT: 'تعارض في الموعد',
     SYSTEM_ALERT: 'تنبيه النظام',
     SYSTEM_ANNOUNCEMENT: 'إعلان النظام',
+    NEW_CAR_REQUEST: 'طلب سيارة جديد',
+    NEW_CAR_REQUEST_RESPONSE: 'رد جديد على طلب سيارة',
+    CAR_REQUEST_STATUS: 'حالة طلب السيارة',
   },
   notificationPriorities: {
     LOW: 'منخفضة',
@@ -918,6 +921,7 @@ export default {
     SHOWROOM: 'المعرض',
     VEHICLE: 'المركبة',
     APPOINTMENT: 'الموعد',
+    CAR_REQUEST: 'طلب سيارة',
     REPORT: 'البلاغ',
     NOTIFICATION: 'الإشعار',
     AUTHENTICATION: 'المصادقة',

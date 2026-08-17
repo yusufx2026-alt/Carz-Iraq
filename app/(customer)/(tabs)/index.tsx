@@ -5,6 +5,8 @@ import { FlatList, View } from 'react-native';
 import { CarCard } from '@/components/cars/car-card';
 import { QueryBoundary } from '@/components/common/query-boundary';
 import { Screen } from '@/components/common/screen';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { usePublishedCars } from '@/features/cars/useCars';
 
@@ -38,6 +40,20 @@ export default function CustomerHomeScreen() {
             numColumns={2}
             columnWrapperClassName="gap-3"
             contentContainerClassName="gap-3 pb-6"
+            ListHeaderComponent={
+              <Card className="mb-3">
+                <CardContent className="flex-row items-center justify-between">
+                  <View className="flex-1 pe-3">
+                    <Text variant="heading">{t('carRequest.homeCta.title')}</Text>
+                    <Text variant="caption">{t('carRequest.homeCta.subtitle')}</Text>
+                  </View>
+                  <Button
+                    label={t('carRequest.homeCta.action')}
+                    onPress={() => router.push('/(customer)/requests/create')}
+                  />
+                </CardContent>
+              </Card>
+            }
             renderItem={({ item }) => (
               <View className="flex-1">
                 <CarCard car={item} onPress={() => router.push(`/(customer)/cars/${item.id}`)} />

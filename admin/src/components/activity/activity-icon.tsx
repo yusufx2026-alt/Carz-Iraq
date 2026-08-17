@@ -7,6 +7,7 @@ import {
   KeyRound,
   Settings2,
   Store,
+  Tag,
   Users,
 } from 'lucide-react';
 
@@ -18,6 +19,7 @@ const ICON_BY_CATEGORY: Record<ActivityCategory, typeof Bell> = {
   SHOWROOM: Store,
   VEHICLE: Car,
   APPOINTMENT: Calendar,
+  CAR_REQUEST: Tag,
   REPORT: Flag,
   NOTIFICATION: Bell,
   AUTHENTICATION: KeyRound,

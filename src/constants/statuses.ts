@@ -145,6 +145,9 @@ export const NOTIFICATION_TYPES = [
   'APPOINTMENT_CONFLICT',
   'SYSTEM_ALERT',
   'SYSTEM_ANNOUNCEMENT',
+  'NEW_CAR_REQUEST',
+  'NEW_CAR_REQUEST_RESPONSE',
+  'CAR_REQUEST_STATUS',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -159,6 +162,25 @@ export const NOTIFICATION_AUDIENCES = [
   'SPECIFIC_DEALER',
 ] as const;
 export type NotificationAudience = (typeof NOTIFICATION_AUDIENCES)[number];
+
+export const CAR_REQUEST_STATUSES = [
+  'OPEN',
+  'MATCHING',
+  'RESPONSES_AVAILABLE',
+  'CLOSED',
+  'EXPIRED',
+  'CANCELLED',
+] as const;
+export type CarRequestStatus = (typeof CAR_REQUEST_STATUSES)[number];
+
+export const CAR_REQUEST_RESPONSE_STATUSES = [
+  'SENT',
+  'VIEWED',
+  'ACCEPTED',
+  'DECLINED',
+  'WITHDRAWN',
+] as const;
+export type CarRequestResponseStatus = (typeof CAR_REQUEST_RESPONSE_STATUSES)[number];
 
 export const PAYMENT_METHODS = [
   'CREDIT_CARD',

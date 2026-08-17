@@ -1,6 +1,47 @@
 import { supabase } from '@/lib/supabase';
-import type { MessageInsert } from '@/types/conversation';
+import type { Conversation, MessageInsert } from '@/types/conversation';
 import { toAppError } from '@/utils/errors';
+
+export interface GetOrCreateConversationInput {
+  customerId: string;
+  showroomId: string;
+  carId?: string | null;
+}
+
+/**
+ * Reuses the existing thread for this (customer, showroom, car) combination
+ * if one exists -- conversations' own unique constraint keys on exactly this
+ * triple -- otherwise starts one. The one entry point "Contact Dealer"
+ * (car requests, car detail) needs; never a second messaging system.
+ */
+export async function getOrCreateConversation(
+  input: GetOrCreateConversationInput,
+): Promise<Conversation> {
+  let existingQuery = supabase
+    .from('conversations')
+    .select('*')
+    .eq('customer_id', input.customerId)
+    .eq('showroom_id', input.showroomId);
+  existingQuery = input.carId
+    ? existingQuery.eq('car_id', input.carId)
+    : existingQuery.is('car_id', null);
+
+  const { data: existing, error: existingError } = await existingQuery.maybeSingle();
+  if (existingError) throw toAppError(existingError);
+  if (existing) return existing;
+
+  const { data: created, error: createError } = await supabase
+    .from('conversations')
+    .insert({
+      customer_id: input.customerId,
+      showroom_id: input.showroomId,
+      car_id: input.carId ?? null,
+    })
+    .select('*')
+    .single();
+  if (createError) throw toAppError(createError);
+  return created;
+}
 
 export async function listConversations(
   participantColumn: 'customer_id' | 'showroom_id',

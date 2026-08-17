@@ -2,7 +2,7 @@
 
 A car marketplace for the Iraqi market, connecting customers with verified dealers and showrooms -- a mobile app (Customer + Dealer) and a desktop Super Admin console, sharing one Supabase backend. Built as a final college project to demonstrate production-quality software engineering: role-based auth, a normalized PostgreSQL schema with Row Level Security as the real authorization boundary, offline-friendly client architecture, localization (English/Arabic, LTR/RTL), and a shadcn-inspired design system.
 
-> **Project status: foundation.** This repository contains the architecture, database schema, design system, navigation skeleton, and a set of fully-wired vertical feature slices per app (the mobile customer home feed; the desktop's user-management, dealer/showroom-management, vehicle-moderation, reports-moderation, appointment-management, and notification-center/activity/audit modules) -- not the complete marketplace. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what's built versus what's planned, and why.
+> **Project status: foundation.** This repository contains the architecture, database schema, design system, navigation skeleton, and a set of fully-wired vertical feature slices per app (the mobile customer home feed and the full Customer Car Request & Dealer Response System -- matching, dealer responses, and a real chat thread; the desktop's user-management, dealer/showroom-management, vehicle-moderation, reports-moderation, appointment-management, and notification-center/activity/audit modules) -- not the complete marketplace. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what's built versus what's planned, and why.
 
 This is two independent apps in one repository:
 
@@ -75,13 +75,16 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 app/                  Expo Router routes (file-based navigation)
 ├── (auth)/            Login, register, password reset, email verification
-├── (customer)/         Customer tabs + car/showroom detail, compare, appointments, settings
-├── (dealer)/           Dealer tabs + inventory, showroom, analytics, settings
+├── (customer)/         Customer tabs + car/showroom detail, compare, requests/ (Car Request
+│                        wizard, list, detail), conversations/[id], appointments, settings
+├── (dealer)/           Dealer tabs + inventory, showroom, car-requests/ (Request Center,
+│                        detail + respond), conversations/[id], analytics, settings
 └── (admin)/            Lightweight mobile moderation surface
 
 src/
-├── components/        ui/ (shadcn-inspired primitives), common/ (Screen, states), cars/
-├── features/           React Query hooks per domain (auth/, cars/)
+├── components/        ui/ (shadcn-inspired primitives), common/ (Screen, states), cars/, messages/
+├── features/           React Query hooks per domain (auth/, cars/, carRequests/, catalog/,
+│                        dealerContext/, messages/)
 ├── services/            *.service.ts -- the only files that call supabase.from(...) directly
 ├── lib/                 supabase/, query/, storage/ -- framework wiring
 ├── stores/              Zustand: auth, locale, theme, filters, toast

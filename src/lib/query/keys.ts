@@ -44,4 +44,18 @@ export const queryKeys = {
     all: () => ['notifications'] as const,
     unreadCount: () => ['notifications', 'unread-count'] as const,
   },
+  dealerContext: {
+    showroomIds: (profileId: string) => ['dealerContext', 'showroomIds', profileId] as const,
+  },
+  carRequests: {
+    all: () => ['carRequests'] as const,
+    myList: (tab: string) => ['carRequests', 'my-list', tab] as const,
+    dealerList: (showroomIds: string[], tab: string) =>
+      ['carRequests', 'dealer-list', showroomIds, tab] as const,
+    detail: (requestId: string) => ['carRequests', 'detail', requestId] as const,
+    similar: (brandId: string, modelId: string) =>
+      ['carRequests', 'similar', brandId, modelId] as const,
+    respondableVehicles: (showroomIds: string[]) =>
+      ['carRequests', 'respondable-vehicles', showroomIds] as const,
+  },
 } as const;

@@ -436,6 +436,73 @@ export interface Database {
         Update: Partial<Database['public']['Tables']['reviews']['Row']>;
         Relationships: [];
       };
+      car_requests: {
+        Row: {
+          id: string;
+          customer_id: string;
+          brand_id: string;
+          model_id: string;
+          min_year: number | null;
+          max_year: number | null;
+          min_price: number | null;
+          max_price: number | null;
+          currency: CurrencyEnum;
+          condition: ConditionTypeEnum | null;
+          body_type: BodyTypeEnum | null;
+          fuel_type: FuelTypeEnum | null;
+          transmission: TransmissionTypeEnum | null;
+          exterior_color: string | null;
+          min_mileage: number | null;
+          max_mileage: number | null;
+          governorate: string | null;
+          description: string | null;
+          status: CarRequestStatusEnum;
+          response_count: number;
+          expires_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['car_requests']['Row'],
+          'customer_id' | 'brand_id' | 'model_id'
+        > &
+          Partial<Database['public']['Tables']['car_requests']['Row']>;
+        Update: Partial<Database['public']['Tables']['car_requests']['Row']>;
+        Relationships: [];
+      };
+      // Server-computed by run_car_request_matching() -- see
+      // 20260816092000_car_requests.sql. No client insert/update path.
+      car_request_matches: {
+        Row: {
+          id: string;
+          request_id: string;
+          showroom_id: string;
+          matched_at: string;
+        };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      car_request_responses: {
+        Row: {
+          id: string;
+          request_id: string;
+          dealer_id: string;
+          showroom_id: string;
+          vehicle_id: string;
+          message: string | null;
+          status: CarRequestResponseStatusEnum;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['car_request_responses']['Row'],
+          'request_id' | 'dealer_id' | 'showroom_id' | 'vehicle_id'
+        > &
+          Partial<Database['public']['Tables']['car_request_responses']['Row']>;
+        Update: Partial<Database['public']['Tables']['car_request_responses']['Row']>;
+        Relationships: [];
+      };
       notifications: {
         Row: {
           id: string;
@@ -612,6 +679,10 @@ export interface Database {
         Args: { notification_id: string };
         Returns: void;
       };
+      expire_due_car_requests: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
@@ -673,10 +744,17 @@ export type NotificationTypeEnum =
   | 'CRITICAL_REPORT'
   | 'APPOINTMENT_CONFLICT'
   | 'SYSTEM_ALERT'
-  | 'SYSTEM_ANNOUNCEMENT';
+  | 'SYSTEM_ANNOUNCEMENT'
+  | 'NEW_CAR_REQUEST'
+  | 'NEW_CAR_REQUEST_RESPONSE'
+  | 'CAR_REQUEST_STATUS';
 export type NotificationPriorityEnum = 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL';
 export type NotificationAudienceEnum =
   'ALL_USERS' | 'CUSTOMERS' | 'DEALERS' | 'SPECIFIC_USER' | 'SPECIFIC_DEALER';
+export type CarRequestStatusEnum =
+  'OPEN' | 'MATCHING' | 'RESPONSES_AVAILABLE' | 'CLOSED' | 'EXPIRED' | 'CANCELLED';
+export type CarRequestResponseStatusEnum =
+  'SENT' | 'VIEWED' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN';
 export type ReportTargetTypeEnum =
   'VEHICLE' | 'DEALER' | 'SHOWROOM' | 'REVIEW' | 'USER' | 'MESSAGE' | 'APPOINTMENT' | 'OTHER';
 export type ReportReasonEnum =

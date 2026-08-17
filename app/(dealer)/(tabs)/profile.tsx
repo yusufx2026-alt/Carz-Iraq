@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ChevronRight, LogOut, Settings, Store } from 'lucide-react-native';
+import { ChevronRight, LogOut, Settings, Store, Tag } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
@@ -32,6 +32,20 @@ export default function DealerProfileScreen() {
         <View className="flex-row items-center gap-3">
           <Store size={20} color={mutedColor} />
           <Text>{t('nav.showroom')}</Text>
+        </View>
+        <ChevronRight size={18} color={mutedColor} />
+      </Pressable>
+
+      <Separator />
+
+      <Pressable
+        onPress={() => router.push('/(dealer)/car-requests')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+      >
+        <View className="flex-row items-center gap-3">
+          <Tag size={20} color={mutedColor} />
+          <Text>{t('carRequest.dealerCenter.title')}</Text>
         </View>
         <ChevronRight size={18} color={mutedColor} />
       </Pressable>

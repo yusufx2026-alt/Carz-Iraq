@@ -12,6 +12,7 @@ export type ActivityCategory =
   | 'SHOWROOM'
   | 'VEHICLE'
   | 'APPOINTMENT'
+  | 'CAR_REQUEST'
   | 'REPORT'
   | 'NOTIFICATION'
   | 'AUTHENTICATION'
@@ -23,6 +24,7 @@ export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
   'SHOWROOM',
   'VEHICLE',
   'APPOINTMENT',
+  'CAR_REQUEST',
   'REPORT',
   'NOTIFICATION',
   'AUTHENTICATION',
@@ -41,6 +43,9 @@ export function categoryForEntry(entityType: string, action: string): ActivityCa
       return 'VEHICLE';
     case 'appointment':
       return 'APPOINTMENT';
+    case 'car_request':
+    case 'car_request_response':
+      return 'CAR_REQUEST';
     case 'report':
       return 'REPORT';
     case 'system_notification':

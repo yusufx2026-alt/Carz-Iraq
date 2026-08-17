@@ -8,6 +8,7 @@ import {
   Megaphone,
   MessageSquare,
   ShieldCheck,
+  Tag,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -64,9 +65,16 @@ const TYPES: NotificationTypeEnum[] = [
   'SYSTEM',
   'SYSTEM_ALERT',
   'SYSTEM_ANNOUNCEMENT',
+  'NEW_CAR_REQUEST',
+  'NEW_CAR_REQUEST_RESPONSE',
+  'CAR_REQUEST_STATUS',
 ];
 const PRIORITIES: NotificationPriorityEnum[] = ['CRITICAL', 'HIGH', 'NORMAL', 'LOW'];
 
+// NEW_CAR_REQUEST / NEW_CAR_REQUEST_RESPONSE / CAR_REQUEST_STATUS are never
+// actually created for an ADMIN/SUPER_ADMIN profile_id (Prompt 23's matching
+// engine only ever notifies dealers and customers) -- included here purely
+// so this Record stays exhaustive against the full NotificationTypeEnum.
 const ICON_BY_TYPE: Record<NotificationTypeEnum, typeof Bell> = {
   MESSAGE: MessageSquare,
   APPOINTMENT: Calendar,
@@ -83,6 +91,9 @@ const ICON_BY_TYPE: Record<NotificationTypeEnum, typeof Bell> = {
   SYSTEM: Bell,
   SYSTEM_ALERT: AlertTriangle,
   SYSTEM_ANNOUNCEMENT: Megaphone,
+  NEW_CAR_REQUEST: Tag,
+  NEW_CAR_REQUEST_RESPONSE: Tag,
+  CAR_REQUEST_STATUS: Tag,
 };
 
 const PRIORITY_BADGE_VARIANT: Record<

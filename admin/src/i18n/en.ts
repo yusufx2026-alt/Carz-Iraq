@@ -907,6 +907,9 @@ export default {
     APPOINTMENT_CONFLICT: 'Appointment Conflict',
     SYSTEM_ALERT: 'System Alert',
     SYSTEM_ANNOUNCEMENT: 'System Announcement',
+    NEW_CAR_REQUEST: 'New Car Request',
+    NEW_CAR_REQUEST_RESPONSE: 'New Car Request Response',
+    CAR_REQUEST_STATUS: 'Car Request Status',
   },
   notificationPriorities: {
     LOW: 'Low',
@@ -927,6 +930,7 @@ export default {
     SHOWROOM: 'Showroom',
     VEHICLE: 'Vehicle',
     APPOINTMENT: 'Appointment',
+    CAR_REQUEST: 'Car request',
     REPORT: 'Report',
     NOTIFICATION: 'Notification',
     AUTHENTICATION: 'Authentication',
