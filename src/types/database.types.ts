@@ -567,6 +567,7 @@ export type ListingStatusEnum =
   | 'PUBLISHED'
   | 'RESERVED'
   | 'SOLD'
+  | 'SUSPENDED'
   | 'ARCHIVED';
 export type ConditionTypeEnum = 'NEW' | 'USED' | 'CERTIFIED_PRE_OWNED';
 export type FuelTypeEnum = 'PETROL' | 'DIESEL' | 'HYBRID' | 'ELECTRIC' | 'CNG' | 'OTHER';

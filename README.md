@@ -2,7 +2,7 @@
 
 A car marketplace for the Iraqi market, connecting customers with verified dealers and showrooms -- a mobile app (Customer + Dealer) and a desktop Super Admin console, sharing one Supabase backend. Built as a final college project to demonstrate production-quality software engineering: role-based auth, a normalized PostgreSQL schema with Row Level Security as the real authorization boundary, offline-friendly client architecture, localization (English/Arabic, LTR/RTL), and a shadcn-inspired design system.
 
-> **Project status: foundation.** This repository contains the architecture, database schema, design system, navigation skeleton, and a set of fully-wired vertical feature slices per app (the mobile customer home feed; the desktop user-management and dealer/showroom-management modules) -- not the complete marketplace. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what's built versus what's planned, and why.
+> **Project status: foundation.** This repository contains the architecture, database schema, design system, navigation skeleton, and a set of fully-wired vertical feature slices per app (the mobile customer home feed; the desktop's user-management, dealer/showroom-management, and vehicle-moderation modules) -- not the complete marketplace. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for what's built versus what's planned, and why.
 
 This is two independent apps in one repository:
 

@@ -36,4 +36,12 @@ export const queryKeys = {
     activity: (dealerId: string, showroomIds: string[]) =>
       ['dealers', dealerId, 'activity', showroomIds] as const,
   },
+  vehicles: {
+    all: () => ['vehicles'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['vehicles', 'list', filters ?? {}] as const,
+    stats: () => ['vehicles', 'stats'] as const,
+    detail: (carId: string) => ['vehicles', 'detail', carId] as const,
+    activity: (carId: string) => ['vehicles', carId, 'activity'] as const,
+  },
 } as const;

@@ -11,6 +11,7 @@ export const LISTING_STATUSES = [
   'PUBLISHED',
   'RESERVED',
   'SOLD',
+  'SUSPENDED',
   'ARCHIVED',
 ] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];

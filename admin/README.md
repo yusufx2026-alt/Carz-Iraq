@@ -2,7 +2,7 @@
 
 The Super Admin console for Carz Iraq: an Electron + React + TypeScript desktop app for platform-wide administration, sharing the same Supabase backend as the mobile app (`../`) but built and run as a completely separate package.
 
-> **Status: foundation + User Management + Dealer/Showroom Management.** The secure Electron shell, auth, layout, and design system are built and verified. Two features are fully wired: platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate) and dealer/showroom management (verification statistics, search/filter/sort/paginate, a dealer detail view with showrooms/branches/staff/vehicle and appointment counts/activity, and approve/reject/suspend/reactivate for both dealers and showrooms). Vehicle moderation -- the next scoped phase -- is not started. See [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
+> **Status: foundation + User Management + Dealer/Showroom Management + Vehicle Moderation.** The secure Electron shell, auth, layout, and design system are built and verified. Three features are fully wired: platform-wide user management (search/filter/sort/paginate, per-role detail, suspend/reactivate); dealer/showroom management (verification statistics, search/filter/sort/paginate, a dealer detail view with showrooms/branches/staff/vehicle and appointment counts/activity, and approve/reject/suspend/reactivate for both dealers and showrooms); and vehicle moderation (listing statistics across all nine `listing_status` values, search/filter/sort/paginate, a listing detail view with specs/gallery/dealer-showroom-branch links/review history, and approve/reject/suspend/restore/archive). Every Admin phase explicitly scoped by the brief's numbered prompts is now built; smaller residual gaps (e.g. dealer verification document review) are recorded in [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §17. See that document's §2 for the full picture, including why this app is gated to the `SUPER_ADMIN` role specifically.
 
 ## Technology stack
 
@@ -68,26 +68,30 @@ src/
 │   ├── layout/            Sidebar, Header, AppLayout
 │   ├── common/            QueryBoundary
 │   ├── users/             Role/status badges, avatar -- domain components for the Users feature
-│   └── dealers/           Verification/showroom-status badges -- domain components for the Dealers feature
+│   ├── dealers/           Verification/showroom-status badges -- domain components for the Dealers feature
+│   └── vehicles/          Listing-status badge -- domain component for the Vehicles feature
 ├── features/
 │   ├── auth/               useAuth, useLogin, useLogout, useInitializeAuth, useProfile
 │   ├── dashboard/          useDashboardStats
 │   ├── users/               useUsers, useUser, useUserStatistics, useUserActivity,
 │   │                        useUserRelations, useSuspendUser, useReactivateUser
-│   └── dealers/             useDealers, useDealerStatistics, useDealer, useDealerShowrooms,
-│                            useShowroomBranches, useShowroomStaff, useDealerVehicleCounts,
-│                            useDealerAppointmentCounts, useDealerActivity,
-│                            useDealerVerificationMutations, useShowroomStatusMutations,
-│                            useSetBranchActive
+│   ├── dealers/             useDealers, useDealerStatistics, useDealer, useDealerShowrooms,
+│   │                        useShowroomBranches, useShowroomStaff, useDealerVehicleCounts,
+│   │                        useDealerAppointmentCounts, useDealerActivity,
+│   │                        useDealerVerificationMutations, useShowroomStatusMutations,
+│   │                        useSetBranchActive
+│   └── vehicles/            useVehicles, useVehicleStatistics, useVehicle, useVehicleActivity,
+│                            useVehicleModerationMutations, useActiveBrands
 ├── services/               *.service.ts -- the only files that call supabase.from(...) directly
 ├── lib/                    supabase.ts, secureStorageAdapter.ts, queryClient.ts, queryKeys.ts
 ├── stores/                 Zustand: auth session, toast queue
 ├── schemas/                Zod validation schemas
-├── types/                   database.types.ts (copy of the mobile app's), profile.ts, dealer.ts, electron.d.ts
-├── constants/               roles, languages
+├── types/                   database.types.ts (copy of the mobile app's), profile.ts, dealer.ts, vehicle.ts, electron.d.ts
+├── constants/               roles, languages, currency, vehicleEnums
 ├── hooks/                   useDebouncedValue, useLocaleSync
 ├── i18n/                    en.ts / ar.ts resources, RTL sync
-├── pages/                   Login, Dashboard, Users, UserDetails, Dealers, DealerDetails, AccessDenied, Placeholder
+├── pages/                   Login, Dashboard, Users, UserDetails, Dealers, DealerDetails,
+│                            Vehicles, VehicleDetails, AccessDenied, Placeholder
 ├── App.tsx                  RootGate -- the single auth/role navigation decision point
 └── main.tsx                 Renderer entry point
 ```

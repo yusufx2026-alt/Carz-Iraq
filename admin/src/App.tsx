@@ -19,6 +19,8 @@ import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { UserDetailsPage } from '@/pages/UserDetailsPage';
 import { UsersPage } from '@/pages/UsersPage';
+import { VehicleDetailsPage } from '@/pages/VehicleDetailsPage';
+import { VehiclesPage } from '@/pages/VehiclesPage';
 
 /**
  * Single navigation decision point, same principle as the mobile app's
@@ -52,7 +54,8 @@ function RootGate() {
         <Route path="users/:userId" element={<UserDetailsPage />} />
         <Route path="dealers" element={<DealersPage />} />
         <Route path="dealers/:dealerId" element={<DealerDetailsPage />} />
-        <Route path="vehicles" element={<PlaceholderPage title={t('nav.vehicles')} />} />
+        <Route path="vehicles" element={<VehiclesPage />} />
+        <Route path="vehicles/:vehicleId" element={<VehicleDetailsPage />} />
         <Route path="appointments" element={<PlaceholderPage title={t('nav.appointments')} />} />
         <Route path="reports" element={<PlaceholderPage title={t('nav.reports')} />} />
         <Route path="notifications" element={<PlaceholderPage title={t('nav.notifications')} />} />
