@@ -48,7 +48,15 @@ export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
 export const APPOINTMENT_TYPES = ['SHOWROOM_VISIT', 'TEST_DRIVE', 'INSPECTION', 'OTHER'] as const;
 export type AppointmentType = (typeof APPOINTMENT_TYPES)[number];
 
-export const REPORT_STATUSES = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED'] as const;
+export const REPORT_STATUSES = [
+  'OPEN',
+  'UNDER_REVIEW',
+  'INVESTIGATING',
+  'RESOLVED',
+  'REJECTED',
+  'ESCALATED',
+  'REOPENED',
+] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 export const REPORT_REASONS = [
@@ -58,12 +66,33 @@ export const REPORT_REASONS = [
   'INAPPROPRIATE_CONTENT',
   'DUPLICATE',
   'ALREADY_SOLD',
+  'INCORRECT_INFORMATION',
+  'FAKE_LISTING',
+  'WRONG_PRICE',
+  'SUSPICIOUS_ACTIVITY',
+  'HARASSMENT',
+  'UNAUTHORIZED_ACTIVITY',
+  'FAKE_BUSINESS',
+  'POOR_CONDUCT',
+  'SCAM',
   'OTHER',
 ] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-export const REPORT_TARGET_TYPES = ['CAR_LISTING', 'SHOWROOM', 'REVIEW', 'USER'] as const;
+export const REPORT_TARGET_TYPES = [
+  'VEHICLE',
+  'DEALER',
+  'SHOWROOM',
+  'REVIEW',
+  'USER',
+  'MESSAGE',
+  'APPOINTMENT',
+  'OTHER',
+] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
+
+export const REPORT_PRIORITIES = ['LOW', 'NORMAL', 'HIGH', 'CRITICAL'] as const;
+export type ReportPriority = (typeof REPORT_PRIORITIES)[number];
 
 export const CONDITION_TYPES = ['NEW', 'USED', 'CERTIFIED_PRE_OWNED'] as const;
 export type ConditionType = (typeof CONDITION_TYPES)[number];

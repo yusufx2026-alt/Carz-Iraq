@@ -460,10 +460,13 @@ export interface Database {
           reason: ReportReasonEnum;
           details: string | null;
           status: ReportStatusEnum;
+          priority: ReportPriorityEnum;
+          assigned_to: string | null;
           resolved_by: string | null;
           resolution_notes: string | null;
           resolved_at: string | null;
           created_at: string;
+          updated_at: string;
         };
         Insert: Pick<
           Database['public']['Tables']['reports']['Row'],
@@ -471,6 +474,22 @@ export interface Database {
         > &
           Partial<Database['public']['Tables']['reports']['Row']>;
         Update: Partial<Database['public']['Tables']['reports']['Row']>;
+        Relationships: [];
+      };
+      report_notes: {
+        Row: {
+          id: string;
+          report_id: string;
+          author_id: string;
+          note: string;
+          created_at: string;
+        };
+        Insert: Pick<
+          Database['public']['Tables']['report_notes']['Row'],
+          'report_id' | 'author_id' | 'note'
+        > &
+          Partial<Database['public']['Tables']['report_notes']['Row']>;
+        Update: Partial<Database['public']['Tables']['report_notes']['Row']>;
         Relationships: [];
       };
       subscription_plans: {
@@ -608,7 +627,8 @@ export type NotificationTypeEnum =
   | 'REPORT_UPDATE'
   | 'VERIFICATION'
   | 'SYSTEM';
-export type ReportTargetTypeEnum = 'CAR_LISTING' | 'SHOWROOM' | 'REVIEW' | 'USER';
+export type ReportTargetTypeEnum =
+  'VEHICLE' | 'DEALER' | 'SHOWROOM' | 'REVIEW' | 'USER' | 'MESSAGE' | 'APPOINTMENT' | 'OTHER';
 export type ReportReasonEnum =
   | 'SPAM'
   | 'FRAUD'
@@ -616,8 +636,19 @@ export type ReportReasonEnum =
   | 'INAPPROPRIATE_CONTENT'
   | 'DUPLICATE'
   | 'ALREADY_SOLD'
+  | 'INCORRECT_INFORMATION'
+  | 'FAKE_LISTING'
+  | 'WRONG_PRICE'
+  | 'SUSPICIOUS_ACTIVITY'
+  | 'HARASSMENT'
+  | 'UNAUTHORIZED_ACTIVITY'
+  | 'FAKE_BUSINESS'
+  | 'POOR_CONDUCT'
+  | 'SCAM'
   | 'OTHER';
-export type ReportStatusEnum = 'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
+export type ReportStatusEnum =
+  'OPEN' | 'UNDER_REVIEW' | 'INVESTIGATING' | 'RESOLVED' | 'REJECTED' | 'ESCALATED' | 'REOPENED';
+export type ReportPriorityEnum = 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL';
 export type SubscriptionStatusEnum = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
 export type PaymentStatusEnum = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED';
 export type PaymentMethodEnum =

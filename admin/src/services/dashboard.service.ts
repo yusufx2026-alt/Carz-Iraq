@@ -7,6 +7,10 @@ export interface DashboardStats {
   totalShowrooms: number;
   totalVehicles: number;
   pendingVehicleReviews: number;
+  openReports: number;
+  highPriorityReports: number;
+  criticalReports: number;
+  unassignedReports: number;
 }
 
 /**
@@ -16,7 +20,17 @@ export interface DashboardStats {
  * in React."
  */
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const [users, dealers, showrooms, vehicles, pendingReviews] = await Promise.all([
+  const [
+    users,
+    dealers,
+    showrooms,
+    vehicles,
+    pendingReviews,
+    openReports,
+    highPriorityReports,
+    criticalReports,
+    unassignedReports,
+  ] = await Promise.all([
     supabase.from('profiles').select('*', { count: 'exact', head: true }),
     supabase.from('dealers').select('*', { count: 'exact', head: true }),
     supabase.from('showrooms').select('*', { count: 'exact', head: true }),
@@ -25,9 +39,23 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       .from('cars')
       .select('*', { count: 'exact', head: true })
       .eq('status', 'PENDING_REVIEW'),
+    supabase.from('reports').select('*', { count: 'exact', head: true }).eq('status', 'OPEN'),
+    supabase.from('reports').select('*', { count: 'exact', head: true }).eq('priority', 'HIGH'),
+    supabase.from('reports').select('*', { count: 'exact', head: true }).eq('priority', 'CRITICAL'),
+    supabase.from('reports').select('*', { count: 'exact', head: true }).is('assigned_to', null),
   ]);
 
-  for (const result of [users, dealers, showrooms, vehicles, pendingReviews]) {
+  for (const result of [
+    users,
+    dealers,
+    showrooms,
+    vehicles,
+    pendingReviews,
+    openReports,
+    highPriorityReports,
+    criticalReports,
+    unassignedReports,
+  ]) {
     if (result.error) throw toAppError(result.error);
   }
 
@@ -37,5 +65,9 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     totalShowrooms: showrooms.count ?? 0,
     totalVehicles: vehicles.count ?? 0,
     pendingVehicleReviews: pendingReviews.count ?? 0,
+    openReports: openReports.count ?? 0,
+    highPriorityReports: highPriorityReports.count ?? 0,
+    criticalReports: criticalReports.count ?? 0,
+    unassignedReports: unassignedReports.count ?? 0,
   };
 }

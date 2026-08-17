@@ -44,4 +44,16 @@ export const queryKeys = {
     detail: (carId: string) => ['vehicles', 'detail', carId] as const,
     activity: (carId: string) => ['vehicles', carId, 'activity'] as const,
   },
+  reports: {
+    all: () => ['reports'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['reports', 'list', filters ?? {}] as const,
+    stats: () => ['reports', 'stats'] as const,
+    detail: (reportId: string) => ['reports', 'detail', reportId] as const,
+    entityPreview: (targetType: string, targetId: string) =>
+      ['reports', 'entity-preview', targetType, targetId] as const,
+    notes: (reportId: string) => ['reports', reportId, 'notes'] as const,
+    activity: (reportId: string) => ['reports', reportId, 'activity'] as const,
+    assignableAdmins: () => ['reports', 'assignable-admins'] as const,
+  },
 } as const;

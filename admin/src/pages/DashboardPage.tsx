@@ -1,4 +1,4 @@
-import { Building2, Car, Clock, Store, Users } from 'lucide-react';
+import { AlertTriangle, Building2, Car, Clock, Flag, Store, UserX, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -73,6 +73,41 @@ function StatsGrid({ stats }: { stats: DashboardStats }) {
   );
 }
 
+function ReportsSection({ stats }: { stats: DashboardStats }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-foreground">{t('dashboard.reportsSection')}</h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <StatCard
+          icon={Flag}
+          label={t('dashboard.openReports')}
+          value={stats.openReports}
+          to="/reports?status=OPEN"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label={t('dashboard.highPriorityReports')}
+          value={stats.highPriorityReports}
+          to="/reports?priority=HIGH"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label={t('dashboard.criticalReports')}
+          value={stats.criticalReports}
+          to="/reports?priority=CRITICAL"
+        />
+        <StatCard
+          icon={UserX}
+          label={t('dashboard.unassignedReports')}
+          value={stats.unassignedReports}
+          to="/reports?assigned=none"
+        />
+      </div>
+    </div>
+  );
+}
+
 export function DashboardPage() {
   const { t } = useTranslation();
   const { profile } = useAuth();
@@ -90,7 +125,12 @@ export function DashboardPage() {
       </div>
 
       <QueryBoundary query={statsQuery} loadingMessage={t('common.loading')}>
-        {(stats) => <StatsGrid stats={stats} />}
+        {(stats) => (
+          <div className="flex flex-col gap-6">
+            <StatsGrid stats={stats} />
+            <ReportsSection stats={stats} />
+          </div>
+        )}
       </QueryBoundary>
     </div>
   );

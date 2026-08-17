@@ -17,6 +17,8 @@ import { DealerDetailsPage } from '@/pages/DealerDetailsPage';
 import { DealersPage } from '@/pages/DealersPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { ReportDetailsPage } from '@/pages/ReportDetailsPage';
+import { ReportsPage } from '@/pages/ReportsPage';
 import { UserDetailsPage } from '@/pages/UserDetailsPage';
 import { UsersPage } from '@/pages/UsersPage';
 import { VehicleDetailsPage } from '@/pages/VehicleDetailsPage';
@@ -57,7 +59,8 @@ function RootGate() {
         <Route path="vehicles" element={<VehiclesPage />} />
         <Route path="vehicles/:vehicleId" element={<VehicleDetailsPage />} />
         <Route path="appointments" element={<PlaceholderPage title={t('nav.appointments')} />} />
-        <Route path="reports" element={<PlaceholderPage title={t('nav.reports')} />} />
+        <Route path="reports" element={<ReportsPage />} />
+        <Route path="reports/:reportId" element={<ReportDetailsPage />} />
         <Route path="notifications" element={<PlaceholderPage title={t('nav.notifications')} />} />
         <Route path="settings" element={<PlaceholderPage title={t('nav.settings')} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
