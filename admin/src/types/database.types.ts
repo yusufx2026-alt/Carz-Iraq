@@ -683,6 +683,42 @@ export interface Database {
         Args: Record<string, never>;
         Returns: number;
       };
+      analytics_user_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_dealer_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_showroom_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_vehicle_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_appointment_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_car_request_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_report_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_activity_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      analytics_kpi_summary: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

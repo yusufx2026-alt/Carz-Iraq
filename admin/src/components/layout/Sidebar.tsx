@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Bell,
   Building2,
   Calendar,
@@ -17,6 +18,7 @@ import { cn } from '@/utils/cn';
 
 const NAV_ITEMS = [
   { to: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
+  { to: '/analytics', labelKey: 'nav.analytics', icon: BarChart3 },
   { to: '/users', labelKey: 'nav.users', icon: Users },
   { to: '/dealers', labelKey: 'nav.dealers', icon: Building2 },
   { to: '/vehicles', labelKey: 'nav.vehicles', icon: Car },

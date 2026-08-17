@@ -86,4 +86,27 @@ export const queryKeys = {
       ['audit', 'list', filters ?? {}] as const,
     auditableAdmins: () => ['audit', 'auditable-admins'] as const,
   },
+  // Keyed by the two ISO range bounds so every date-range preset (or a
+  // custom range) gets its own cache entry -- switching ranges and back is a
+  // cache hit, not a refetch.
+  analytics: {
+    all: () => ['analytics'] as const,
+    kpiSummary: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'kpi-summary', dateFrom, dateTo] as const,
+    users: (dateFrom: string, dateTo: string) => ['analytics', 'users', dateFrom, dateTo] as const,
+    dealers: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'dealers', dateFrom, dateTo] as const,
+    showrooms: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'showrooms', dateFrom, dateTo] as const,
+    vehicles: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'vehicles', dateFrom, dateTo] as const,
+    appointments: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'appointments', dateFrom, dateTo] as const,
+    carRequests: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'car-requests', dateFrom, dateTo] as const,
+    reports: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'reports', dateFrom, dateTo] as const,
+    activity: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'activity', dateFrom, dateTo] as const,
+  },
 } as const;

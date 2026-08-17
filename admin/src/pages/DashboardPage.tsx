@@ -15,45 +15,14 @@ import { Link } from 'react-router-dom';
 
 import { ActivityIcon } from '@/components/activity/activity-icon';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/stat-card';
 import { QueryBoundary } from '@/components/common/query-boundary';
 import { useAuth } from '@/features/auth/useAuth';
 import { useDashboardStats } from '@/features/dashboard/useDashboardStats';
 import { useNotificationStatistics } from '@/features/notifications/useNotificationStatistics';
 import { useRecentActivity } from '@/features/activity/useRecentActivity';
 import type { DashboardStats } from '@/services/dashboard.service';
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  to,
-}: {
-  icon: typeof Users;
-  label: string;
-  value: number;
-  to?: string;
-}) {
-  const content = (
-    <Card className="p-5">
-      <CardHeader className="flex-row items-center justify-between gap-4 p-0">
-        <CardTitle className="p-0">{label}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-      </CardHeader>
-      <CardContent className="p-0 pt-3">
-        <p className="text-2xl font-semibold text-foreground">{value.toLocaleString()}</p>
-      </CardContent>
-    </Card>
-  );
-
-  return to ? (
-    <Link to={to} className="block rounded-lg transition-transform hover:-translate-y-0.5">
-      {content}
-    </Link>
-  ) : (
-    content
-  );
-}
 
 function StatsGrid({ stats }: { stats: DashboardStats }) {
   const { t } = useTranslation();

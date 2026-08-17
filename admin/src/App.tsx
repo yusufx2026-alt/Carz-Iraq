@@ -13,6 +13,7 @@ import { useLocaleSync } from '@/hooks/useLocaleSync';
 import { queryClient } from '@/lib/queryClient';
 import { AccessDeniedPage } from '@/pages/AccessDeniedPage';
 import { ActivityPage } from '@/pages/ActivityPage';
+import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { AppointmentDetailsPage } from '@/pages/AppointmentDetailsPage';
 import { AppointmentsPage } from '@/pages/AppointmentsPage';
 import { AuditPage } from '@/pages/AuditPage';
@@ -58,6 +59,7 @@ function RootGate() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="users/:userId" element={<UserDetailsPage />} />
         <Route path="dealers" element={<DealersPage />} />
