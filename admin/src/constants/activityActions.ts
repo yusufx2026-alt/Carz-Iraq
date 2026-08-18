@@ -50,6 +50,8 @@ export function categoryForEntry(entityType: string, action: string): ActivityCa
       return 'REPORT';
     case 'system_notification':
       return 'NOTIFICATION';
+    case 'platform_setting':
+      return 'SYSTEM';
     default:
       return 'SYSTEM';
   }
@@ -65,9 +67,10 @@ export function actorTypeForEntry(actorRole: string | null): ActorType {
 
 /**
  * The security-sensitive subset the Audit page filters audit_logs down to
- * (Prompt 22 §25). "Settings Change" has no filterable action yet -- there
- * is no system-settings feature in this schema to audit (the Settings
- * sidebar entry is still a placeholder, see docs/ARCHITECTURE.md §17).
+ * (Prompt 22 §25). setting.updated/setting.reset are written by
+ * update_platform_settings()/reset_platform_settings() (Prompt 25,
+ * 20260816092200_platform_settings.sql) -- the Settings page's own Change
+ * History link reuses this same Audit page rather than a parallel view.
  */
 export const AUDIT_ACTIONS = [
   'auth.admin_login',
@@ -78,6 +81,8 @@ export const AUDIT_ACTIONS = [
   'car.status_changed',
   'showroom.status_changed',
   'report.status_changed',
+  'setting.updated',
+  'setting.reset',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -93,4 +98,6 @@ export const SEVERITY_BY_AUDIT_ACTION: Record<AuditAction, AuditSeverity> = {
   'car.status_changed': 'NORMAL',
   'showroom.status_changed': 'NORMAL',
   'report.status_changed': 'NORMAL',
+  'setting.updated': 'HIGH',
+  'setting.reset': 'HIGH',
 };

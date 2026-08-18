@@ -1,9 +1,7 @@
 /**
  * English translation resource for the Super Admin desktop app. See ar.ts
  * for the Arabic counterpart -- both must stay structurally identical
- * (same keys). No en/ar parity script exists yet for this package (the
- * mobile app's npm run i18n:check only covers src/i18n/); this file and
- * ar.ts were hand-verified to match key-for-key.
+ * (same keys), enforced by `npm run i18n:check` (`scripts/check-i18n-parity.mts`).
  */
 export default {
   app: {
@@ -28,6 +26,8 @@ export default {
     comingSoonDescription: 'This section isn’t built yet. It will land in a later phase.',
     yes: 'Yes',
     no: 'No',
+    on: 'On',
+    off: 'Off',
   },
   auth: {
     title: 'Super Admin Portal',
@@ -1091,6 +1091,10 @@ export default {
     report: {
       status_changed: 'Report Status Change',
     },
+    setting: {
+      updated: 'Setting Updated',
+      reset: 'Setting Reset to Default',
+    },
   },
   auditSeverities: {
     LOW: 'Low',
@@ -1205,5 +1209,346 @@ export default {
     MAYSAN: 'Maysan',
     MUTHANNA: 'Muthanna',
     QADISIYYAH: 'Qadisiyyah',
+  },
+  settings: {
+    title: 'Platform Settings',
+    subtitle: 'Configure marketplace behavior, moderation rules, and platform-wide defaults.',
+    loading: 'Loading settings…',
+    loadError: 'Could not load settings. Please try again.',
+    changeHistory: 'Change History',
+    categories: {
+      GENERAL: 'General',
+      MARKETPLACE: 'Marketplace',
+      VEHICLES: 'Vehicles',
+      DEALERS: 'Dealers',
+      SHOWROOMS: 'Showrooms',
+      APPOINTMENTS: 'Appointments',
+      CAR_REQUESTS: 'Car Requests',
+      NOTIFICATIONS: 'Notifications',
+      LOCALIZATION: 'Localization',
+      SECURITY: 'Security',
+    },
+    saveChanges: 'Save Changes',
+    discardChanges: 'Discard Changes',
+    resetToDefault: 'Reset to Default',
+    saving: 'Saving…',
+    resetting: 'Resetting…',
+    savedSuccessfully: 'Settings updated successfully.',
+    resetSuccessfully: 'Settings reset to default.',
+    unsavedChangesBanner: 'You have unsaved changes in this category.',
+    unsavedChangesDialog: {
+      title: 'Discard changes?',
+      description:
+        'You have unsaved changes in this category. Switching categories will discard them.',
+      discard: 'Discard',
+      keepEditing: 'Keep Editing',
+    },
+    confirmMaintenanceMode: {
+      title: 'Enable maintenance mode?',
+      description:
+        'This immediately blocks new marketplace activity for all customers and dealers. Super Admin access is not affected.',
+    },
+    confirmReset: {
+      title: 'Reset this category to default?',
+      description:
+        'Every setting in this category will be restored to its original default value. This cannot be undone automatically.',
+    },
+    errors: {
+      conflict:
+        'Another administrator changed this setting. The page has been refreshed with the latest values -- please try again.',
+      permission: 'Only a Super Admin can change platform settings.',
+      generic: 'Something went wrong saving your changes. Please try again.',
+    },
+    validation: {
+      minMaxPrice: 'Minimum Price cannot be greater than Maximum Price.',
+      minMaxYear: 'Minimum Year cannot be greater than Maximum Year.',
+      positive: 'Must be greater than 0.',
+      atLeastOne: 'Must be at least 1.',
+    },
+    fields: {
+      general_platform_name: {
+        label: 'Platform Name',
+        description: 'The name shown across the customer app, dealer app, and this dashboard.',
+      },
+      general_platform_description: {
+        label: 'Platform Description',
+        description: 'A short description of Carz Iraq shown to customers and dealers.',
+      },
+      general_support_email: {
+        label: 'Support Email',
+        description: 'The contact email shown to customers and dealers for support requests.',
+      },
+      general_default_currency: {
+        label: 'Default Currency',
+        description: 'The currency selected by default when a price is entered without one.',
+      },
+      general_default_country: {
+        label: 'Default Country',
+        description: "The platform's primary market, used to prefill location fields.",
+      },
+      general_default_timezone: {
+        label: 'Default Timezone',
+        description: 'Used for scheduling and day-by-day reporting across the platform.',
+      },
+      general_date_format: {
+        label: 'Date Format',
+        description: 'How dates are displayed across both apps.',
+      },
+      general_time_format: {
+        label: 'Time Format',
+        description: 'How times are displayed across both apps.',
+      },
+      marketplace_enabled: {
+        label: 'Marketplace Enabled',
+        description:
+          'Master switch for the marketplace. Turning this off blocks new car requests, responses, appointments, and vehicle submissions.',
+      },
+      marketplace_maintenance_mode: {
+        label: 'Maintenance Mode',
+        description:
+          'Temporarily blocks new marketplace activity for customers and dealers. Super Admin access is never affected.',
+      },
+      marketplace_maintenance_message_en: {
+        label: 'Maintenance Message (English)',
+        description: 'Shown to users while maintenance mode is on.',
+      },
+      marketplace_maintenance_message_ar: {
+        label: 'Maintenance Message (Arabic)',
+        description: 'Shown to Arabic-speaking users while maintenance mode is on.',
+      },
+      marketplace_customer_registration_enabled: {
+        label: 'Customer Registration',
+        description: 'Allow new customers to create an account.',
+      },
+      marketplace_dealer_registration_enabled: {
+        label: 'Dealer Registration',
+        description: 'Allow new dealers to register a business account.',
+      },
+      marketplace_showroom_registration_enabled: {
+        label: 'Showroom Registration',
+        description: 'Allow verified dealers to register a new showroom.',
+      },
+      marketplace_vehicle_listings_enabled: {
+        label: 'Vehicle Listings',
+        description: 'Allow dealers to submit new vehicle listings for review.',
+      },
+      vehicles_listings_require_approval: {
+        label: 'Listings Require Approval',
+        description:
+          'A Super Admin must approve a submitted listing before it becomes visible to customers.',
+      },
+      vehicles_editing_requires_reapproval: {
+        label: 'Editing Requires Re-Approval',
+        description:
+          'Editing a published listing sends it back for approval before changes go live.',
+      },
+      vehicles_max_images: {
+        label: 'Maximum Images',
+        description: 'The most images a dealer can attach to one listing.',
+      },
+      vehicles_max_description_length: {
+        label: 'Maximum Description Length',
+        description: "The most characters allowed in a listing's description.",
+      },
+      vehicles_allowed_image_types: {
+        label: 'Allowed Image Types',
+        description: 'File types accepted for listing photos.',
+      },
+      vehicles_max_image_size_mb: {
+        label: 'Maximum Image Size (MB)',
+        description: 'The largest file size accepted for one listing photo.',
+      },
+      vehicles_allow_used_vehicles: {
+        label: 'Allow Used Vehicles',
+        description: 'Dealers can list used vehicles.',
+      },
+      vehicles_allow_new_vehicles: {
+        label: 'Allow New Vehicles',
+        description: 'Dealers can list brand-new vehicles.',
+      },
+      vehicles_min_year: {
+        label: 'Minimum Year',
+        description: 'The earliest model year a listing can use.',
+      },
+      vehicles_max_year: {
+        label: 'Maximum Year',
+        description: 'The latest model year a listing can use.',
+      },
+      vehicles_min_price: {
+        label: 'Minimum Price',
+        description: 'The lowest price a listing can be posted for.',
+      },
+      vehicles_max_price: {
+        label: 'Maximum Price',
+        description: 'The highest price a listing can be posted for.',
+      },
+      dealers_verification_required: {
+        label: 'Verification Required',
+        description: 'New dealers must be verified by a Super Admin before they can operate.',
+      },
+      dealers_can_add_vehicles: {
+        label: 'Can Add Vehicles',
+        description: 'Verified dealers can submit vehicle listings.',
+      },
+      dealers_can_contact_customers: {
+        label: 'Can Contact Customers',
+        description: 'Verified dealers can message customers directly.',
+      },
+      showrooms_verification_required: {
+        label: 'Verification Required',
+        description: 'New showrooms must be verified by a Super Admin before they go live.',
+      },
+      showrooms_approval_required: {
+        label: 'Approval Required',
+        description:
+          'A Super Admin must approve a showroom before it becomes visible to customers.',
+      },
+      showrooms_branch_creation_allowed: {
+        label: 'Branch Creation Allowed',
+        description: 'Verified showrooms can add additional branch locations.',
+      },
+      showrooms_max_branches: {
+        label: 'Maximum Branches',
+        description: 'The most branches a single showroom can have.',
+      },
+      appointments_enabled: {
+        label: 'Appointments Enabled',
+        description:
+          'Master switch for booking appointments. Turning this off blocks all new bookings.',
+      },
+      appointments_test_drives_enabled: {
+        label: 'Test Drives Enabled',
+        description: 'Customers can book test drive appointments.',
+      },
+      appointments_viewing_enabled: {
+        label: 'Showroom Visits Enabled',
+        description: 'Customers can book showroom visit appointments.',
+      },
+      appointments_consultations_enabled: {
+        label: 'Consultations Enabled',
+        description: 'Customers can book consultation appointments.',
+      },
+      appointments_max_advance_booking_days: {
+        label: 'Maximum Advance Booking (Days)',
+        description: 'How far in advance a customer can book an appointment.',
+      },
+      appointments_min_booking_notice_hours: {
+        label: 'Minimum Booking Notice (Hours)',
+        description: "How much notice a customer must give before an appointment's start time.",
+      },
+      appointments_cancellation_allowed: {
+        label: 'Cancellation Allowed',
+        description: 'Customers can cancel a booked appointment.',
+      },
+      appointments_rescheduling_allowed: {
+        label: 'Rescheduling Allowed',
+        description: 'Customers can reschedule a booked appointment.',
+      },
+      appointments_min_cancellation_notice_hours: {
+        label: 'Minimum Cancellation Notice (Hours)',
+        description: 'How much notice a customer must give to cancel without penalty.',
+      },
+      appointments_default_duration_test_drive_minutes: {
+        label: 'Default Duration – Test Drive (Minutes)',
+        description: 'The default length shown for a new test drive appointment.',
+      },
+      appointments_default_duration_viewing_minutes: {
+        label: 'Default Duration – Showroom Visit (Minutes)',
+        description: 'The default length shown for a new showroom visit appointment.',
+      },
+      appointments_default_duration_consultation_minutes: {
+        label: 'Default Duration – Consultation (Minutes)',
+        description: 'The default length shown for a new consultation appointment.',
+      },
+      car_requests_enabled: {
+        label: 'Car Requests Enabled',
+        description:
+          'Master switch for Request-a-Car. Turning this off blocks new customer requests.',
+      },
+      car_requests_max_active_per_customer: {
+        label: 'Maximum Active Requests per Customer',
+        description: 'The most open requests one customer can have at the same time.',
+      },
+      car_requests_expiration_days: {
+        label: 'Expiration (Days)',
+        description: 'How many days an open request stays active before it expires automatically.',
+      },
+      car_requests_dealer_matching_enabled: {
+        label: 'Dealer Matching Enabled',
+        description:
+          'New requests are automatically matched to dealers with a similar vehicle in stock.',
+      },
+      car_requests_dealer_response_enabled: {
+        label: 'Dealer Responses Enabled',
+        description: "Matched dealers can respond to a customer's request.",
+      },
+      car_requests_match_by_price: {
+        label: 'Match by Price Range',
+        description:
+          "Only match dealers whose vehicle price falls within the customer's requested range.",
+      },
+      car_requests_match_by_year: {
+        label: 'Match by Year Range',
+        description:
+          "Only match dealers whose vehicle year falls within the customer's requested range.",
+      },
+      car_requests_match_by_city: {
+        label: 'Match by City',
+        description: "Only match dealers located in the customer's requested city.",
+      },
+      car_requests_notify_matching_dealers: {
+        label: 'Notify Matching Dealers',
+        description: 'Send a notification to a dealer when a new request matches their stock.',
+      },
+      car_requests_notify_customer_on_response: {
+        label: 'Notify Customer on Response',
+        description: 'Send a notification to a customer when a dealer responds to their request.',
+      },
+      car_requests_notify_customer_on_expiration: {
+        label: 'Notify Customer on Expiration',
+        description: 'Send a notification to a customer when their request expires.',
+      },
+      car_requests_notify_dealer_on_closure: {
+        label: 'Notify Dealer on Closure',
+        description:
+          'Send a notification to matched dealers when a request is cancelled, closed, or expires.',
+      },
+      notifications_in_app_enabled: {
+        label: 'In-App Notifications',
+        description: 'Master switch for in-app notifications across both apps.',
+      },
+      notifications_retention_days: {
+        label: 'Retention (Days)',
+        description:
+          "How many days a notification is kept before it's eligible for cleanup. Never applies to audit history.",
+      },
+      localization_default_language: {
+        label: 'Default Language',
+        description: 'The language shown to a new user before they choose their own.',
+      },
+      localization_supported_languages: {
+        label: 'Supported Languages',
+        description: 'Languages both apps currently ship translations for.',
+      },
+      localization_default_direction: {
+        label: 'Default Text Direction',
+        description: 'The text direction paired with the default language.',
+      },
+      security_session_duration_hours: {
+        label: 'Session Duration (Hours)',
+        description:
+          'How long a customer or dealer stays signed in. Managed by Supabase Auth, shown here for reference only.',
+      },
+      security_admin_session_duration_hours: {
+        label: 'Admin Session Duration (Hours)',
+        description:
+          'How long a Super Admin stays signed in to this dashboard. Managed by Supabase Auth, shown here for reference only.',
+      },
+      security_require_reauth_for_sensitive_actions: {
+        label: 'Require Re-Authentication for Sensitive Actions',
+        description:
+          'Ask a Super Admin to confirm their identity again before role changes, disabling the marketplace, or other high-impact actions.',
+      },
+    },
   },
 } as const;

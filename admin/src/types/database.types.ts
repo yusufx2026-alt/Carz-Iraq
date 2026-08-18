@@ -664,6 +664,28 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
+      platform_settings: {
+        Row: {
+          id: string;
+          key: string;
+          category: SettingCategoryEnum;
+          setting_type: SettingTypeEnum;
+          value: Json;
+          default_value: Json;
+          description: string;
+          allowed_values: Json | null;
+          version: number;
+          updated_by: string | null;
+          updated_at: string;
+          created_at: string;
+        };
+        // Written exclusively by update_platform_settings()/
+        // reset_platform_settings() (SECURITY DEFINER, SUPER_ADMIN-only) --
+        // see 20260816092200_platform_settings.sql. No client insert/update path.
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -717,6 +739,14 @@ export interface Database {
       };
       analytics_kpi_summary: {
         Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
+      update_platform_settings: {
+        Args: { updates: Json };
+        Returns: Json;
+      };
+      reset_platform_settings: {
+        Args: { keys: string[] };
         Returns: Json;
       };
     };
@@ -817,3 +847,15 @@ export type SubscriptionStatusEnum = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCE
 export type PaymentStatusEnum = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED';
 export type PaymentMethodEnum =
   'CREDIT_CARD' | 'DEBIT_CARD' | 'BANK_TRANSFER' | 'ZAIN_CASH' | 'QI_CARD' | 'CASH' | 'OTHER';
+export type SettingTypeEnum = 'BOOLEAN' | 'NUMBER' | 'STRING' | 'ENUM' | 'JSON';
+export type SettingCategoryEnum =
+  | 'GENERAL'
+  | 'MARKETPLACE'
+  | 'VEHICLES'
+  | 'DEALERS'
+  | 'SHOWROOMS'
+  | 'APPOINTMENTS'
+  | 'CAR_REQUESTS'
+  | 'NOTIFICATIONS'
+  | 'LOCALIZATION'
+  | 'SECURITY';

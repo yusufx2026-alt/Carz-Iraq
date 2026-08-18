@@ -25,6 +25,8 @@ export default {
     comingSoonDescription: 'هذا القسم لم يُبنَ بعد. سيتوفر في مرحلة لاحقة.',
     yes: 'نعم',
     no: 'لا',
+    on: 'تشغيل',
+    off: 'إيقاف',
   },
   auth: {
     title: 'بوابة المدير العام',
@@ -1082,6 +1084,10 @@ export default {
     report: {
       status_changed: 'تغيير حالة البلاغ',
     },
+    setting: {
+      updated: 'تحديث إعداد',
+      reset: 'إعادة تعيين إعداد',
+    },
   },
   auditSeverities: {
     LOW: 'منخفضة',
@@ -1196,5 +1202,336 @@ export default {
     MAYSAN: 'ميسان',
     MUTHANNA: 'المثنى',
     QADISIYYAH: 'القادسية',
+  },
+  settings: {
+    title: 'إعدادات المنصة',
+    subtitle: 'تهيئة سلوك السوق وقواعد الإشراف والإعدادات الافتراضية على مستوى المنصة.',
+    loading: 'جارٍ تحميل الإعدادات…',
+    loadError: 'تعذّر تحميل الإعدادات. يرجى المحاولة مرة أخرى.',
+    changeHistory: 'سجل التغييرات',
+    categories: {
+      GENERAL: 'عام',
+      MARKETPLACE: 'السوق',
+      VEHICLES: 'المركبات',
+      DEALERS: 'الوكلاء',
+      SHOWROOMS: 'المعارض',
+      APPOINTMENTS: 'المواعيد',
+      CAR_REQUESTS: 'طلبات السيارات',
+      NOTIFICATIONS: 'الإشعارات',
+      LOCALIZATION: 'التوطين',
+      SECURITY: 'الأمان',
+    },
+    saveChanges: 'حفظ التغييرات',
+    discardChanges: 'تجاهل التغييرات',
+    resetToDefault: 'إعادة التعيين للافتراضي',
+    saving: 'جارٍ الحفظ…',
+    resetting: 'جارٍ إعادة التعيين…',
+    savedSuccessfully: 'تم تحديث الإعدادات بنجاح.',
+    resetSuccessfully: 'تمت إعادة الإعدادات إلى القيم الافتراضية.',
+    unsavedChangesBanner: 'لديك تغييرات غير محفوظة في هذا القسم.',
+    unsavedChangesDialog: {
+      title: 'تجاهل التغييرات؟',
+      description: 'لديك تغييرات غير محفوظة في هذا القسم. سيؤدي تبديل القسم إلى تجاهلها.',
+      discard: 'تجاهل',
+      keepEditing: 'متابعة التعديل',
+    },
+    confirmMaintenanceMode: {
+      title: 'تفعيل وضع الصيانة؟',
+      description:
+        'سيؤدي هذا فورًا إلى إيقاف نشاط السوق الجديد لجميع العملاء والوكلاء. لا يتأثر وصول المدير العام.',
+    },
+    confirmReset: {
+      title: 'إعادة تعيين هذا القسم إلى الافتراضي؟',
+      description:
+        'ستتم استعادة كل إعداد في هذا القسم إلى قيمته الافتراضية الأصلية. لا يمكن التراجع عن هذا تلقائيًا.',
+    },
+    errors: {
+      conflict:
+        'قام مدير آخر بتغيير هذا الإعداد. تم تحديث الصفحة بأحدث القيم — يرجى المحاولة مرة أخرى.',
+      permission: 'يمكن للمدير العام فقط تغيير إعدادات المنصة.',
+      generic: 'حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة مرة أخرى.',
+    },
+    validation: {
+      minMaxPrice: 'لا يمكن أن يكون الحد الأدنى للسعر أكبر من الحد الأقصى للسعر.',
+      minMaxYear: 'لا يمكن أن تكون أقدم سنة صنع أكبر من أحدث سنة صنع.',
+      positive: 'يجب أن تكون القيمة أكبر من 0.',
+      atLeastOne: 'يجب أن تكون القيمة 1 على الأقل.',
+    },
+    fields: {
+      general_platform_name: {
+        label: 'اسم المنصة',
+        description: 'الاسم الظاهر في تطبيق العملاء وتطبيق الوكلاء ولوحة التحكم هذه.',
+      },
+      general_platform_description: {
+        label: 'وصف المنصة',
+        description: 'وصف مختصر لكارز العراق يظهر للعملاء والوكلاء.',
+      },
+      general_support_email: {
+        label: 'البريد الإلكتروني للدعم',
+        description: 'البريد الإلكتروني الذي يظهر للعملاء والوكلاء لطلبات الدعم.',
+      },
+      general_default_currency: {
+        label: 'العملة الافتراضية',
+        description: 'العملة المختارة تلقائيًا عند إدخال سعر دون تحديد عملة.',
+      },
+      general_default_country: {
+        label: 'الدولة الافتراضية',
+        description: 'السوق الأساسي للمنصة، يُستخدم لتعبئة حقول الموقع مسبقًا.',
+      },
+      general_default_timezone: {
+        label: 'المنطقة الزمنية الافتراضية',
+        description: 'تُستخدم لجدولة المواعيد والتقارير اليومية في أنحاء المنصة.',
+      },
+      general_date_format: {
+        label: 'صيغة التاريخ',
+        description: 'طريقة عرض التواريخ في التطبيقين.',
+      },
+      general_time_format: {
+        label: 'صيغة الوقت',
+        description: 'طريقة عرض الأوقات في التطبيقين.',
+      },
+      marketplace_enabled: {
+        label: 'تفعيل السوق',
+        description:
+          'المفتاح الرئيسي للسوق. إيقافه يمنع إنشاء طلبات سيارات وردود ومواعيد وتقديم إعلانات جديدة.',
+      },
+      marketplace_maintenance_mode: {
+        label: 'وضع الصيانة',
+        description: 'يوقف مؤقتًا نشاط السوق الجديد للعملاء والوكلاء. لا يتأثر وصول المدير العام.',
+      },
+      marketplace_maintenance_message_en: {
+        label: 'رسالة الصيانة (إنجليزي)',
+        description: 'تظهر للمستخدمين أثناء تفعيل وضع الصيانة.',
+      },
+      marketplace_maintenance_message_ar: {
+        label: 'رسالة الصيانة (عربي)',
+        description: 'تظهر للمستخدمين الناطقين بالعربية أثناء تفعيل وضع الصيانة.',
+      },
+      marketplace_customer_registration_enabled: {
+        label: 'تسجيل العملاء',
+        description: 'السماح للعملاء الجدد بإنشاء حساب.',
+      },
+      marketplace_dealer_registration_enabled: {
+        label: 'تسجيل الوكلاء',
+        description: 'السماح للوكلاء الجدد بتسجيل حساب تجاري.',
+      },
+      marketplace_showroom_registration_enabled: {
+        label: 'تسجيل المعارض',
+        description: 'السماح للوكلاء الموثقين بتسجيل معرض جديد.',
+      },
+      marketplace_vehicle_listings_enabled: {
+        label: 'إعلانات المركبات',
+        description: 'السماح للوكلاء بتقديم إعلانات مركبات جديدة للمراجعة.',
+      },
+      vehicles_listings_require_approval: {
+        label: 'الإعلانات تتطلب موافقة',
+        description: 'يجب أن يوافق المدير العام على الإعلان المُقدَّم قبل أن يظهر للعملاء.',
+      },
+      vehicles_editing_requires_reapproval: {
+        label: 'التعديل يتطلب إعادة موافقة',
+        description: 'تعديل إعلان منشور يعيده لطلب الموافقة قبل ظهور التغييرات.',
+      },
+      vehicles_max_images: {
+        label: 'الحد الأقصى للصور',
+        description: 'أكبر عدد صور يمكن للوكيل إرفاقها بإعلان واحد.',
+      },
+      vehicles_max_description_length: {
+        label: 'الحد الأقصى لطول الوصف',
+        description: 'أكبر عدد أحرف مسموح به في وصف الإعلان.',
+      },
+      vehicles_allowed_image_types: {
+        label: 'أنواع الصور المسموح بها',
+        description: 'أنواع الملفات المقبولة لصور الإعلان.',
+      },
+      vehicles_max_image_size_mb: {
+        label: 'الحد الأقصى لحجم الصورة (ميغابايت)',
+        description: 'أكبر حجم ملف مقبول لصورة إعلان واحدة.',
+      },
+      vehicles_allow_used_vehicles: {
+        label: 'السماح بالمركبات المستعملة',
+        description: 'يمكن للوكلاء عرض مركبات مستعملة.',
+      },
+      vehicles_allow_new_vehicles: {
+        label: 'السماح بالمركبات الجديدة',
+        description: 'يمكن للوكلاء عرض مركبات جديدة كليًا.',
+      },
+      vehicles_min_year: {
+        label: 'أقدم سنة صنع',
+        description: 'أقدم سنة صنع يمكن استخدامها في الإعلان.',
+      },
+      vehicles_max_year: {
+        label: 'أحدث سنة صنع',
+        description: 'أحدث سنة صنع يمكن استخدامها في الإعلان.',
+      },
+      vehicles_min_price: {
+        label: 'الحد الأدنى للسعر',
+        description: 'أدنى سعر يمكن نشر الإعلان به.',
+      },
+      vehicles_max_price: {
+        label: 'الحد الأقصى للسعر',
+        description: 'أعلى سعر يمكن نشر الإعلان به.',
+      },
+      dealers_verification_required: {
+        label: 'التوثيق مطلوب',
+        description: 'يجب أن يوثّق المدير العام الوكلاء الجدد قبل أن يتمكنوا من العمل.',
+      },
+      dealers_can_add_vehicles: {
+        label: 'يمكنه إضافة مركبات',
+        description: 'يمكن للوكلاء الموثقين تقديم إعلانات مركبات.',
+      },
+      dealers_can_contact_customers: {
+        label: 'يمكنه التواصل مع العملاء',
+        description: 'يمكن للوكلاء الموثقين مراسلة العملاء مباشرة.',
+      },
+      showrooms_verification_required: {
+        label: 'التوثيق مطلوب',
+        description: 'يجب أن يوثّق المدير العام المعارض الجديدة قبل تفعيلها.',
+      },
+      showrooms_approval_required: {
+        label: 'الموافقة مطلوبة',
+        description: 'يجب أن يوافق المدير العام على المعرض قبل أن يظهر للعملاء.',
+      },
+      showrooms_branch_creation_allowed: {
+        label: 'السماح بإنشاء فروع',
+        description: 'يمكن للمعارض الموثقة إضافة فروع إضافية.',
+      },
+      showrooms_max_branches: {
+        label: 'الحد الأقصى للفروع',
+        description: 'أكبر عدد فروع يمكن أن يملكها معرض واحد.',
+      },
+      appointments_enabled: {
+        label: 'تفعيل المواعيد',
+        description: 'المفتاح الرئيسي لحجز المواعيد. إيقافه يمنع العملاء من إنشاء أي حجز جديد.',
+      },
+      appointments_test_drives_enabled: {
+        label: 'تفعيل تجارب القيادة',
+        description: 'يمكن للعملاء حجز مواعيد تجربة قيادة.',
+      },
+      appointments_viewing_enabled: {
+        label: 'تفعيل زيارات المعرض',
+        description: 'يمكن للعملاء حجز مواعيد زيارة المعرض.',
+      },
+      appointments_consultations_enabled: {
+        label: 'تفعيل الاستشارات',
+        description: 'يمكن للعملاء حجز مواعيد استشارة.',
+      },
+      appointments_max_advance_booking_days: {
+        label: 'أقصى مدة حجز مسبق (أيام)',
+        description: 'أقصى مدة يمكن للعميل الحجز بها مسبقًا.',
+      },
+      appointments_min_booking_notice_hours: {
+        label: 'أدنى مهلة للحجز (ساعات)',
+        description: 'أقل مهلة يجب أن يمنحها العميل قبل موعد بدء الحجز.',
+      },
+      appointments_cancellation_allowed: {
+        label: 'السماح بالإلغاء',
+        description: 'يمكن للعملاء إلغاء موعد محجوز.',
+      },
+      appointments_rescheduling_allowed: {
+        label: 'السماح بإعادة الجدولة',
+        description: 'يمكن للعملاء إعادة جدولة موعد محجوز.',
+      },
+      appointments_min_cancellation_notice_hours: {
+        label: 'أدنى مهلة للإلغاء (ساعات)',
+        description: 'أقل مهلة يجب أن يمنحها العميل للإلغاء دون غرامة.',
+      },
+      appointments_default_duration_test_drive_minutes: {
+        label: 'المدة الافتراضية – تجربة القيادة (دقائق)',
+        description: 'المدة الافتراضية المعروضة لموعد تجربة قيادة جديد.',
+      },
+      appointments_default_duration_viewing_minutes: {
+        label: 'المدة الافتراضية – زيارة المعرض (دقائق)',
+        description: 'المدة الافتراضية المعروضة لموعد زيارة معرض جديد.',
+      },
+      appointments_default_duration_consultation_minutes: {
+        label: 'المدة الافتراضية – الاستشارة (دقائق)',
+        description: 'المدة الافتراضية المعروضة لموعد استشارة جديد.',
+      },
+      car_requests_enabled: {
+        label: 'تفعيل طلبات السيارات',
+        description: 'المفتاح الرئيسي لخدمة طلب سيارة. إيقافه يمنع العملاء من تقديم طلبات جديدة.',
+      },
+      car_requests_max_active_per_customer: {
+        label: 'الحد الأقصى للطلبات النشطة لكل عميل',
+        description: 'أكبر عدد طلبات مفتوحة يمكن أن يملكها عميل واحد في الوقت نفسه.',
+      },
+      car_requests_expiration_days: {
+        label: 'مدة انتهاء الصلاحية (أيام)',
+        description: 'عدد الأيام التي يبقى فيها الطلب المفتوح نشطًا قبل انتهاء صلاحيته تلقائيًا.',
+      },
+      car_requests_dealer_matching_enabled: {
+        label: 'تفعيل مطابقة الوكلاء',
+        description:
+          'تُطابَق الطلبات الجديدة تلقائيًا مع الوكلاء الذين لديهم مركبة مشابهة في المخزون.',
+      },
+      car_requests_dealer_response_enabled: {
+        label: 'تفعيل ردود الوكلاء',
+        description: 'يمكن للوكلاء المُطابَقين الرد على طلب العميل.',
+      },
+      car_requests_match_by_price: {
+        label: 'المطابقة حسب نطاق السعر',
+        description: 'مطابقة الوكلاء الذين يقع سعر مركبتهم ضمن النطاق الذي طلبه العميل فقط.',
+      },
+      car_requests_match_by_year: {
+        label: 'المطابقة حسب نطاق سنة الصنع',
+        description: 'مطابقة الوكلاء الذين تقع سنة صنع مركبتهم ضمن النطاق الذي طلبه العميل فقط.',
+      },
+      car_requests_match_by_city: {
+        label: 'المطابقة حسب المدينة',
+        description: 'مطابقة الوكلاء الموجودين في المدينة التي طلبها العميل فقط.',
+      },
+      car_requests_notify_matching_dealers: {
+        label: 'إشعار الوكلاء المطابقين',
+        description: 'إرسال إشعار للوكيل عند مطابقة طلب جديد مع مخزونه.',
+      },
+      car_requests_notify_customer_on_response: {
+        label: 'إشعار العميل عند الرد',
+        description: 'إرسال إشعار للعميل عند رد أحد الوكلاء على طلبه.',
+      },
+      car_requests_notify_customer_on_expiration: {
+        label: 'إشعار العميل عند انتهاء الصلاحية',
+        description: 'إرسال إشعار للعميل عند انتهاء صلاحية طلبه.',
+      },
+      car_requests_notify_dealer_on_closure: {
+        label: 'إشعار الوكيل عند الإغلاق',
+        description: 'إرسال إشعار للوكلاء المطابقين عند إلغاء الطلب أو إغلاقه أو انتهاء صلاحيته.',
+      },
+      notifications_in_app_enabled: {
+        label: 'الإشعارات داخل التطبيق',
+        description: 'المفتاح الرئيسي للإشعارات داخل التطبيق في كلا التطبيقين.',
+      },
+      notifications_retention_days: {
+        label: 'مدة الاحتفاظ (أيام)',
+        description:
+          'عدد الأيام التي يُحتفظ فيها بالإشعار قبل أن يصبح مؤهلاً للحذف. لا يشمل سجل التدقيق أبدًا.',
+      },
+      localization_default_language: {
+        label: 'اللغة الافتراضية',
+        description: 'اللغة المعروضة للمستخدم الجديد قبل أن يختار لغته.',
+      },
+      localization_supported_languages: {
+        label: 'اللغات المدعومة',
+        description: 'اللغات التي يوفر التطبيقان ترجمات لها حاليًا.',
+      },
+      localization_default_direction: {
+        label: 'اتجاه النص الافتراضي',
+        description: 'اتجاه النص المرتبط باللغة الافتراضية.',
+      },
+      security_session_duration_hours: {
+        label: 'مدة الجلسة (ساعات)',
+        description:
+          'مدة بقاء العميل أو الوكيل مسجلاً للدخول. تُدار عبر Supabase Auth، وتظهر هنا للمرجعية فقط.',
+      },
+      security_admin_session_duration_hours: {
+        label: 'مدة جلسة المدير (ساعات)',
+        description:
+          'مدة بقاء المدير العام مسجلاً للدخول إلى لوحة التحكم. تُدار عبر Supabase Auth، وتظهر هنا للمرجعية فقط.',
+      },
+      security_require_reauth_for_sensitive_actions: {
+        label: 'طلب إعادة التحقق للإجراءات الحساسة',
+        description:
+          'مطالبة المدير العام بتأكيد هويته مجددًا قبل تغيير الأدوار أو تعطيل السوق أو أي إجراء عالي الأثر آخر.',
+      },
+    },
   },
 } as const;

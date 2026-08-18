@@ -109,4 +109,10 @@ export const queryKeys = {
     activity: (dateFrom: string, dateTo: string) =>
       ['analytics', 'activity', dateFrom, dateTo] as const,
   },
+  // A single key: the whole ~70-row table is always fetched in full (no
+  // filters/pagination/detail-view -- see settings.service.ts), so there is
+  // exactly one cache entry to invalidate on every update/reset/Realtime event.
+  settings: {
+    all: () => ['settings'] as const,
+  },
 } as const;

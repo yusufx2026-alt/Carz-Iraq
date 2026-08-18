@@ -1,6 +1,7 @@
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 
 import { MetadataView } from '@/components/common/metadata-view';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
@@ -30,9 +31,16 @@ const SEVERITY_BADGE_VARIANT: Record<AuditSeverity, BadgeProps['variant']> = {
 
 export function AuditPage() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
 
+  // SettingsPage's Change History link lands here with ?action=setting.updated (Prompt 25 §31).
+  const initialAction = searchParams.get('action');
   const [search, setSearch] = useState('');
-  const [action, setAction] = useState<AuditListActionFilter>('all');
+  const [action, setAction] = useState<AuditListActionFilter>(
+    initialAction && (AUDIT_ACTIONS as readonly string[]).includes(initialAction)
+      ? (initialAction as AuditListActionFilter)
+      : 'all',
+  );
   const [adminId, setAdminId] = useState<string | 'all'>('all');
   const [severity, setSeverity] = useState<AuditListSeverityFilter>('all');
   const [dateFrom, setDateFrom] = useState('');

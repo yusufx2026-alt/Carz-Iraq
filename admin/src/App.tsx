@@ -23,9 +23,9 @@ import { DealerDetailsPage } from '@/pages/DealerDetailsPage';
 import { DealersPage } from '@/pages/DealersPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotificationsPage } from '@/pages/NotificationsPage';
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { ReportDetailsPage } from '@/pages/ReportDetailsPage';
 import { ReportsPage } from '@/pages/ReportsPage';
+import { SettingsPage } from '@/pages/SettingsPage';
 import { UserDetailsPage } from '@/pages/UserDetailsPage';
 import { UsersPage } from '@/pages/UsersPage';
 import { VehicleDetailsPage } from '@/pages/VehicleDetailsPage';
@@ -74,7 +74,8 @@ function RootGate() {
         <Route path="notifications/create" element={<CreateSystemNotificationPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="audit" element={<AuditPage />} />
-        <Route path="settings" element={<PlaceholderPage title={t('nav.settings')} />} />
+        <Route path="settings" element={<Navigate to="/settings/general" replace />} />
+        <Route path="settings/:category" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

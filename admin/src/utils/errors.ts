@@ -6,6 +6,7 @@ export type AppErrorCode =
   | 'DATABASE_ERROR'
   | 'STORAGE_ERROR'
   | 'NOT_FOUND'
+  | 'CONFLICT_ERROR'
   | 'UNKNOWN_ERROR';
 
 /**
@@ -70,11 +71,21 @@ const POSTGRES_CODE_MESSAGES: Record<string, string> = {
   '42501': "You don't have permission to do that.",
 };
 
+/** Prefix an optimistic-concurrency RPC raises on a stale `expected_version` (e.g. update_platform_settings) -- see 20260816092200_platform_settings.sql. Every plain `raise exception` shares Postgres code P0001, so this is distinguished by message text, not by code. */
+const CONCURRENT_UPDATE_PREFIX = 'CONCURRENT_UPDATE:';
+
 /** Normalizes any thrown error (Supabase, network, or otherwise) into an AppError safe to show to a user. */
 export function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error;
 
   if (isPostgrestLikeError(error)) {
+    if (error.message.startsWith(CONCURRENT_UPDATE_PREFIX)) {
+      return new AppError(
+        'CONFLICT_ERROR',
+        error.message.slice(CONCURRENT_UPDATE_PREFIX.length).trim(),
+        error,
+      );
+    }
     if (error.code === '42501') {
       return new AppError('AUTHORIZATION_ERROR', POSTGRES_CODE_MESSAGES['42501']!, error);
     }
