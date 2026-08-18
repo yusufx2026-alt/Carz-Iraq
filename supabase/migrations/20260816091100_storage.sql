@@ -17,7 +17,18 @@ values
   ('car-videos', 'car-videos', true, 104857600, array['video/mp4', 'video/quicktime'])
 on conflict (id) do nothing;
 
-alter table storage.objects enable row level security;
+-- Hosted Supabase already enables RLS on storage.objects by default and
+-- doesn't grant table ownership to the migrating role, so this statement
+-- would fail there with "must be owner of table objects" even though the
+-- desired state already holds; self-hosted Postgres needs it explicitly.
+-- Guarded so the same migration file works unmodified in both cases.
+do $$
+begin
+  alter table storage.objects enable row level security;
+exception
+  when insufficient_privilege then null;
+end;
+$$;
 
 -- Resolves a car-images/car-videos path's leading {car_id} segment back to
 -- "does the caller manage the showroom this car belongs to". Storage-specific,
