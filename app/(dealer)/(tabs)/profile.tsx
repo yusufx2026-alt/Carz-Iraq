@@ -5,22 +5,28 @@ import { Pressable, View } from 'react-native';
 
 import { AccountHeader } from '@/components/common/account-header';
 import { Screen } from '@/components/common/screen';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogoutConfirm } from '@/features/auth/useLogoutConfirm';
 import { useThemeColor } from '@/hooks/useThemeColor';
+import { getAvatarUrl } from '@/lib/storage';
 
 export default function DealerProfileScreen() {
   const { t } = useTranslation();
   const { profile, email } = useAuth();
-  const { confirmLogout } = useLogoutConfirm();
+  const { visible, requestLogout, cancelLogout, confirmLogout, isLoggingOut } = useLogoutConfirm();
   const mutedColor = useThemeColor('mutedForeground');
   const destructive = useThemeColor('destructive');
 
   return (
     <Screen edges={['top']}>
-      <AccountHeader avatarUrl={profile?.avatar_url} name={profile?.full_name} subtitle={email} />
+      <AccountHeader
+        avatarUrl={getAvatarUrl(profile?.avatar_url)}
+        name={profile?.full_name}
+        subtitle={email}
+      />
 
       <Separator className="mb-2" />
 
@@ -67,13 +73,24 @@ export default function DealerProfileScreen() {
       <Separator />
 
       <Pressable
-        onPress={confirmLogout}
+        onPress={requestLogout}
         className="flex-row items-center gap-3 py-4"
         accessibilityRole="button"
       >
         <LogOut size={20} color={destructive} />
         <Text className="text-destructive">{t('auth.logout')}</Text>
       </Pressable>
+
+      <ConfirmationDialog
+        visible={visible}
+        onClose={cancelLogout}
+        onConfirm={confirmLogout}
+        title={t('auth.logout')}
+        description={t('auth.logoutConfirm')}
+        confirmLabel={t('auth.logout')}
+        destructive
+        loading={isLoggingOut}
+      />
     </Screen>
   );
 }

@@ -14,6 +14,31 @@ export function useGetOrCreateConversation() {
   });
 }
 
+export function useMyConversations(customerId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.conversations.list(customerId ?? ''),
+    queryFn: () => messagesService.listConversations('customer_id', customerId as string),
+    enabled: !!customerId,
+  });
+}
+
+export function useConversationDetail(conversationId: string) {
+  return useQuery({
+    queryKey: queryKeys.conversations.detail(conversationId),
+    queryFn: () => messagesService.getConversationById(conversationId),
+  });
+}
+
+export function useMarkConversationRead(conversationId: string) {
+  return useMutation({
+    mutationFn: (role: 'customer' | 'showroom') =>
+      messagesService.markConversationRead(conversationId, role),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all() });
+    },
+  });
+}
+
 export function useMessages(conversationId: string) {
   return useQuery({
     queryKey: queryKeys.conversations.messages(conversationId),
@@ -28,6 +53,10 @@ export function useSendMessage(conversationId: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.conversations.messages(conversationId),
       });
+      // Also refreshes the inbox list's last-message time/ordering and the
+      // other party's unread badge once they revisit it -- no separate
+      // global Realtime subscription for that (see messages.service.ts).
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all() });
     },
   });
 }
@@ -39,6 +68,7 @@ export function useConversationRealtime(conversationId: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.conversations.messages(conversationId),
       });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations.all() });
     });
     return unsubscribe;
   }, [conversationId]);

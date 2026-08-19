@@ -13,6 +13,8 @@ export const queryKeys = {
     all: () => ['cars'] as const,
     list: <TFilters extends object>(filters?: TFilters) => ['cars', 'list', filters ?? {}] as const,
     detail: (carId: string) => ['cars', 'detail', carId] as const,
+    byIds: (carIds: string[]) => ['cars', 'by-ids', carIds] as const,
+    similar: (carId: string) => ['cars', 'similar', carId] as const,
   },
   showrooms: {
     all: () => ['showrooms'] as const,
@@ -28,21 +30,41 @@ export const queryKeys = {
   },
   favorites: {
     all: () => ['favorites'] as const,
+    isFavorited: (carId: string) => ['favorites', 'is-favorited', carId] as const,
   },
   comparisons: {
     all: () => ['comparisons'] as const,
+    isInComparison: (carId: string) => ['comparisons', 'is-in-comparison', carId] as const,
   },
   conversations: {
     all: () => ['conversations'] as const,
+    list: (participantId: string) => ['conversations', 'list', participantId] as const,
     detail: (conversationId: string) => ['conversations', 'detail', conversationId] as const,
     messages: (conversationId: string) => ['conversations', conversationId, 'messages'] as const,
   },
   appointments: {
     all: () => ['appointments'] as const,
+    myList: (customerId: string) => ['appointments', 'my-list', customerId] as const,
+    detail: (appointmentId: string) => ['appointments', 'detail', appointmentId] as const,
+    availability: (branchId: string, date: string, type: string) =>
+      ['appointments', 'availability', branchId, date, type] as const,
+    bookingWindow: () => ['appointments', 'booking-window'] as const,
   },
   notifications: {
     all: () => ['notifications'] as const,
-    unreadCount: () => ['notifications', 'unread-count'] as const,
+    list: (category: string) => ['notifications', 'list', category] as const,
+    unreadCount: (disabledCategories: string) =>
+      ['notifications', 'unread-count', disabledCategories] as const,
+  },
+  home: {
+    all: () => ['home'] as const,
+    promotions: () => ['home', 'promotions'] as const,
+    popularBrands: () => ['home', 'popular-brands'] as const,
+    featured: () => ['home', 'featured'] as const,
+    newArrivals: () => ['home', 'new-arrivals'] as const,
+    nearbyShowrooms: (governorate: string) => ['home', 'nearby-showrooms', governorate] as const,
+    recommended: (governorate: string, brandIds: string[]) =>
+      ['home', 'recommended', governorate, brandIds] as const,
   },
   dealerContext: {
     showroomIds: (profileId: string) => ['dealerContext', 'showroomIds', profileId] as const,

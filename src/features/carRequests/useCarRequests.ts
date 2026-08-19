@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query/queryClient';
 import * as carRequestsService from '@/services/carRequests.service';
-import type { CarRequestListTab } from '@/services/carRequests.service';
+import type { CarRequestListTab, ReferenceImagePickerAsset } from '@/services/carRequests.service';
 import type { CarRequestInsert } from '@/types/carRequest';
 
 export function useMyCarRequests(customerId: string | null, tab: CarRequestListTab) {
@@ -35,6 +35,19 @@ export function useSimilarActiveCarRequest(
         modelId as string,
       ),
     enabled: !!customerId && !!brandId && !!modelId,
+  });
+}
+
+export function useUploadCarRequestReferenceImage() {
+  return useMutation({
+    mutationFn: ({ customerId, asset }: { customerId: string; asset: ReferenceImagePickerAsset }) =>
+      carRequestsService.uploadCarRequestReferenceImage(customerId, asset),
+  });
+}
+
+export function useDeleteCarRequestReferenceImage() {
+  return useMutation({
+    mutationFn: (path: string) => carRequestsService.deleteCarRequestReferenceImage(path),
   });
 }
 

@@ -11,6 +11,8 @@ export interface UseAuthResult {
   profile: ReturnType<typeof useProfile>['data'];
   role: UserRole | null;
   appArea: 'customer' | 'dealer' | 'admin' | null;
+  /** True while a password-recovery deep link is being handled -- see authStore.ts. */
+  isPasswordRecovery: boolean;
 }
 
 /**
@@ -22,6 +24,7 @@ export interface UseAuthResult {
 export function useAuth(): UseAuthResult {
   const session = useAuthStore((state) => state.session);
   const isAuthInitialized = useAuthStore((state) => state.isInitialized);
+  const isPasswordRecovery = useAuthStore((state) => state.isPasswordRecovery);
   const profileQuery = useProfile();
 
   const isAuthenticated = !!session;
@@ -38,5 +41,6 @@ export function useAuth(): UseAuthResult {
     profile: profileQuery.data,
     role: profileQuery.data?.role ?? null,
     appArea: profileQuery.data ? roleToAppArea(profileQuery.data.role) : null,
+    isPasswordRecovery,
   };
 }

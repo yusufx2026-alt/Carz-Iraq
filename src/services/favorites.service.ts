@@ -1,0 +1,51 @@
+import { supabase } from '@/lib/supabase';
+import type { CarSummary } from '@/types/car';
+import { toAppError } from '@/utils/errors';
+
+import { listCarsByIds } from './cars.service';
+
+export async function isFavorited(profileId: string, carId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('favorites')
+    .select('car_id')
+    .eq('profile_id', profileId)
+    .eq('car_id', carId)
+    .maybeSingle();
+  if (error) throw toAppError(error);
+  return data != null;
+}
+
+export async function addFavorite(profileId: string, carId: string): Promise<void> {
+  const { error } = await supabase
+    .from('favorites')
+    .insert({ profile_id: profileId, car_id: carId });
+  if (error) throw toAppError(error);
+}
+
+export async function removeFavorite(profileId: string, carId: string): Promise<void> {
+  const { error } = await supabase
+    .from('favorites')
+    .delete()
+    .eq('profile_id', profileId)
+    .eq('car_id', carId);
+  if (error) throw toAppError(error);
+}
+
+/**
+ * cars_select RLS only lets a non-member read PUBLISHED/RESERVED/SOLD
+ * (docs/DATABASE.md §6) -- a favorited car that's since moved to
+ * SUSPENDED/ARCHIVED/DRAFT becomes unreadable through this join entirely,
+ * not just unbadged. listCarsByIds() already tolerates a saved-id count
+ * that doesn't match the resolvable-row count (missing ids are silently
+ * dropped), so that data-layer gap doesn't need handling twice here.
+ */
+export async function listFavoriteCars(profileId: string): Promise<CarSummary[]> {
+  const { data, error } = await supabase
+    .from('favorites')
+    .select('car_id')
+    .eq('profile_id', profileId)
+    .order('created_at', { ascending: false });
+  if (error) throw toAppError(error);
+
+  return listCarsByIds((data ?? []).map((row) => row.car_id));
+}

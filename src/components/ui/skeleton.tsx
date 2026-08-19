@@ -23,7 +23,12 @@ export function Skeleton({ className, style, ...props }: ViewProps) {
     <Animated.View
       className={cn('rounded-md bg-muted', className)}
       style={[{ opacity }, style]}
-      accessibilityLabel="Loading"
+      // Purely decorative -- a screen using several of these (a skeleton
+      // list) would otherwise announce "Loading" once per block. The
+      // screen's own loading state (e.g. LoadingState's spinner) is what
+      // actually communicates "in progress" to assistive tech.
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       {...props}
     />
   );

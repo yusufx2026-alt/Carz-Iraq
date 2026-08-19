@@ -1,3 +1,9 @@
+import {
+  buildStoragePath,
+  buildUniqueFilename,
+  deleteStorageObject,
+  uploadImageAsset,
+} from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import type { Car } from '@/types/car';
 import type {
@@ -92,6 +98,39 @@ export async function sweepExpiredCarRequests(): Promise<void> {
 // ----------------------------------------------------------------------------
 // Customer side
 // ----------------------------------------------------------------------------
+
+export interface ReferenceImagePickerAsset {
+  uri: string;
+  mimeType?: string | null;
+  fileName?: string | null;
+}
+
+/**
+ * Uploads one reference image the customer picked in the create-request
+ * wizard (§17 of docs/ARCHITECTURE.md, reversed by this migration). Uploaded
+ * ahead of the request row existing -- see
+ * 20260816092400_car_request_images.sql -- so the path is keyed by the
+ * customer, not the not-yet-created request. Returns the storage path to
+ * collect into reference_image_urls at final submit.
+ */
+export async function uploadCarRequestReferenceImage(
+  customerId: string,
+  asset: ReferenceImagePickerAsset,
+): Promise<string> {
+  const extension = (
+    asset.fileName?.split('.').pop() ||
+    asset.mimeType?.split('/').pop() ||
+    'jpg'
+  ).toLowerCase();
+  const path = buildStoragePath(customerId, buildUniqueFilename(extension));
+  await uploadImageAsset('car-request-images', path, asset.uri, asset.mimeType || 'image/jpeg');
+  return path;
+}
+
+/** Removes an uploaded-but-not-yet-submitted reference image, e.g. when the customer removes it during the wizard before creating the request. */
+export async function deleteCarRequestReferenceImage(path: string): Promise<void> {
+  await deleteStorageObject('car-request-images', path);
+}
 
 export async function createCarRequest(input: CarRequestInsert): Promise<CarRequest> {
   const { data, error } = await supabase.from('car_requests').insert(input).select('*').single();

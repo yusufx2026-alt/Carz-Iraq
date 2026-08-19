@@ -456,6 +456,7 @@ export interface Database {
           max_mileage: number | null;
           governorate: string | null;
           description: string | null;
+          reference_image_urls: string[];
           status: CarRequestStatusEnum;
           response_count: number;
           expires_at: string;
@@ -686,6 +687,28 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
+      promotions: {
+        Row: {
+          id: string;
+          title: string;
+          description: string | null;
+          image_url: string;
+          target_type: PromotionTargetTypeEnum;
+          target_id: string | null;
+          target_url: string | null;
+          is_active: boolean;
+          start_at: string | null;
+          end_at: string | null;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        // No admin authoring UI yet -- see 20260816092300_promotions_and_home.sql.
+        // No client insert/update path (rows are seeded/managed directly).
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -748,6 +771,24 @@ export interface Database {
       reset_platform_settings: {
         Args: { keys: string[] };
         Returns: Json;
+      };
+      popular_brands: {
+        Args: { result_limit?: number };
+        Returns: {
+          brand_id: string;
+          name: string;
+          slug: string;
+          logo_url: string | null;
+          vehicle_count: number;
+        }[];
+      };
+      get_appointment_type_duration_minutes: {
+        Args: { target_type: AppointmentTypeEnum };
+        Returns: number;
+      };
+      get_appointment_availability: {
+        Args: { target_branch_id: string; target_date: string; target_type: AppointmentTypeEnum };
+        Returns: { slot_start: string }[];
       };
     };
     Enums: Record<string, never>;
@@ -859,3 +900,4 @@ export type SettingCategoryEnum =
   | 'NOTIFICATIONS'
   | 'LOCALIZATION'
   | 'SECURITY';
+export type PromotionTargetTypeEnum = 'CAR' | 'SHOWROOM' | 'BRAND' | 'URL' | 'NONE';

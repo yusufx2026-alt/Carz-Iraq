@@ -7,6 +7,11 @@ export const STORAGE_KEYS = {
   authSession: 'carz-iraq/auth-session',
   locale: 'carz-iraq/locale',
   theme: 'carz-iraq/theme',
+  onboarding: 'carz-iraq/onboarding',
+  location: 'carz-iraq/location',
+  recentlyViewed: 'carz-iraq/recently-viewed',
+  recentSearches: 'carz-iraq/recent-searches',
+  notificationPreferences: 'carz-iraq/notification-preferences',
 } as const;
 
 export const IRAQ_GOVERNORATES = [

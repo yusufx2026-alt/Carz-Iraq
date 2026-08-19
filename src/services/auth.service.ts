@@ -1,5 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 
+import { buildStoragePath, uploadImageAsset } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import type { Profile, ProfileUpdate } from '@/types/profile';
 import { toAppError } from '@/utils/errors';
@@ -35,6 +37,11 @@ export async function signUp(params: {
     password: params.password,
     options: {
       data: { full_name: params.fullName, role: params.accountType },
+      // Deep-links the confirmation email back into the app (at its normal
+      // entry point) instead of stranding the user on a generic Supabase
+      // hosted page -- app/index.tsx's own auth-state-driven redirect takes
+      // it from there once the confirmed session lands.
+      emailRedirectTo: Linking.createURL('/'),
     },
   });
   if (error) throw toAppError(error);
@@ -49,8 +56,17 @@ export async function signOut(): Promise<void> {
 }
 
 export async function sendPasswordResetEmail(email: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: Linking.createURL('reset-password'),
+  });
   if (error) throw toAppError(error);
+}
+
+/** Exchanges the `code` from a tapped password-reset link for a real (recovery) session. */
+export async function exchangeCodeForSession(code: string): Promise<Session> {
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw toAppError(error);
+  return data.session;
 }
 
 export async function updatePassword(password: string): Promise<void> {
@@ -78,4 +94,25 @@ export async function updateProfile(userId: string, updates: ProfileUpdate): Pro
     .single();
   if (error) throw toAppError(error);
   return data;
+}
+
+/**
+ * Always writes to the same fixed path ("{userId}/avatar", upserted) rather
+ * than a fresh unique filename per upload -- an avatar is a single "current
+ * photo" concept, unlike car-request reference images (a handful of
+ * distinct, immutable attachments), so each re-upload should genuinely
+ * replace the last one instead of leaving it orphaned in storage. No file
+ * extension in the path: Storage serves the Content-Type set at upload
+ * time regardless of the URL's own extension, so this stays correct however
+ * many times the format changes across re-uploads.
+ */
+export async function uploadAvatar(
+  userId: string,
+  asset: { uri: string; mimeType?: string | null },
+): Promise<string> {
+  const path = buildStoragePath(userId, 'avatar');
+  await uploadImageAsset('avatars', path, asset.uri, asset.mimeType || 'image/jpeg', {
+    upsert: true,
+  });
+  return path;
 }

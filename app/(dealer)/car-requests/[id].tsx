@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, View } from 'react-native';
 
+import { ReferenceImages } from '@/components/carRequests/reference-images';
 import { QueryBoundary } from '@/components/common/query-boundary';
 import { Screen } from '@/components/common/screen';
 import { Badge } from '@/components/ui/badge';
@@ -137,6 +138,12 @@ export default function DealerCarRequestDetailsScreen() {
                     <>
                       <Separator className="my-3" />
                       <Text variant="caption">{request.description}</Text>
+                    </>
+                  )}
+                  {request.reference_image_urls.length > 0 && (
+                    <>
+                      <Separator className="my-3" />
+                      <ReferenceImages paths={request.reference_image_urls} />
                     </>
                   )}
                 </CardContent>
