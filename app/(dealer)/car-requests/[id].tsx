@@ -22,8 +22,40 @@ import {
 } from '@/features/carRequests/useDealerCarRequests';
 import { useMyShowroomIds } from '@/features/dealerContext/useDealerContext';
 import { useLocaleStore } from '@/stores/localeStore';
+import type { Car } from '@/types/car';
+import type { CarRequestWithDetails } from '@/types/carRequest';
 import { formatCurrency, formatNumber } from '@/utils/currency';
 import { toAppError } from '@/utils/errors';
+
+/**
+ * Client-side relevance ordering over listRespondableVehicles()'s own
+ * already-authorized result (same showroom-scoped set cars_select RLS
+ * already permits, §6/§46) -- no new trust boundary, just reordering so
+ * "Matching Vehicles" reads as intentional rather than "all my inventory,
+ * newest first." Same model outweighs same brand; year/price bounds only
+ * count when the request actually specified one and (for price) the
+ * currencies match, since comparing raw IQD against USD would be meaningless.
+ */
+function scoreVehicleRelevance(vehicle: Car, request: CarRequestWithDetails): number {
+  let score = 0;
+  if (vehicle.model_id === request.model_id) score += 10;
+  else if (vehicle.brand_id === request.brand_id) score += 4;
+
+  if (request.min_year != null && vehicle.year >= request.min_year) score += 1;
+  if (request.max_year != null && vehicle.year <= request.max_year) score += 1;
+
+  if (vehicle.price_currency === request.currency) {
+    if (request.min_price != null && vehicle.price_amount >= request.min_price) score += 1;
+    if (request.max_price != null && vehicle.price_amount <= request.max_price) score += 1;
+  }
+
+  if (request.condition && vehicle.condition === request.condition) score += 2;
+  if (request.body_type && vehicle.body_type === request.body_type) score += 2;
+  if (request.fuel_type && vehicle.fuel_type === request.fuel_type) score += 1;
+  if (request.transmission && vehicle.transmission === request.transmission) score += 1;
+
+  return score;
+}
 
 export default function DealerCarRequestDetailsScreen() {
   const { t } = useTranslation();
@@ -38,11 +70,6 @@ export default function DealerCarRequestDetailsScreen() {
   const vehiclesQuery = useRespondableVehicles(showroomIdsQuery.data ?? []);
   const createResponseMutation = useCreateCarRequestResponse(id);
   const withdrawMutation = useWithdrawCarRequestResponse(id);
-
-  const vehicleOptions: SelectOption[] = (vehiclesQuery.data ?? []).map((vehicle) => ({
-    label: `${vehicle.title} — ${formatCurrency(vehicle.price_amount, vehicle.price_currency, language)}`,
-    value: vehicle.id,
-  }));
 
   const sendResponse = () => {
     if (!vehicleId) return;
@@ -186,10 +213,19 @@ export default function DealerCarRequestDetailsScreen() {
                   <CardContent>
                     <Text variant="heading">{t('carRequest.respond.title')}</Text>
                     <View className="mt-3 gap-3">
+                      <Text variant="caption">{t('carRequest.respond.matchingHint')}</Text>
                       <Select
                         label={t('carRequest.respond.vehicle')}
                         placeholder={t('carRequest.respond.vehiclePlaceholder')}
-                        options={vehicleOptions}
+                        options={[...(vehiclesQuery.data ?? [])]
+                          .sort(
+                            (a, b) =>
+                              scoreVehicleRelevance(b, request) - scoreVehicleRelevance(a, request),
+                          )
+                          .map((vehicle): SelectOption => ({
+                            label: `${vehicle.title} — ${formatCurrency(vehicle.price_amount, vehicle.price_currency, language)}`,
+                            value: vehicle.id,
+                          }))}
                         value={vehicleId}
                         onChange={setVehicleId}
                       />

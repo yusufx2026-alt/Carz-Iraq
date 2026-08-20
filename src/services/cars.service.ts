@@ -3,12 +3,20 @@ import type {
   BodyType,
   ConditionType,
   DealerVerificationStatus,
+  DrivetrainType,
   FuelType,
   TransmissionType,
 } from '@/constants/statuses';
-import { getPublicUrl } from '@/lib/storage';
+import {
+  buildStoragePath,
+  buildUniqueFilename,
+  deleteStorageObject,
+  getPublicUrl,
+  uploadImageAsset,
+} from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
-import type { Car, CarFeature, CarSummary, CarWithMedia } from '@/types/car';
+import type { Car, CarFeature, CarSummary, CarUpdate, CarWithMedia } from '@/types/car';
+import type { CurrencyEnum, ListingStatusEnum } from '@/types/database.types';
 import type { Showroom, ShowroomBranch } from '@/types/showroom';
 import { toAppError } from '@/utils/errors';
 
@@ -258,4 +266,244 @@ export async function listShowroomInventory(showroomId: string) {
     .order('created_at', { ascending: false });
   if (error) throw toAppError(error);
   return data;
+}
+
+// ----------------------------------------------------------------------------
+// Dealer inventory management (Prompt 32 Phase D)
+// ----------------------------------------------------------------------------
+
+export type DealerCarStatusFilter = ListingStatusEnum | 'ALL';
+
+export interface ListDealerCarsParams {
+  showroomIds: string[];
+  status?: DealerCarStatusFilter;
+  query?: string;
+}
+
+/**
+ * The Inventory tab's own list -- every status (unlike searchCars(), which
+ * only ever returns the public-visible subset), across every showroom the
+ * caller manages, cars_select RLS already scopes this correctly to "public
+ * rows, or rows I'm a showroom member of" (§6) -- this is client-side
+ * filtering *within* that already-authorized set, not a new trust boundary.
+ */
+export async function listDealerCars({
+  showroomIds,
+  status,
+  query,
+}: ListDealerCarsParams): Promise<CarSummary[]> {
+  if (showroomIds.length === 0) return [];
+
+  let request = supabase.from('cars').select('*').in('showroom_id', showroomIds);
+  if (status && status !== 'ALL') request = request.eq('status', status);
+  if (query) {
+    request = request.textSearch('search_vector', query, { type: 'websearch', config: 'simple' });
+  }
+  const { data, error } = await request.order('created_at', { ascending: false });
+  if (error) throw toAppError(error);
+  return attachCoverImages(data ?? []);
+}
+
+export interface CarCreateInput {
+  showroomId: string;
+  branchId: string | null;
+  createdBy: string;
+  brandId: string;
+  modelId: string;
+  title: string;
+  description: string | null;
+  condition: ConditionType;
+  year: number;
+  mileageKm: number;
+  priceAmount: number;
+  priceCurrency: string;
+  isPriceNegotiable: boolean;
+  exteriorColor: string | null;
+  interiorColor: string | null;
+  vin: string | null;
+  fuelType: FuelType | null;
+  transmission: TransmissionType | null;
+  drivetrain: DrivetrainType | null;
+  bodyType: BodyType | null;
+}
+
+/**
+ * No car_variants selection in this wizard (variantId stays null) --
+ * dealers can't create new variants (admin-only, RLS §6) and requiring one
+ * to already exist for every brand/model/year/trim combination the seeded
+ * catalog covers would block far more listings than it would help; every
+ * field this input takes is a real, directly-editable column on `cars`
+ * itself (docs/DATABASE.md §4.4), matching carSchema's own field list.
+ */
+export async function createDraftCar(input: CarCreateInput): Promise<Car> {
+  const { data, error } = await supabase
+    .from('cars')
+    .insert({
+      showroom_id: input.showroomId,
+      branch_id: input.branchId,
+      created_by: input.createdBy,
+      brand_id: input.brandId,
+      model_id: input.modelId,
+      title: input.title,
+      description: input.description,
+      condition: input.condition,
+      year: input.year,
+      mileage_km: input.mileageKm,
+      price_amount: input.priceAmount,
+      price_currency: input.priceCurrency as CurrencyEnum,
+      is_price_negotiable: input.isPriceNegotiable,
+      exterior_color: input.exteriorColor,
+      interior_color: input.interiorColor,
+      vin: input.vin,
+      fuel_type: input.fuelType,
+      transmission: input.transmission,
+      drivetrain: input.drivetrain,
+      body_type: input.bodyType,
+    })
+    .select('*')
+    .single();
+  if (error) throw toAppError(error);
+  return data;
+}
+
+export type CarUpdateInput = Partial<Omit<CarCreateInput, 'createdBy'>>;
+
+/** Only ever sends the columns the caller actually set -- Supabase's Update type rejects excess/mistyped keys, so this is built as a real CarUpdate object (each key optional-undefined by default) rather than a loosely-typed Record a caller could accidentally widen. */
+export async function updateCar(carId: string, input: CarUpdateInput): Promise<Car> {
+  const updates: CarUpdate = {
+    showroom_id: input.showroomId,
+    branch_id: input.branchId,
+    brand_id: input.brandId,
+    model_id: input.modelId,
+    title: input.title,
+    description: input.description,
+    condition: input.condition,
+    year: input.year,
+    mileage_km: input.mileageKm,
+    price_amount: input.priceAmount,
+    price_currency: input.priceCurrency as CurrencyEnum | undefined,
+    is_price_negotiable: input.isPriceNegotiable,
+    exterior_color: input.exteriorColor,
+    interior_color: input.interiorColor,
+    vin: input.vin,
+    fuel_type: input.fuelType,
+    transmission: input.transmission,
+    drivetrain: input.drivetrain,
+    body_type: input.bodyType,
+  };
+  // Supabase treats an explicit `undefined` value the same as an omitted
+  // key for its own excess-property check, but strips them here anyway so
+  // the PATCH body sent over the wire only ever contains real changes.
+  for (const key of Object.keys(updates) as (keyof CarUpdate)[]) {
+    if (updates[key] === undefined) delete updates[key];
+  }
+
+  const { data, error } = await supabase
+    .from('cars')
+    .update(updates)
+    .eq('id', carId)
+    .select('*')
+    .single();
+  if (error) throw toAppError(error);
+  return data;
+}
+
+/**
+ * Every dealer-reachable edge in the listing lifecycle (§8 of
+ * docs/DATABASE.md) is a single-column status update -- validate_car_status_
+ * transition() (extended by 20260816092600 for the subscription cap) is the
+ * real authority on which edges are legal, this never re-derives the graph
+ * client-side.
+ */
+export async function updateCarStatus(carId: string, status: ListingStatusEnum): Promise<void> {
+  const { error } = await supabase.from('cars').update({ status }).eq('id', carId);
+  if (error) throw toAppError(error);
+}
+
+export async function deleteCar(carId: string): Promise<void> {
+  const { error } = await supabase.from('cars').delete().eq('id', carId);
+  if (error) throw toAppError(error);
+}
+
+export async function setCarFeatures(carId: string, featureIds: string[]): Promise<void> {
+  const { error: deleteError } = await supabase
+    .from('car_feature_assignments')
+    .delete()
+    .eq('car_id', carId);
+  if (deleteError) throw toAppError(deleteError);
+
+  if (featureIds.length === 0) return;
+  const { error: insertError } = await supabase
+    .from('car_feature_assignments')
+    .insert(featureIds.map((featureId) => ({ car_id: carId, feature_id: featureId })));
+  if (insertError) throw toAppError(insertError);
+}
+
+export interface CarImagePickerAsset {
+  uri: string;
+  mimeType?: string | null;
+  fileName?: string | null;
+}
+
+/** Images are keyed by car_id, matching car-images' own {car_id}/{filename} storage RLS convention (§10 of docs/DATABASE.md) -- position is next-in-line, is_cover true only for a listing's very first image so a new draft is never coverless. */
+export async function uploadCarImage(
+  carId: string,
+  asset: CarImagePickerAsset,
+  position: number,
+  isCover: boolean,
+): Promise<void> {
+  const extension = (
+    asset.fileName?.split('.').pop() ||
+    asset.mimeType?.split('/').pop() ||
+    'jpg'
+  ).toLowerCase();
+  const path = buildStoragePath(carId, buildUniqueFilename(extension));
+  await uploadImageAsset('car-images', path, asset.uri, asset.mimeType || 'image/jpeg');
+
+  const { error } = await supabase
+    .from('car_images')
+    .insert({ car_id: carId, storage_path: path, position, is_cover: isCover });
+  if (error) throw toAppError(error);
+}
+
+export async function deleteCarImage(imageId: string, storagePath: string): Promise<void> {
+  await deleteStorageObject('car-images', storagePath);
+  const { error } = await supabase.from('car_images').delete().eq('id', imageId);
+  if (error) throw toAppError(error);
+}
+
+/** Persists a full reorder in one round trip -- car_images' own unique (car_id, position) index means positions must be reassigned as a complete set, not one row at a time (an intermediate state could collide with an existing position). */
+export async function reorderCarImages(carId: string, orderedImageIds: string[]): Promise<void> {
+  const toTempPositions = await Promise.all(
+    orderedImageIds.map((imageId, index) =>
+      supabase
+        .from('car_images')
+        .update({ position: -(index + 1) })
+        .eq('id', imageId)
+        .eq('car_id', carId),
+    ),
+  );
+  const tempError = toTempPositions.find((result) => result.error)?.error;
+  if (tempError) throw toAppError(tempError);
+
+  const toFinalPositions = await Promise.all(
+    orderedImageIds.map((imageId, index) =>
+      supabase.from('car_images').update({ position: index }).eq('id', imageId).eq('car_id', carId),
+    ),
+  );
+  const finalError = toFinalPositions.find((result) => result.error)?.error;
+  if (finalError) throw toAppError(finalError);
+}
+
+/** car_images_one_cover_idx (§7) allows at most one is_cover=true row per car -- clear the current cover first in its own statement so this never collides with it mid-update. */
+export async function setCoverImage(carId: string, imageId: string): Promise<void> {
+  const { error: clearError } = await supabase
+    .from('car_images')
+    .update({ is_cover: false })
+    .eq('car_id', carId)
+    .eq('is_cover', true);
+  if (clearError) throw toAppError(clearError);
+
+  const { error } = await supabase.from('car_images').update({ is_cover: true }).eq('id', imageId);
+  if (error) throw toAppError(error);
 }

@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { Bell, ChevronRight, Info, Lock, User, type LucideIcon } from 'lucide-react-native';
+import { Bell, ChevronRight, Info, Lock, Mail, User, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { AppPreferences } from '@/components/common/app-preferences';
 import { Screen } from '@/components/common/screen';
+import { Badge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
@@ -12,6 +13,7 @@ import { toast } from '@/components/ui/toast';
 import { SUPPORTED_CURRENCIES } from '@/constants/currency';
 import { useAuth } from '@/features/auth/useAuth';
 import { useUpdateProfile } from '@/features/auth/useProfile';
+import { useMyPendingStaffInvites } from '@/features/showrooms/useShowroomStaff';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { toAppError } from '@/utils/errors';
 
@@ -45,6 +47,9 @@ export default function CustomerSettingsScreen() {
   const { t } = useTranslation();
   const { profile, userId } = useAuth();
   const updateProfileMutation = useUpdateProfile(userId);
+  const pendingInvitesQuery = useMyPendingStaffInvites(userId);
+  const pendingInviteCount = pendingInvitesQuery.data?.length ?? 0;
+  const mutedColor = useThemeColor('mutedForeground');
 
   return (
     <Screen edges={['bottom']}>
@@ -60,6 +65,25 @@ export default function CustomerSettingsScreen() {
           onPress={() => router.push('/(customer)/settings/edit-profile')}
         />
         <Separator />
+        {pendingInviteCount > 0 && (
+          <>
+            <Pressable
+              onPress={() => router.push('/(customer)/settings/staff-invitations')}
+              className="flex-row items-center justify-between py-4"
+              accessibilityRole="button"
+            >
+              <View className="flex-row items-center gap-3">
+                <Mail size={20} color={mutedColor} />
+                <Text>{t('dealerShowroom.myInvitations')}</Text>
+              </View>
+              <View className="flex-row items-center gap-2">
+                <Badge label={String(pendingInviteCount)} />
+                <ChevronRight size={18} color={mutedColor} />
+              </View>
+            </Pressable>
+            <Separator />
+          </>
+        )}
         <SettingsRow
           icon={Bell}
           label={t('settings.notifications')}

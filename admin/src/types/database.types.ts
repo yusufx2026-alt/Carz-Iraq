@@ -790,6 +790,10 @@ export interface Database {
         Args: { target_branch_id: string; target_date: string; target_type: AppointmentTypeEnum };
         Returns: { slot_start: string }[];
       };
+      find_profile_for_staff_invite: {
+        Args: { p_email: string };
+        Returns: { id: string; full_name: string | null; role: UserRoleEnum }[];
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

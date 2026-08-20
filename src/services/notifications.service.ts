@@ -133,10 +133,14 @@ export function getNotificationDestination(
         ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
         : { pathname: '/appointments' };
     case 'NEW_CAR_REQUEST_RESPONSE':
-    case 'CAR_REQUEST_STATUS':
       return requestId
         ? { pathname: '/requests/[id]', params: { id: requestId } }
         : { pathname: '/requests' };
+    // CAR_REQUEST_STATUS is only ever sent to a matched showroom's staff/owner
+    // (on_car_request_status_change(), 20260816092000_car_requests.sql), never
+    // to the requesting customer -- it belongs with NEW_CAR_REQUEST's dealer
+    // route, not NEW_CAR_REQUEST_RESPONSE's customer one.
+    case 'CAR_REQUEST_STATUS':
     case 'NEW_CAR_REQUEST':
       return requestId
         ? { pathname: '/car-requests/[id]', params: { id: requestId } }

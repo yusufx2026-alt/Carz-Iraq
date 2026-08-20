@@ -2,6 +2,12 @@ export const APP_NAME = 'Carz Iraq';
 
 export const APP_SCHEME = 'carziraq';
 
+/** No in-app ticketing system exists -- "Contact Support" opens the device's mail client. */
+export const SUPPORT_EMAIL = 'support@carziraq.com';
+
+/** UI-side cap for the image picker, matching vehicles.max_images' seeded default (20) -- enforce_vehicle_image_limit() is the real, authoritative limit; this just keeps the picker from letting a dealer select far more than the server will ever accept. */
+export const MAX_CAR_IMAGES = 20;
+
 /** Keys used by React Hook Form / Zustand persist storage, centralized to avoid typos scattered across the app. */
 export const STORAGE_KEYS = {
   authSession: 'carz-iraq/auth-session',

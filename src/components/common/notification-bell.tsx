@@ -10,21 +10,22 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 
 /**
  * The bell icon a header mounts (wired into Home's header in Prompt 31 phase
- * C) -- shares its unread-count query with the Notification Center screen,
- * so there is exactly one live query/subscription behind both, not one per
- * consumer. Routes to the customer notification center specifically; phase
- * 32 (Dealer app) will need its own destination once a dealer version of
- * that screen exists.
+ * C, and the Dealer Dashboard's header in Prompt 32 phase C) -- shares its
+ * unread-count query with whichever role's Notification Center screen, so
+ * there is exactly one live query/subscription behind both, not one per
+ * consumer. Routes by appArea rather than hardcoding the customer path.
  */
 export function NotificationBell() {
   const { t } = useTranslation();
-  const { userId } = useAuth();
+  const { userId, appArea } = useAuth();
   const { data: unreadCount = 0 } = useUnreadNotificationCount(userId);
   const foreground = useThemeColor('foreground');
 
   return (
     <Pressable
-      onPress={() => router.push('/(customer)/notifications')}
+      onPress={() =>
+        router.push(appArea === 'dealer' ? '/(dealer)/notifications' : '/(customer)/notifications')
+      }
       accessibilityRole="button"
       accessibilityLabel={t('notifications.title')}
       className="relative h-10 w-10 items-center justify-center"

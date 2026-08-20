@@ -22,6 +22,14 @@ export function useMyConversations(customerId: string | null) {
   });
 }
 
+export function useShowroomConversations(showroomIds: string[], limit?: number) {
+  return useQuery({
+    queryKey: queryKeys.conversations.showroomList(showroomIds),
+    queryFn: () => messagesService.listShowroomConversations(showroomIds, limit),
+    enabled: showroomIds.length > 0,
+  });
+}
+
 export function useConversationDetail(conversationId: string) {
   return useQuery({
     queryKey: queryKeys.conversations.detail(conversationId),

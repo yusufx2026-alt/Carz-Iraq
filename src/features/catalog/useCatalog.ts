@@ -17,3 +17,11 @@ export function useModels(brandId: string | undefined) {
     enabled: !!brandId,
   });
 }
+
+export function useFeatures() {
+  return useQuery({
+    queryKey: queryKeys.catalog.features(),
+    queryFn: catalogService.listFeatures,
+    staleTime: 60 * 60 * 1000,
+  });
+}

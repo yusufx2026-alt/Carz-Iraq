@@ -1,22 +1,25 @@
 import { router } from 'expo-router';
-import { ChevronRight, LogOut, Settings, Store, Tag } from 'lucide-react-native';
+import { Bell, Briefcase, ChevronRight, LogOut, Settings, Store, Tag } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { AccountHeader } from '@/components/common/account-header';
 import { Screen } from '@/components/common/screen';
+import { Badge } from '@/components/ui/badge';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogoutConfirm } from '@/features/auth/useLogoutConfirm';
+import { useUnreadNotificationCount } from '@/features/notifications/useNotifications';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { getAvatarUrl } from '@/lib/storage';
 
 export default function DealerProfileScreen() {
   const { t } = useTranslation();
-  const { profile, email } = useAuth();
+  const { profile, email, userId } = useAuth();
   const { visible, requestLogout, cancelLogout, confirmLogout, isLoggingOut } = useLogoutConfirm();
+  const { data: unreadCount = 0 } = useUnreadNotificationCount(userId);
   const mutedColor = useThemeColor('mutedForeground');
   const destructive = useThemeColor('destructive');
 
@@ -26,9 +29,24 @@ export default function DealerProfileScreen() {
         avatarUrl={getAvatarUrl(profile?.avatar_url)}
         name={profile?.full_name}
         subtitle={email}
+        onPress={() => router.push('/(dealer)/settings/edit-profile')}
       />
 
       <Separator className="mb-2" />
+
+      <Pressable
+        onPress={() => router.push('/(dealer)/dealer-info')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+      >
+        <View className="flex-row items-center gap-3">
+          <Briefcase size={20} color={mutedColor} />
+          <Text>{t('dealerInfo.title')}</Text>
+        </View>
+        <ChevronRight size={18} color={mutedColor} />
+      </Pressable>
+
+      <Separator />
 
       <Pressable
         onPress={() => router.push('/(dealer)/showroom')}
@@ -54,6 +72,25 @@ export default function DealerProfileScreen() {
           <Text>{t('carRequest.dealerCenter.title')}</Text>
         </View>
         <ChevronRight size={18} color={mutedColor} />
+      </Pressable>
+
+      <Separator />
+
+      <Pressable
+        onPress={() => router.push('/(dealer)/notifications')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+      >
+        <View className="flex-row items-center gap-3">
+          <Bell size={20} color={mutedColor} />
+          <Text>{t('notifications.title')}</Text>
+        </View>
+        <View className="flex-row items-center gap-2">
+          {unreadCount > 0 && (
+            <Badge label={unreadCount > 9 ? '9+' : String(unreadCount)} variant="destructive" />
+          )}
+          <ChevronRight size={18} color={mutedColor} />
+        </View>
       </Pressable>
 
       <Separator />

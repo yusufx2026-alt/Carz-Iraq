@@ -45,14 +45,81 @@ export async function listCustomerAppointments(
   return attachAppointmentDisplay(data ?? []);
 }
 
-export async function listShowroomAppointments(showroomId: string) {
+/** The dealer-side display shape: a customer name instead of a showroom name, since the dealer already knows which of their own showrooms this is -- same "resolve what the viewer doesn't already carry" idea as attachAppointmentDisplay(). */
+export interface AppointmentWithCustomer extends Appointment {
+  customer_name: string;
+  car_title: string | null;
+}
+
+async function attachDealerAppointmentDisplay(
+  rows: Appointment[],
+): Promise<AppointmentWithCustomer[]> {
+  if (rows.length === 0) return [];
+  const customerIds = [...new Set(rows.map((row) => row.customer_id))];
+  const carIds = [...new Set(rows.map((row) => row.car_id).filter((id): id is string => !!id))];
+
+  const [customersResult, carsResult] = await Promise.all([
+    supabase.from('profiles').select('id, full_name').in('id', customerIds),
+    carIds.length > 0
+      ? supabase.from('cars').select('id, title').in('id', carIds)
+      : Promise.resolve({ data: [] as { id: string; title: string }[], error: null }),
+  ]);
+  if (customersResult.error) throw toAppError(customersResult.error);
+  if (carsResult.error) throw toAppError(carsResult.error);
+
+  const customerNameById = new Map(
+    (customersResult.data ?? []).map((customer) => [customer.id, customer.full_name]),
+  );
+  const carTitleById = new Map((carsResult.data ?? []).map((car) => [car.id, car.title]));
+
+  return rows.map((row) => ({
+    ...row,
+    customer_name: customerNameById.get(row.customer_id) ?? '',
+    car_title: row.car_id ? (carTitleById.get(row.car_id) ?? null) : null,
+  }));
+}
+
+export async function listShowroomAppointments(
+  showroomIds: string[],
+): Promise<AppointmentWithCustomer[]> {
+  if (showroomIds.length === 0) return [];
   const { data, error } = await supabase
     .from('appointments')
     .select('*')
-    .eq('showroom_id', showroomId)
+    .in('showroom_id', showroomIds)
     .order('scheduled_for', { ascending: true });
   if (error) throw toAppError(error);
-  return data;
+  return attachDealerAppointmentDisplay(data ?? []);
+}
+
+export async function listUpcomingShowroomAppointments(
+  showroomIds: string[],
+  limit = 5,
+): Promise<AppointmentWithCustomer[]> {
+  if (showroomIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('appointments')
+    .select('*')
+    .in('showroom_id', showroomIds)
+    .in('status', ['PENDING', 'CONFIRMED', 'RESCHEDULED'])
+    .gte('scheduled_for', new Date().toISOString())
+    .order('scheduled_for', { ascending: true })
+    .limit(limit);
+  if (error) throw toAppError(error);
+  return attachDealerAppointmentDisplay(data ?? []);
+}
+
+export async function getAppointmentForDealer(
+  appointmentId: string,
+): Promise<AppointmentWithCustomer> {
+  const { data, error } = await supabase
+    .from('appointments')
+    .select('*')
+    .eq('id', appointmentId)
+    .single();
+  if (error) throw toAppError(error);
+  const rows = await attachDealerAppointmentDisplay([data]);
+  return rows[0]!; // attachDealerAppointmentDisplay maps 1:1, so a single-row input always yields a single-row output
 }
 
 export async function getAppointmentById(appointmentId: string): Promise<AppointmentWithDetails> {
@@ -143,6 +210,71 @@ export async function updatePendingAppointmentTime(
   const { error } = await supabase
     .from('appointments')
     .update({ scheduled_for: newScheduledFor })
+    .eq('id', appointmentId);
+  if (error) throw toAppError(error);
+}
+
+// ----------------------------------------------------------------------------
+// Dealer-side status actions (Prompt 32 Phase E). Every edge here is already
+// legal per validate_appointment_status_transition() (PENDING/CONFIRMED/
+// RESCHEDULED -> CONFIRMED/DECLINED/CANCELLED/COMPLETED/NO_SHOW) and already
+// permitted by appointments_update RLS (any showroom member) -- this is
+// pure client wiring, not a new trust boundary. handled_by is stamped on
+// every one of these so "who on the dealer side actioned this" is never a
+// silently-empty column.
+// ----------------------------------------------------------------------------
+
+/** Accepts a still-PENDING request or re-confirms a RESCHEDULED proposal -- both land on the same CONFIRMED write. */
+export async function confirmAppointment(appointmentId: string, dealerId: string): Promise<void> {
+  const { error } = await supabase
+    .from('appointments')
+    .update({ status: 'CONFIRMED', handled_by: dealerId })
+    .eq('id', appointmentId);
+  if (error) throw toAppError(error);
+}
+
+/** Declines a PENDING request or rejects a RESCHEDULED proposal outright -- both land on the same DECLINED write. No dedicated decline-reason column exists, so an optional note goes in dealer_notes (customer-visible, same as any other dealer note). */
+export async function declineAppointment(
+  appointmentId: string,
+  dealerId: string,
+  note?: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from('appointments')
+    .update({ status: 'DECLINED', handled_by: dealerId, dealer_notes: note || null })
+    .eq('id', appointmentId);
+  if (error) throw toAppError(error);
+}
+
+export async function dealerCancelAppointment(
+  appointmentId: string,
+  dealerId: string,
+  reason: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from('appointments')
+    .update({ status: 'CANCELLED', dealer_cancel_reason: reason, handled_by: dealerId })
+    .eq('id', appointmentId);
+  if (error) throw toAppError(error);
+}
+
+/** CONFIRMED -> COMPLETED; the trigger doesn't require the scheduled time to already be past (unlike NO_SHOW), so this is available any time an appointment is confirmed. */
+export async function completeAppointment(appointmentId: string, dealerId: string): Promise<void> {
+  const { error } = await supabase
+    .from('appointments')
+    .update({ status: 'COMPLETED', handled_by: dealerId })
+    .eq('id', appointmentId);
+  if (error) throw toAppError(error);
+}
+
+/** CONFIRMED -> NO_SHOW; validate_appointment_status_transition() independently rejects this unless scheduled_for is already in the past, regardless of caller. */
+export async function markAppointmentNoShow(
+  appointmentId: string,
+  dealerId: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from('appointments')
+    .update({ status: 'NO_SHOW', handled_by: dealerId })
     .eq('id', appointmentId);
   if (error) throw toAppError(error);
 }

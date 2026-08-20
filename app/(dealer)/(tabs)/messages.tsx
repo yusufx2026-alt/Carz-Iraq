@@ -1,9 +1,126 @@
-import { MessageCircle } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
-import { PlaceholderScreen } from '@/components/common/placeholder-screen';
+import { QueryBoundary } from '@/components/common/query-boundary';
+import { Screen } from '@/components/common/screen';
+import { Avatar } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/empty-state';
+import { SearchBar } from '@/components/ui/search-bar';
+import { Text } from '@/components/ui/text';
+import type { LanguageCode } from '@/constants/languages';
+import { useMyShowroomIds } from '@/features/dealerContext/useDealerContext';
+import { useShowroomConversations } from '@/features/messages/useConversation';
+import { useThemeColor } from '@/hooks/useThemeColor';
+import { getAvatarUrl } from '@/lib/storage';
+import type { ConversationWithCustomer } from '@/services/messages.service';
+import { useLocaleStore } from '@/stores/localeStore';
+import { formatRelativeTime } from '@/utils/time';
+
+function ConversationRow({
+  conversation,
+  language,
+}: {
+  conversation: ConversationWithCustomer;
+  language: LanguageCode;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <Pressable
+      onPress={() => router.push(`/(dealer)/conversations/${conversation.id}`)}
+      accessibilityRole="button"
+      className="flex-row items-center gap-3 border-b border-border py-3"
+    >
+      <Avatar
+        uri={getAvatarUrl(conversation.customer_avatar_url)}
+        name={conversation.customer_name}
+        size={48}
+      />
+      <View className="flex-1 gap-0.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <Text variant="label" numberOfLines={1} className="flex-1">
+            {conversation.customer_name || t('conversation.unknownCustomer')}
+          </Text>
+          {conversation.last_message_at && (
+            <Text variant="caption">
+              {formatRelativeTime(conversation.last_message_at, language)}
+            </Text>
+          )}
+        </View>
+        {conversation.car_title && (
+          <Text variant="caption" numberOfLines={1}>
+            {conversation.car_title}
+          </Text>
+        )}
+      </View>
+      {conversation.showroom_unread_count > 0 && (
+        <Badge label={String(conversation.showroom_unread_count)} />
+      )}
+    </Pressable>
+  );
+}
 
 export default function DealerMessagesScreen() {
   const { t } = useTranslation();
-  return <PlaceholderScreen icon={MessageCircle} title={t('nav.messages')} />;
+  const showroomIdsQuery = useMyShowroomIds();
+  const language = useLocaleStore((state) => state.language);
+  const [search, setSearch] = useState('');
+  const conversationsQuery = useShowroomConversations(showroomIdsQuery.data ?? []);
+  const primary = useThemeColor('primary');
+
+  return (
+    <Screen edges={['top']}>
+      <View className="gap-3 pb-2 pt-3">
+        <Text variant="title">{t('nav.messages')}</Text>
+        <SearchBar
+          placeholder={t('conversation.searchPlaceholder')}
+          value={search}
+          onChangeText={setSearch}
+          onClear={() => setSearch('')}
+          clearAccessibilityLabel={t('common.clear')}
+        />
+      </View>
+
+      <QueryBoundary
+        query={conversationsQuery}
+        isEmpty={(conversations) => conversations.length === 0}
+        emptyTitle={t('emptyStates.messages.title')}
+        emptyDescription={t('emptyStates.messages.description')}
+      >
+        {(conversations) => {
+          const term = search.trim().toLowerCase();
+          const filtered = term
+            ? conversations.filter(
+                (conversation) =>
+                  conversation.customer_name.toLowerCase().includes(term) ||
+                  (conversation.car_title ?? '').toLowerCase().includes(term),
+              )
+            : conversations;
+
+          if (filtered.length === 0) {
+            return <EmptyState title={t('conversation.noSearchResults')} />;
+          }
+
+          return (
+            <FlatList
+              data={filtered}
+              keyExtractor={(item) => item.id}
+              contentContainerClassName="pb-6"
+              refreshControl={
+                <RefreshControl
+                  refreshing={conversationsQuery.isRefetching}
+                  onRefresh={() => void conversationsQuery.refetch()}
+                  tintColor={primary}
+                />
+              }
+              renderItem={({ item }) => <ConversationRow conversation={item} language={language} />}
+            />
+          );
+        }}
+      </QueryBoundary>
+    </Screen>
+  );
 }

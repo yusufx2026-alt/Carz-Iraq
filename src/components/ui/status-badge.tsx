@@ -6,7 +6,9 @@ import type {
   CarRequestStatus,
   DealerVerificationStatus,
   ListingStatus,
+  PaymentStatus,
   ShowroomStatus,
+  SubscriptionStatus,
 } from '@/constants/statuses';
 
 import { Badge, type BadgeProps } from './badge';
@@ -191,13 +193,61 @@ const SHOWROOM_VARIANT: Record<ShowroomStatus, Variant> = {
   SUSPENDED: 'destructive',
 };
 
+function subscriptionLabel(
+  t: ReturnType<typeof useTranslation>['t'],
+  status: SubscriptionStatus,
+): string {
+  switch (status) {
+    case 'TRIALING':
+      return t('billing.subscriptionStatus.TRIALING');
+    case 'ACTIVE':
+      return t('billing.subscriptionStatus.ACTIVE');
+    case 'PAST_DUE':
+      return t('billing.subscriptionStatus.PAST_DUE');
+    case 'CANCELED':
+      return t('billing.subscriptionStatus.CANCELED');
+    case 'EXPIRED':
+      return t('billing.subscriptionStatus.EXPIRED');
+  }
+}
+
+const SUBSCRIPTION_VARIANT: Record<SubscriptionStatus, Variant> = {
+  TRIALING: 'warning',
+  ACTIVE: 'success',
+  PAST_DUE: 'destructive',
+  CANCELED: 'secondary',
+  EXPIRED: 'destructive',
+};
+
+function paymentLabel(t: ReturnType<typeof useTranslation>['t'], status: PaymentStatus): string {
+  switch (status) {
+    case 'PENDING':
+      return t('billing.paymentStatus.PENDING');
+    case 'SUCCEEDED':
+      return t('billing.paymentStatus.SUCCEEDED');
+    case 'FAILED':
+      return t('billing.paymentStatus.FAILED');
+    case 'REFUNDED':
+      return t('billing.paymentStatus.REFUNDED');
+  }
+}
+
+const PAYMENT_VARIANT: Record<PaymentStatus, Variant> = {
+  PENDING: 'warning',
+  SUCCEEDED: 'success',
+  FAILED: 'destructive',
+  REFUNDED: 'secondary',
+};
+
 export type StatusBadgeProps =
   | { domain: 'listing'; status: ListingStatus; className?: string }
   | { domain: 'appointment'; status: AppointmentStatus; className?: string }
   | { domain: 'carRequest'; status: CarRequestStatus; className?: string }
   | { domain: 'carRequestResponse'; status: CarRequestResponseStatus; className?: string }
   | { domain: 'dealerVerification'; status: DealerVerificationStatus; className?: string }
-  | { domain: 'showroom'; status: ShowroomStatus; className?: string };
+  | { domain: 'showroom'; status: ShowroomStatus; className?: string }
+  | { domain: 'subscription'; status: SubscriptionStatus; className?: string }
+  | { domain: 'payment'; status: PaymentStatus; className?: string };
 
 /** A single status -> (variant, translated label) mapping per domain, so no screen hand-picks a Badge variant ad hoc (every prior screen in this app did). Never relies on color alone: the label text always names the state too. */
 export function StatusBadge(props: StatusBadgeProps) {
@@ -249,6 +299,22 @@ export function StatusBadge(props: StatusBadgeProps) {
         <Badge
           variant={SHOWROOM_VARIANT[props.status]}
           label={showroomLabel(t, props.status)}
+          className={props.className}
+        />
+      );
+    case 'subscription':
+      return (
+        <Badge
+          variant={SUBSCRIPTION_VARIANT[props.status]}
+          label={subscriptionLabel(t, props.status)}
+          className={props.className}
+        />
+      );
+    case 'payment':
+      return (
+        <Badge
+          variant={PAYMENT_VARIANT[props.status]}
+          label={paymentLabel(t, props.status)}
           className={props.className}
         />
       );

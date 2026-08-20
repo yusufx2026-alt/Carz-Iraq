@@ -21,6 +21,29 @@ export function useAppointmentDetail(appointmentId: string) {
   });
 }
 
+export function useDealerAppointmentDetail(appointmentId: string) {
+  return useQuery({
+    queryKey: queryKeys.appointments.dealerDetail(appointmentId),
+    queryFn: () => appointmentsService.getAppointmentForDealer(appointmentId),
+  });
+}
+
+export function useShowroomAppointments(showroomIds: string[]) {
+  return useQuery({
+    queryKey: queryKeys.appointments.showroomList(showroomIds),
+    queryFn: () => appointmentsService.listShowroomAppointments(showroomIds),
+    enabled: showroomIds.length > 0,
+  });
+}
+
+export function useUpcomingShowroomAppointments(showroomIds: string[]) {
+  return useQuery({
+    queryKey: queryKeys.appointments.showroomUpcoming(showroomIds),
+    queryFn: () => appointmentsService.listUpcomingShowroomAppointments(showroomIds),
+    enabled: showroomIds.length > 0,
+  });
+}
+
 export function useAppointmentBookingWindowDays() {
   return useQuery({
     queryKey: queryKeys.appointments.bookingWindow(),
@@ -82,5 +105,50 @@ export function useUpdatePendingAppointmentTime(appointmentId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all() });
     },
+  });
+}
+
+function invalidateAppointments() {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all() });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.dealerHome.all() });
+}
+
+export function useConfirmAppointment(appointmentId: string) {
+  return useMutation({
+    mutationFn: (dealerId: string) =>
+      appointmentsService.confirmAppointment(appointmentId, dealerId),
+    onSuccess: invalidateAppointments,
+  });
+}
+
+export function useDeclineAppointment(appointmentId: string) {
+  return useMutation({
+    mutationFn: ({ dealerId, note }: { dealerId: string; note?: string }) =>
+      appointmentsService.declineAppointment(appointmentId, dealerId, note),
+    onSuccess: invalidateAppointments,
+  });
+}
+
+export function useDealerCancelAppointment(appointmentId: string) {
+  return useMutation({
+    mutationFn: ({ dealerId, reason }: { dealerId: string; reason: string }) =>
+      appointmentsService.dealerCancelAppointment(appointmentId, dealerId, reason),
+    onSuccess: invalidateAppointments,
+  });
+}
+
+export function useCompleteAppointment(appointmentId: string) {
+  return useMutation({
+    mutationFn: (dealerId: string) =>
+      appointmentsService.completeAppointment(appointmentId, dealerId),
+    onSuccess: invalidateAppointments,
+  });
+}
+
+export function useMarkAppointmentNoShow(appointmentId: string) {
+  return useMutation({
+    mutationFn: (dealerId: string) =>
+      appointmentsService.markAppointmentNoShow(appointmentId, dealerId),
+    onSuccess: invalidateAppointments,
   });
 }

@@ -100,6 +100,67 @@ export async function listConversations(
   return attachConversationDisplay(data ?? []);
 }
 
+/** The dealer-side inbox/thread-header display shape: a customer name instead of a showroom name, since the dealer already knows which of their own showrooms this is -- same "resolve what the viewer doesn't already carry" idea as attachConversationDisplay(), mirroring attachDealerAppointmentDisplay() in appointments.service.ts. */
+export interface ConversationWithCustomer extends Conversation {
+  customer_name: string;
+  customer_avatar_url: string | null;
+  car_title: string | null;
+}
+
+async function attachDealerConversationDisplay(
+  rows: Conversation[],
+): Promise<ConversationWithCustomer[]> {
+  if (rows.length === 0) return [];
+  const customerIds = [...new Set(rows.map((row) => row.customer_id))];
+  const carIds = [...new Set(rows.map((row) => row.car_id).filter((id): id is string => !!id))];
+
+  const [customersResult, carsResult] = await Promise.all([
+    supabase.from('profiles').select('id, full_name, avatar_url').in('id', customerIds),
+    carIds.length > 0
+      ? supabase.from('cars').select('id, title').in('id', carIds)
+      : Promise.resolve({ data: [] as { id: string; title: string }[], error: null }),
+  ]);
+  if (customersResult.error) throw toAppError(customersResult.error);
+  if (carsResult.error) throw toAppError(carsResult.error);
+
+  const customerById = new Map(
+    (customersResult.data ?? []).map((customer) => [customer.id, customer]),
+  );
+  const carTitleById = new Map((carsResult.data ?? []).map((car) => [car.id, car.title]));
+
+  return rows.map((row) => {
+    const customer = customerById.get(row.customer_id);
+    return {
+      ...row,
+      customer_name: customer?.full_name ?? '',
+      customer_avatar_url: customer?.avatar_url ?? null,
+      car_title: row.car_id ? (carTitleById.get(row.car_id) ?? null) : null,
+    };
+  });
+}
+
+/**
+ * The dealer-side inbox's own list -- listConversations() takes exactly one
+ * showroom_id, but a dealer/staff can belong to more than one (§Prompt 32
+ * Phase C), so this is `.in()` across every showroom useMyShowroomIds()
+ * resolves rather than forcing a per-showroom fetch-and-merge in the UI.
+ */
+export async function listShowroomConversations(
+  showroomIds: string[],
+  limit?: number,
+): Promise<ConversationWithCustomer[]> {
+  if (showroomIds.length === 0) return [];
+  let query = supabase
+    .from('conversations')
+    .select('*')
+    .in('showroom_id', showroomIds)
+    .order('last_message_at', { ascending: false, nullsFirst: false });
+  if (limit) query = query.limit(limit);
+  const { data, error } = await query;
+  if (error) throw toAppError(error);
+  return attachDealerConversationDisplay(data ?? []);
+}
+
 export async function getConversationById(conversationId: string): Promise<ConversationSummary> {
   const { data, error } = await supabase
     .from('conversations')

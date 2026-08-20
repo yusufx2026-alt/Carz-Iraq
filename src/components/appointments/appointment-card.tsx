@@ -14,6 +14,8 @@ export interface AppointmentCardProps {
   appointment: Appointment;
   vehicleTitle?: string | null;
   showroomName?: string;
+  /** The dealer-side view's own subtitle piece -- who the appointment is with, since the dealer already knows which of their own showrooms it's for (see appointments.service.ts's attachDealerAppointmentDisplay()). */
+  customerName?: string;
   onPress?: () => void;
 }
 
@@ -21,11 +23,13 @@ export function AppointmentCard({
   appointment,
   vehicleTitle,
   showroomName,
+  customerName,
   onPress,
 }: AppointmentCardProps) {
   const { t } = useTranslation();
   const language = useLocaleStore((state) => state.language);
   const mutedColor = useThemeColor('mutedForeground');
+  const subtitle = [customerName, vehicleTitle, showroomName].filter(Boolean).join(' · ');
 
   return (
     <Pressable onPress={onPress} accessibilityRole="button">
@@ -33,9 +37,9 @@ export function AppointmentCard({
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1 gap-0.5">
             <Text variant="label">{t(`appointment.type.${appointment.appointment_type}`)}</Text>
-            {(vehicleTitle || showroomName) && (
+            {subtitle && (
               <Text variant="caption" numberOfLines={1}>
-                {[vehicleTitle, showroomName].filter(Boolean).join(' · ')}
+                {subtitle}
               </Text>
             )}
           </View>
