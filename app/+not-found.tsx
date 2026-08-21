@@ -1,15 +1,22 @@
-import { Link } from 'expo-router';
-import { View } from 'react-native';
+import { router } from 'expo-router';
+import { SearchX } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/ui/text';
+import { Screen } from '@/components/common/screen';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default function NotFoundScreen() {
+  const { t } = useTranslation();
+
   return (
-    <View className="flex-1 items-center justify-center gap-3 bg-background p-8">
-      <Text variant="heading">This screen doesn&apos;t exist.</Text>
-      <Link href="/" className="text-primary underline">
-        Go to home
-      </Link>
-    </View>
+    <Screen>
+      <EmptyState
+        icon={SearchX}
+        title={t('notFound.title')}
+        description={t('notFound.description')}
+        actionLabel={t('notFound.goHome')}
+        onAction={() => router.replace('/')}
+      />
+    </Screen>
   );
 }

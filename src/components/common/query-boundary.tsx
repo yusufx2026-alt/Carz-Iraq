@@ -12,6 +12,8 @@ export interface QueryBoundaryProps<T> {
   query: UseQueryResult<T>;
   children: (data: T) => React.ReactNode;
   loadingMessage?: string;
+  /** A skeleton layout to show instead of the default spinner while pending -- e.g. Home's per-section skeletons (Prompt 31 §19), so a slow section never shows a blank screen. */
+  loadingSkeleton?: React.ReactNode;
   isEmpty?: (data: T) => boolean;
   emptyTitle?: string;
   emptyDescription?: string;
@@ -27,11 +29,12 @@ export function QueryBoundary<T>({
   query,
   children,
   loadingMessage,
+  loadingSkeleton,
   isEmpty,
   emptyTitle = 'Nothing here yet',
   emptyDescription,
 }: QueryBoundaryProps<T>) {
-  if (query.isPending) return <LoadingState message={loadingMessage} />;
+  if (query.isPending) return loadingSkeleton ?? <LoadingState message={loadingMessage} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   if (isEmpty?.(query.data))
     return <EmptyState title={emptyTitle} description={emptyDescription} />;

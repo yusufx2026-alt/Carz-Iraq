@@ -22,6 +22,14 @@ export const supabase = createClient<Database>(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // PKCE (not the default 'implicit') so the password-reset deep link
+      // carries the recovery code as a plain `?code=` query param instead of
+      // a `#access_token=` URL fragment -- fragments are fragile to carry
+      // through a native OS deep-link handoff, a query param isn't. The
+      // code_verifier PKCE needs is persisted in `storage` above, so this
+      // survives the app being fully closed between requesting the email
+      // and tapping its link.
+      flowType: 'pkce',
     },
   },
 );

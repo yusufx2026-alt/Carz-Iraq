@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+<<<<<<< HEAD
 import {
   AlertTriangle,
   Bell,
@@ -23,6 +24,9 @@ import {
   UserPlus,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
+=======
+import { Bell, CalendarClock, ChevronRight, LogOut, Settings, Tag } from 'lucide-react-native';
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -39,15 +43,20 @@ import { AccountHeader } from '@/components/common/account-header';
 import { AppPreferences } from '@/components/common/app-preferences';
 import { Screen } from '@/components/common/screen';
 import { Badge } from '@/components/ui/badge';
+<<<<<<< HEAD
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
+=======
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { toast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogoutConfirm } from '@/features/auth/useLogoutConfirm';
+<<<<<<< HEAD
 import { useMyFavorites } from '@/features/favorites/useFavorites';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { supabase } from '@/lib/supabase';
@@ -69,6 +78,17 @@ export default function CustomerProfileScreen() {
   const clearGuestData = useGuestStore((state) => state.clearGuestData);
 
   const primaryColor = useThemeColor('primary');
+=======
+import { useUnreadNotificationCount } from '@/features/notifications/useNotifications';
+import { useThemeColor } from '@/hooks/useThemeColor';
+import { getAvatarUrl } from '@/lib/storage';
+
+export default function CustomerProfileScreen() {
+  const { t } = useTranslation();
+  const { profile, email, userId } = useAuth();
+  const { visible, requestLogout, cancelLogout, confirmLogout, isLoggingOut } = useLogoutConfirm();
+  const { data: unreadCount = 0 } = useUnreadNotificationCount(userId);
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
   const mutedColor = useThemeColor('mutedForeground');
   const destructiveColor = useThemeColor('destructive');
 
@@ -130,9 +150,25 @@ export default function CustomerProfileScreen() {
 
   return (
     <Screen edges={['top']}>
+<<<<<<< HEAD
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerClassName="p-4 pb-16 gap-5"
+=======
+      <AccountHeader
+        avatarUrl={getAvatarUrl(profile?.avatar_url)}
+        name={profile?.full_name}
+        subtitle={email}
+        onPress={() => router.push('/(customer)/settings/edit-profile')}
+      />
+
+      <Separator className="mb-2" />
+
+      <Pressable
+        onPress={() => router.push('/(customer)/requests')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
       >
         {/* Profile / Account Header */}
         {userId && profile ? (
@@ -296,6 +332,7 @@ export default function CustomerProfileScreen() {
             {t('profile.preferences', 'Preferences')}
           </Text>
 
+<<<<<<< HEAD
           <Card className="divide-y divide-border overflow-hidden p-0 border border-border">
             {/* Language Switcher */}
             <View className="p-4">
@@ -359,6 +396,49 @@ export default function CustomerProfileScreen() {
               </View>
             </View>
           </Card>
+=======
+      <Pressable
+        onPress={() => router.push('/(customer)/appointments')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+      >
+        <View className="flex-row items-center gap-3">
+          <CalendarClock size={20} color={mutedColor} />
+          <Text>{t('nav.appointments')}</Text>
+        </View>
+        <ChevronRight size={18} color={mutedColor} />
+      </Pressable>
+
+      <Separator />
+
+      <Pressable
+        onPress={() => router.push('/(customer)/notifications')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+      >
+        <View className="flex-row items-center gap-3">
+          <Bell size={20} color={mutedColor} />
+          <Text>{t('notifications.title')}</Text>
+        </View>
+        <View className="flex-row items-center gap-2">
+          {unreadCount > 0 && (
+            <Badge label={unreadCount > 9 ? '9+' : String(unreadCount)} variant="destructive" />
+          )}
+          <ChevronRight size={18} color={mutedColor} />
+        </View>
+      </Pressable>
+
+      <Separator />
+
+      <Pressable
+        onPress={() => router.push('/(customer)/settings')}
+        className="flex-row items-center justify-between py-4"
+        accessibilityRole="button"
+      >
+        <View className="flex-row items-center gap-3">
+          <Settings size={20} color={mutedColor} />
+          <Text>{t('settings.title')}</Text>
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
         </View>
 
         {/* Support & Legal Section */}
@@ -367,6 +447,7 @@ export default function CustomerProfileScreen() {
             Support & Legal
           </Text>
 
+<<<<<<< HEAD
           <Card className="divide-y divide-border overflow-hidden p-0 border border-border">
             <TouchableOpacity
               onPress={() => setAboutModalVisible(true)}
@@ -615,6 +696,27 @@ export default function CustomerProfileScreen() {
           </ScrollView>
         </Screen>
       </Modal>
+=======
+      <Pressable
+        onPress={requestLogout}
+        className="flex-row items-center gap-3 py-4"
+        accessibilityRole="button"
+      >
+        <LogOut size={20} color={destructive} />
+        <Text className="text-destructive">{t('auth.logout')}</Text>
+      </Pressable>
+
+      <ConfirmationDialog
+        visible={visible}
+        onClose={cancelLogout}
+        onConfirm={confirmLogout}
+        title={t('auth.logout')}
+        description={t('auth.logoutConfirm')}
+        confirmLabel={t('auth.logout')}
+        destructive
+        loading={isLoggingOut}
+      />
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     </Screen>
   );
 }

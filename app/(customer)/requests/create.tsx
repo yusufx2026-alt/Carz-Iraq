@@ -1,10 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { router, Stack } from 'expo-router';
+import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { ReferenceImages } from '@/components/carRequests/reference-images';
 import { Screen } from '@/components/common/screen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -21,20 +25,32 @@ import { BODY_TYPES, CONDITION_TYPES, FUEL_TYPES, TRANSMISSION_TYPES } from '@/c
 import { useAuth } from '@/features/auth/useAuth';
 import {
   useCreateCarRequest,
+  useDeleteCarRequestReferenceImage,
   useSimilarActiveCarRequest,
+  useUploadCarRequestReferenceImage,
 } from '@/features/carRequests/useCarRequests';
 import { useBrands, useModels } from '@/features/catalog/useCatalog';
+import { useThemeColor } from '@/hooks/useThemeColor';
+import { getPublicUrl } from '@/lib/storage';
 import { carRequestSchema, type CarRequestInput } from '@/schemas/carRequest.schema';
 import { toAppError } from '@/utils/errors';
 
-type Step = 'form' | 'preview';
+type Step = 'form' | 'images' | 'preview';
+
+/** Matches car_requests_reference_images_limit in 20260816092400_car_request_images.sql. */
+const MAX_REFERENCE_IMAGES = 5;
 
 export default function CreateCarRequestScreen() {
   const { t } = useTranslation();
   const { userId } = useAuth();
   const [step, setStep] = useState<Step>('form');
   const [createAnyway, setCreateAnyway] = useState(false);
+  const [referenceImages, setReferenceImages] = useState<string[]>([]);
+  const [pickerBusy, setPickerBusy] = useState(false);
   const createMutation = useCreateCarRequest();
+  const uploadImageMutation = useUploadCarRequestReferenceImage();
+  const deleteImageMutation = useDeleteCarRequestReferenceImage();
+  const destructive = useThemeColor('destructive');
 
   const {
     control,
@@ -85,10 +101,56 @@ export default function CreateCarRequestScreen() {
   const brandName = brandOptions.find((option) => option.value === brandId)?.label ?? '';
   const modelName = modelOptions.find((option) => option.value === modelId)?.label ?? '';
 
-  const goToPreview = handleSubmit(() => {
+  const goToImages = handleSubmit(() => {
+    setStep('images');
+  });
+
+  const goToPreview = () => {
     setCreateAnyway(false);
     setStep('preview');
-  });
+  };
+
+  const pickReferenceImages = async () => {
+    if (!userId) return;
+    const remaining = MAX_REFERENCE_IMAGES - referenceImages.length;
+    if (remaining <= 0) return;
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      toast.error(t('common.photoPermissionTitle'), t('common.photoPermissionBody'));
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit: remaining,
+      quality: 0.7,
+    });
+    if (result.canceled) return;
+
+    setPickerBusy(true);
+    try {
+      for (const asset of result.assets) {
+        const path = await uploadImageMutation.mutateAsync({
+          customerId: userId,
+          asset: { uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName },
+        });
+        setReferenceImages((prev) => [...prev, path]);
+      }
+    } catch (error) {
+      toast.error(t('errors.title'), toAppError(error).message);
+    } finally {
+      setPickerBusy(false);
+    }
+  };
+
+  const removeReferenceImage = (path: string) => {
+    setReferenceImages((prev) => prev.filter((existing) => existing !== path));
+    deleteImageMutation.mutate(path, {
+      onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
+    });
+  };
 
   const submit = () => {
     if (!userId) return;
@@ -112,6 +174,7 @@ export default function CreateCarRequestScreen() {
         max_mileage: values.maxMileage ?? null,
         governorate: values.governorate ?? null,
         description: values.description || null,
+        reference_image_urls: referenceImages,
       },
       {
         onSuccess: (created) => {
@@ -371,7 +434,63 @@ export default function CreateCarRequestScreen() {
             )}
           />
 
-          <Button label={t('carRequest.create.preview')} onPress={goToPreview} className="mt-2" />
+          <Button label={t('common.next')} onPress={goToImages} className="mt-2" />
+        </ScrollView>
+      )}
+
+      {step === 'images' && (
+        <ScrollView contentContainerClassName="gap-4 pb-10">
+          <Text variant="heading">{t('carRequest.fields.referenceImages')}</Text>
+          <Text variant="caption">{t('carRequest.images.subtitle')}</Text>
+
+          {referenceImages.length > 0 && (
+            <View className="flex-row flex-wrap gap-3">
+              {referenceImages.map((path) => (
+                <View key={path} style={{ width: 90, height: 90 }}>
+                  <Image
+                    source={{ uri: getPublicUrl('car-request-images', path) }}
+                    style={{ flex: 1, borderRadius: 8 }}
+                    contentFit="cover"
+                  />
+                  <Pressable
+                    onPress={() => removeReferenceImage(path)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('common.remove')}
+                    className="absolute rounded-full bg-secondary p-1"
+                    style={{ top: 4, insetInlineEnd: 4 }}
+                  >
+                    <X size={14} color={destructive} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <Button
+            variant="outline"
+            label={
+              referenceImages.length >= MAX_REFERENCE_IMAGES
+                ? t('carRequest.images.limitReached')
+                : t('carRequest.images.addButton')
+            }
+            onPress={pickReferenceImages}
+            loading={pickerBusy}
+            disabled={referenceImages.length >= MAX_REFERENCE_IMAGES}
+          />
+
+          <View className="mt-2 flex-row gap-3">
+            <Button
+              variant="outline"
+              label={t('common.back')}
+              onPress={() => setStep('form')}
+              className="flex-1"
+            />
+            <Button
+              label={t('carRequest.create.preview')}
+              onPress={goToPreview}
+              className="flex-1"
+            />
+          </View>
         </ScrollView>
       )}
 
@@ -419,6 +538,12 @@ export default function CreateCarRequestScreen() {
                   <Text variant="caption">{getValues('description')}</Text>
                 </>
               ) : null}
+              {referenceImages.length > 0 && (
+                <>
+                  <Separator className="my-3" />
+                  <ReferenceImages paths={referenceImages} />
+                </>
+              )}
             </CardContent>
           </Card>
 
@@ -448,7 +573,7 @@ export default function CreateCarRequestScreen() {
             <Button
               variant="outline"
               label={t('common.edit')}
-              onPress={() => setStep('form')}
+              onPress={() => setStep('images')}
               className="flex-1"
             />
             <Button

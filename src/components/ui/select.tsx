@@ -22,6 +22,7 @@ export interface SelectProps<T extends string = string> {
   onChange: (value: T) => void;
   error?: string;
   sheetTitle?: string;
+  disabled?: boolean;
 }
 
 /** Native platforms have no <select> -- this opens a BottomSheet list instead, which also works well for long option lists. */
@@ -33,6 +34,7 @@ export function Select<T extends string = string>({
   onChange,
   error,
   sheetTitle,
+  disabled = false,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
   const mutedColor = useThemeColor('mutedForeground');
@@ -44,11 +46,14 @@ export function Select<T extends string = string>({
       {label && <Text variant="label">{label}</Text>}
       <Pressable
         onPress={() => setOpen(true)}
+        disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ disabled }}
         className={cn(
           'h-12 flex-row items-center justify-between rounded-md border border-input bg-background px-4',
           error && 'border-destructive',
+          disabled && 'opacity-50',
         )}
       >
         <Text className={selected ? 'text-foreground' : 'text-muted-foreground'}>

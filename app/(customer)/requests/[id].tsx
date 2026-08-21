@@ -1,13 +1,17 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { ReferenceImages } from '@/components/carRequests/reference-images';
+import { RequestCard } from '@/components/carRequests/request-card';
 import { QueryBoundary } from '@/components/common/query-boundary';
 import { Screen } from '@/components/common/screen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+import { PriceBadge } from '@/components/ui/price-badge';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { toast } from '@/components/ui/toast';
@@ -20,7 +24,7 @@ import {
   useMarkCarRequestResponseViewed,
 } from '@/features/carRequests/useCarRequests';
 import { useLocaleStore } from '@/stores/localeStore';
-import { formatCurrency, formatNumber } from '@/utils/currency';
+import { formatNumber } from '@/utils/currency';
 import { toAppError } from '@/utils/errors';
 
 export default function CarRequestDetailsScreen() {
@@ -32,6 +36,12 @@ export default function CarRequestDetailsScreen() {
   const cancelMutation = useCancelCarRequest();
   const closeMutation = useCloseCarRequest();
   const markViewedMutation = useMarkCarRequestResponseViewed(id);
+<<<<<<< HEAD
+=======
+  const contactDealerMutation = useGetOrCreateConversation();
+  const [confirmCancelVisible, setConfirmCancelVisible] = useState(false);
+  const [confirmCloseVisible, setConfirmCloseVisible] = useState(false);
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 
   useCarRequestRealtime(id);
 
@@ -44,31 +54,18 @@ export default function CarRequestDetailsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unviewedResponseIds.join(',')]);
 
-  const confirmCancel = () => {
-    Alert.alert(t('carRequest.details.cancelTitle'), t('carRequest.details.cancelBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('carRequest.actions.cancelRequest'),
-        style: 'destructive',
-        onPress: () =>
-          cancelMutation.mutate(id, {
-            onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
-          }),
-      },
-    ]);
+  const runCancel = () => {
+    setConfirmCancelVisible(false);
+    cancelMutation.mutate(id, {
+      onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
+    });
   };
 
-  const confirmClose = () => {
-    Alert.alert(t('carRequest.details.closeTitle'), t('carRequest.details.closeBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('carRequest.actions.closeRequest'),
-        onPress: () =>
-          closeMutation.mutate(id, {
-            onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
-          }),
-      },
-    ]);
+  const runClose = () => {
+    setConfirmCloseVisible(false);
+    closeMutation.mutate(id, {
+      onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
+    });
   };
 
 
@@ -84,43 +81,36 @@ export default function CarRequestDetailsScreen() {
 
           return (
             <ScrollView contentContainerClassName="gap-4 pb-10">
-              <Card>
-                <CardContent>
-                  <View className="flex-row items-center justify-between">
-                    <Text variant="title">
-                      {request.brand_name} {request.model_name}
-                    </Text>
-                    <Badge label={t(`carRequest.status.${request.status}`)} />
-                  </View>
-                  <View className="flex-row flex-wrap gap-2 pt-2">
-                    {(request.min_year || request.max_year) && (
-                      <Badge
-                        variant="secondary"
-                        label={`${request.min_year ?? ''}–${request.max_year ?? ''}`}
-                      />
+              <RequestCard request={request} />
+
+              {request.reference_image_urls.length > 0 && (
+                <View className="gap-2">
+                  <Text variant="heading">{t('carRequest.fields.referenceImages')}</Text>
+                  <ReferenceImages paths={request.reference_image_urls} />
+                </View>
+              )}
+
+              {(request.condition || request.governorate || request.description) && (
+                <Card>
+                  <CardContent>
+                    <View className="flex-row flex-wrap gap-2">
+                      {request.condition && <Badge variant="secondary" label={request.condition} />}
+                      {request.governorate && (
+                        <Badge
+                          variant="secondary"
+                          label={t(`governorates.${request.governorate}`, request.governorate)}
+                        />
+                      )}
+                    </View>
+                    {request.description && (
+                      <>
+                        <Separator className="my-3" />
+                        <Text variant="caption">{request.description}</Text>
+                      </>
                     )}
-                    {(request.min_price || request.max_price) && (
-                      <Badge
-                        variant="secondary"
-                        label={`${request.min_price ? formatCurrency(request.min_price, request.currency, language) : ''}–${request.max_price ? formatCurrency(request.max_price, request.currency, language) : ''}`}
-                      />
-                    )}
-                    {request.condition && <Badge variant="secondary" label={request.condition} />}
-                    {request.governorate && (
-                      <Badge
-                        variant="secondary"
-                        label={t(`governorates.${request.governorate}`, request.governorate)}
-                      />
-                    )}
-                  </View>
-                  {request.description && (
-                    <>
-                      <Separator className="my-3" />
-                      <Text variant="caption">{request.description}</Text>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              )}
 
               {isActive && (
                 <View className="flex-row gap-3">
@@ -128,7 +118,7 @@ export default function CarRequestDetailsScreen() {
                     <Button
                       variant="outline"
                       label={t('carRequest.actions.cancelRequest')}
-                      onPress={confirmCancel}
+                      onPress={() => setConfirmCancelVisible(true)}
                       loading={cancelMutation.isPending}
                       className="flex-1"
                     />
@@ -136,7 +126,7 @@ export default function CarRequestDetailsScreen() {
                   <Button
                     variant="secondary"
                     label={t('carRequest.actions.closeRequest')}
-                    onPress={confirmClose}
+                    onPress={() => setConfirmCloseVisible(true)}
                     loading={closeMutation.isPending}
                     className="flex-1"
                   />
@@ -159,13 +149,9 @@ export default function CarRequestDetailsScreen() {
                       <Text variant="heading">{response.showroom_name}</Text>
                       <Text>{response.vehicle.title}</Text>
                       <View className="flex-row flex-wrap gap-2 pt-1">
-                        <Badge
-                          variant="secondary"
-                          label={formatCurrency(
-                            response.vehicle.price_amount,
-                            response.vehicle.price_currency,
-                            language,
-                          )}
+                        <PriceBadge
+                          amount={response.vehicle.price_amount}
+                          currency={response.vehicle.price_currency}
                         />
                         <Badge
                           variant="secondary"
@@ -192,6 +178,26 @@ export default function CarRequestDetailsScreen() {
           );
         }}
       </QueryBoundary>
+
+      <ConfirmationDialog
+        visible={confirmCancelVisible}
+        onClose={() => setConfirmCancelVisible(false)}
+        onConfirm={runCancel}
+        title={t('carRequest.details.cancelTitle')}
+        description={t('carRequest.details.cancelBody')}
+        confirmLabel={t('carRequest.actions.cancelRequest')}
+        destructive
+        loading={cancelMutation.isPending}
+      />
+      <ConfirmationDialog
+        visible={confirmCloseVisible}
+        onClose={() => setConfirmCloseVisible(false)}
+        onConfirm={runClose}
+        title={t('carRequest.details.closeTitle')}
+        description={t('carRequest.details.closeBody')}
+        confirmLabel={t('carRequest.actions.closeRequest')}
+        loading={closeMutation.isPending}
+      />
     </Screen>
   );
 }

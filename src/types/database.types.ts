@@ -447,6 +447,7 @@ export interface Database {
           max_mileage: number | null;
           governorate: string | null;
           description: string | null;
+          reference_image_urls: string[];
           status: CarRequestStatusEnum;
           response_count: number;
           expires_at: string;
@@ -677,6 +678,7 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
+<<<<<<< HEAD
       hero_slides: {
         Row: {
           id: string;
@@ -769,6 +771,28 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database['public']['Tables']['hero_slide_events']['Insert']>;
+=======
+      promotions: {
+        Row: {
+          id: string;
+          title: string;
+          description: string | null;
+          image_url: string;
+          target_type: PromotionTargetTypeEnum;
+          target_id: string | null;
+          target_url: string | null;
+          is_active: boolean;
+          start_at: string | null;
+          end_at: string | null;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        // No admin authoring UI yet -- see 20260816092300_promotions_and_home.sql.
+        // No client insert/update path (rows are seeded/managed directly).
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
         Relationships: [];
       };
     };
@@ -867,6 +891,28 @@ export interface Database {
       reset_platform_settings: {
         Args: { keys: string[] };
         Returns: Json;
+      };
+      popular_brands: {
+        Args: { result_limit?: number };
+        Returns: {
+          brand_id: string;
+          name: string;
+          slug: string;
+          logo_url: string | null;
+          vehicle_count: number;
+        }[];
+      };
+      get_appointment_type_duration_minutes: {
+        Args: { target_type: AppointmentTypeEnum };
+        Returns: number;
+      };
+      get_appointment_availability: {
+        Args: { target_branch_id: string; target_date: string; target_type: AppointmentTypeEnum };
+        Returns: { slot_start: string }[];
+      };
+      find_profile_for_staff_invite: {
+        Args: { p_email: string };
+        Returns: { id: string; full_name: string | null; role: UserRoleEnum }[];
       };
     };
     Enums: Record<string, never>;
@@ -978,6 +1024,7 @@ export type SettingCategoryEnum =
   | 'NOTIFICATIONS'
   | 'LOCALIZATION'
   | 'SECURITY';
+<<<<<<< HEAD
 export type HeroSlideStatusEnum = 'DRAFT' | 'ACTIVE' | 'INACTIVE' | 'SCHEDULED' | 'EXPIRED';
 export type HeroButtonActionEnum =
   | 'VIEW_VEHICLE'
@@ -987,3 +1034,6 @@ export type HeroButtonActionEnum =
   | 'VIEW_COLLECTION'
   | 'OPEN_URL'
   | 'NONE';
+=======
+export type PromotionTargetTypeEnum = 'CAR' | 'SHOWROOM' | 'BRAND' | 'URL' | 'NONE';
+>>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb

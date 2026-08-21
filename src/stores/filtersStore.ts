@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { BodyType, FuelType, TransmissionType } from '@/constants/statuses';
+import type { BodyType, ConditionType, FuelType, TransmissionType } from '@/constants/statuses';
 
 /**
  * Ephemeral car-search filter/sort state. This is UI state, not server
@@ -11,7 +11,7 @@ import type { BodyType, FuelType, TransmissionType } from '@/constants/statuses'
  */
 export type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'year_desc' | 'mileage_asc';
 
-interface CarFilters {
+export interface CarFilters {
   query: string;
   brandId?: string;
   modelId?: string;
@@ -19,9 +19,15 @@ interface CarFilters {
   priceMax?: number;
   yearMin?: number;
   yearMax?: number;
+  mileageMax?: number;
   bodyType?: BodyType;
   fuelType?: FuelType;
   transmission?: TransmissionType;
+  condition?: ConditionType;
+  color?: string;
+  /** Same "plain string, not a generated enum" typing car_requests.governorate/showroom_branches.governorate already use throughout this codebase. */
+  governorate?: string;
+  showroomId?: string;
   sort: SortOption;
 }
 

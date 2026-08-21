@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -11,6 +12,23 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   error: Error | null;
+}
+
+/** A class component can't call hooks itself, so the actual (translated) fallback content is this small function component instead. */
+function ErrorFallback({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <Screen className="items-center justify-center gap-3">
+      <Text variant="heading" className="text-center">
+        {t('errors.boundary.title')}
+      </Text>
+      <Text variant="caption" className="text-center">
+        {t('errors.boundary.description')}
+      </Text>
+      <Button label={t('errors.boundary.retry')} onPress={onRetry} className="mt-2" />
+    </Screen>
+  );
 }
 
 /**
@@ -36,17 +54,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.error) {
-      return (
-        <Screen className="items-center justify-center gap-3">
-          <Text variant="heading" className="text-center">
-            Something went wrong
-          </Text>
-          <Text variant="caption" className="text-center">
-            Please try again. If this keeps happening, restart the app.
-          </Text>
-          <Button label="Try again" onPress={this.reset} className="mt-2" />
-        </Screen>
-      );
+      return <ErrorFallback onRetry={this.reset} />;
     }
 
     return this.props.children;
