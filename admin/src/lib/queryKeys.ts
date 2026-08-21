@@ -56,16 +56,6 @@ export const queryKeys = {
     activity: (reportId: string) => ['reports', reportId, 'activity'] as const,
     assignableAdmins: () => ['reports', 'assignable-admins'] as const,
   },
-  appointments: {
-    all: () => ['appointments'] as const,
-    list: <TFilters extends object>(filters?: TFilters) =>
-      ['appointments', 'list', filters ?? {}] as const,
-    stats: () => ['appointments', 'stats'] as const,
-    detail: (appointmentId: string) => ['appointments', 'detail', appointmentId] as const,
-    activity: (appointmentId: string) => ['appointments', appointmentId, 'activity'] as const,
-    conflicts: (appointmentId: string) => ['appointments', appointmentId, 'conflicts'] as const,
-    calendar: (monthStartIso: string) => ['appointments', 'calendar', monthStartIso] as const,
-  },
   notifications: {
     all: () => ['notifications'] as const,
     list: <TFilters extends object>(filters?: TFilters) =>
@@ -115,4 +105,55 @@ export const queryKeys = {
   settings: {
     all: () => ['settings'] as const,
   },
+  billing: {
+    plans: {
+      all: () => ['billing', 'plans'] as const,
+      list: <TFilters extends object>(filters?: TFilters) =>
+        ['billing', 'plans', 'list', filters ?? {}] as const,
+      detail: (planId: string) => ['billing', 'plans', 'detail', planId] as const,
+    },
+    subscriptions: {
+      all: () => ['billing', 'subscriptions'] as const,
+      list: <TFilters extends object>(filters?: TFilters) =>
+        ['billing', 'subscriptions', 'list', filters ?? {}] as const,
+      detail: (subId: string) => ['billing', 'subscriptions', 'detail', subId] as const,
+      payments: (subId: string) => ['billing', 'subscriptions', subId, 'payments'] as const,
+    },
+    payments: {
+      all: () => ['billing', 'payments'] as const,
+      list: <TFilters extends object>(filters?: TFilters) =>
+        ['billing', 'payments', 'list', filters ?? {}] as const,
+      detail: (paymentId: string) => ['billing', 'payments', 'detail', paymentId] as const,
+    },
+    invoices: {
+      all: () => ['billing', 'invoices'] as const,
+      list: <TFilters extends object>(filters?: TFilters) =>
+        ['billing', 'invoices', 'list', filters ?? {}] as const,
+    },
+  },
+  carRequests: {
+    all: () => ['carRequests'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['carRequests', 'list', filters ?? {}] as const,
+    detail: (requestId: string) => ['carRequests', 'detail', requestId] as const,
+  },
+  showrooms: {
+    all: () => ['showrooms'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['showrooms', 'list', filters ?? {}] as const,
+    detail: (showroomId: string) => ['showrooms', 'detail', showroomId] as const,
+  },
+  heroCarousel: {
+    all: () => ['heroCarousel'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['heroCarousel', 'list', filters ?? {}] as const,
+    detail: (slideId: string) => ['heroCarousel', 'detail', slideId] as const,
+    stats: () => ['heroCarousel', 'stats'] as const,
+    targetEntities: (action: string, query?: string) =>
+      ['heroCarousel', 'targetEntities', action, query ?? ''] as const,
+  },
+  search: {
+    results: (query: string) => ['search', 'results', query] as const,
+  },
 } as const;
+

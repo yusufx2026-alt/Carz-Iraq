@@ -19,7 +19,6 @@ import {
   useCloseCarRequest,
   useMarkCarRequestResponseViewed,
 } from '@/features/carRequests/useCarRequests';
-import { useGetOrCreateConversation } from '@/features/messages/useConversation';
 import { useLocaleStore } from '@/stores/localeStore';
 import { formatCurrency, formatNumber } from '@/utils/currency';
 import { toAppError } from '@/utils/errors';
@@ -33,7 +32,6 @@ export default function CarRequestDetailsScreen() {
   const cancelMutation = useCancelCarRequest();
   const closeMutation = useCloseCarRequest();
   const markViewedMutation = useMarkCarRequestResponseViewed(id);
-  const contactDealerMutation = useGetOrCreateConversation();
 
   useCarRequestRealtime(id);
 
@@ -73,16 +71,7 @@ export default function CarRequestDetailsScreen() {
     ]);
   };
 
-  const contactDealer = (showroomId: string, carId: string) => {
-    if (!userId) return;
-    contactDealerMutation.mutate(
-      { customerId: userId, showroomId, carId },
-      {
-        onSuccess: (conversation) => router.push(`/(customer)/conversations/${conversation.id}`),
-        onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
-      },
-    );
-  };
+
 
   return (
     <Screen edges={['bottom']}>
@@ -188,18 +177,12 @@ export default function CarRequestDetailsScreen() {
                           {response.message}
                         </Text>
                       )}
-                      <View className="mt-3 flex-row gap-2">
+                      <View className="mt-3">
                         <Button
-                          variant="outline"
-                          label={t('carRequest.actions.viewVehicle')}
+                          variant="default"
+                          label={t('carRequest.actions.viewVehicle', 'View Vehicle')}
                           onPress={() => router.push(`/(customer)/cars/${response.vehicle.id}`)}
-                          className="flex-1"
-                        />
-                        <Button
-                          label={t('carRequest.actions.contactDealer')}
-                          onPress={() => contactDealer(response.showroom_id, response.vehicle.id)}
-                          loading={contactDealerMutation.isPending}
-                          className="flex-1"
+                          className="w-full"
                         />
                       </View>
                     </CardContent>

@@ -300,13 +300,6 @@ export type ReportedEntityPreview =
   | { kind: 'DEALER'; dealer: Dealer; ownerName: string | null }
   | { kind: 'SHOWROOM'; showroom: Showroom; dealerName: string | null; dealerId: string | null }
   | { kind: 'USER'; profile: Profile }
-  | { kind: 'MESSAGE'; message: Message; senderName: string | null }
-  | {
-      kind: 'APPOINTMENT';
-      appointment: Appointment;
-      customerName: string | null;
-      showroomName: string | null;
-    }
   | { kind: 'REVIEW'; review: Review; authorName: string | null; showroomName: string | null }
   | { kind: 'OTHER' }
   | { kind: 'NOT_FOUND' };
@@ -421,47 +414,7 @@ export async function getReportedEntityPreview(
       if (error) throw toAppError(error);
       return profile ? { kind: 'USER', profile } : { kind: 'NOT_FOUND' };
     }
-    case 'MESSAGE': {
-      const { data: message, error } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('id', targetId)
-        .maybeSingle();
-      if (error) throw toAppError(error);
-      if (!message) return { kind: 'NOT_FOUND' };
-      const { data: sender, error: senderError } = await supabase
-        .from('profiles')
-        .select('full_name')
-        .eq('id', message.sender_id)
-        .maybeSingle();
-      if (senderError) throw toAppError(senderError);
-      return { kind: 'MESSAGE', message, senderName: sender?.full_name ?? null };
-    }
-    case 'APPOINTMENT': {
-      const { data: appointment, error } = await supabase
-        .from('appointments')
-        .select('*')
-        .eq('id', targetId)
-        .maybeSingle();
-      if (error) throw toAppError(error);
-      if (!appointment) return { kind: 'NOT_FOUND' };
-      const [customerResult, showroomResult] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('full_name')
-          .eq('id', appointment.customer_id)
-          .maybeSingle(),
-        supabase.from('showrooms').select('name').eq('id', appointment.showroom_id).maybeSingle(),
-      ]);
-      if (customerResult.error) throw toAppError(customerResult.error);
-      if (showroomResult.error) throw toAppError(showroomResult.error);
-      return {
-        kind: 'APPOINTMENT',
-        appointment,
-        customerName: customerResult.data?.full_name ?? null,
-        showroomName: showroomResult.data?.name ?? null,
-      };
-    }
+
     case 'REVIEW': {
       const { data: review, error } = await supabase
         .from('reviews')

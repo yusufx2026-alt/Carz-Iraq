@@ -13,16 +13,15 @@ type SystemNotification =
   import('@/types/database.types').Database['public']['Tables']['system_notifications']['Row'];
 
 export type NotificationTab =
-  'all' | 'unread' | 'system' | 'moderation' | 'reports' | 'appointments';
+  'all' | 'unread' | 'system' | 'moderation' | 'reports';
 export type NotificationListTypeFilter = NotificationTypeEnum | 'all';
 export type NotificationListPriorityFilter = NotificationPriorityEnum | 'all';
 
-/** Powers the Notifications ├── All/Unread/System/Moderation/Reports/Appointments tabs (Prompt 22 §2) without a separate query per tab. */
+/** Powers the Notifications tabs without a separate query per tab. */
 const TAB_TYPES: Record<Exclude<NotificationTab, 'all' | 'unread'>, NotificationTypeEnum[]> = {
   system: ['SYSTEM', 'SYSTEM_ALERT', 'SYSTEM_ANNOUNCEMENT', 'VERIFICATION'],
   moderation: ['NEW_DEALER', 'NEW_SHOWROOM', 'NEW_VEHICLE_SUBMISSION', 'LISTING_STATUS'],
   reports: ['NEW_REPORT', 'CRITICAL_REPORT', 'REPORT_UPDATE'],
-  appointments: ['APPOINTMENT', 'APPOINTMENT_CONFLICT'],
 };
 
 export interface NotificationListParams {

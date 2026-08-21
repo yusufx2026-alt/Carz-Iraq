@@ -1,15 +1,10 @@
-import { MessageCircle } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
+import { Redirect } from 'expo-router';
+import React from 'react';
 
-import { PlaceholderScreen } from '@/components/common/placeholder-screen';
-
-export default function CustomerMessagesScreen() {
-  const { t } = useTranslation();
-  return (
-    <PlaceholderScreen
-      icon={MessageCircle}
-      title={t('nav.messages')}
-      description={t('emptyStates.messages.description')}
-    />
-  );
+/**
+ * Messaging has been permanently removed in favor of direct
+ * Reverse Car Requests & Dealer Quote Responses, plus Phone & WhatsApp.
+ */
+export default function CustomerMessagesTabScreen() {
+  return <Redirect href="/(customer)/(tabs)/requests" />;
 }

@@ -1,4 +1,3 @@
-import { getAppointmentConflictCount } from '@/services/appointments.service';
 import { supabase } from '@/lib/supabase';
 import { toAppError } from '@/utils/errors';
 
@@ -12,15 +11,11 @@ export interface DashboardStats {
   highPriorityReports: number;
   criticalReports: number;
   unassignedReports: number;
-  pendingAppointments: number;
-  appointmentConflicts: number;
 }
 
 /**
  * head: true + count: 'exact' asks Postgres for a row count without ever
- * transferring the rows themselves -- the "efficient Supabase aggregate
- * queries" requirement (Prompt 16 §23), not "download everything and count
- * in React."
+ * transferring the rows themselves.
  */
 export async function getDashboardStats(): Promise<DashboardStats> {
   const [
@@ -33,8 +28,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     highPriorityReports,
     criticalReports,
     unassignedReports,
-    pendingAppointments,
-    appointmentConflicts,
   ] = await Promise.all([
     supabase.from('profiles').select('*', { count: 'exact', head: true }),
     supabase.from('dealers').select('*', { count: 'exact', head: true }),
@@ -48,11 +41,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     supabase.from('reports').select('*', { count: 'exact', head: true }).eq('priority', 'HIGH'),
     supabase.from('reports').select('*', { count: 'exact', head: true }).eq('priority', 'CRITICAL'),
     supabase.from('reports').select('*', { count: 'exact', head: true }).is('assigned_to', null),
-    supabase
-      .from('appointments')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', 'PENDING'),
-    getAppointmentConflictCount(),
   ]);
 
   for (const result of [
@@ -65,7 +53,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     highPriorityReports,
     criticalReports,
     unassignedReports,
-    pendingAppointments,
   ]) {
     if (result.error) throw toAppError(result.error);
   }
@@ -80,7 +67,5 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     highPriorityReports: highPriorityReports.count ?? 0,
     criticalReports: criticalReports.count ?? 0,
     unassignedReports: unassignedReports.count ?? 0,
-    pendingAppointments: pendingAppointments.count ?? 0,
-    appointmentConflicts,
   };
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ToastVariant = 'default' | 'success' | 'warning' | 'destructive';
+export type ToastVariant = 'default' | 'info' | 'success' | 'warning' | 'destructive';
 
 export interface ToastItem {
   id: string;
@@ -31,6 +31,8 @@ export const useToastStore = create<ToastState>((set, get) => ({
 export const toast = {
   show: (title: string, description?: string) =>
     useToastStore.getState().show({ title, description, variant: 'default' }),
+  info: (title: string, description?: string) =>
+    useToastStore.getState().show({ title, description, variant: 'info' }),
   success: (title: string, description?: string) =>
     useToastStore.getState().show({ title, description, variant: 'success' }),
   warning: (title: string, description?: string) =>

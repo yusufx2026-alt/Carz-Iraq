@@ -6,6 +6,10 @@ import { useProfile } from './useProfile';
 export interface UseAuthResult {
   isLoading: boolean;
   isAuthenticated: boolean;
+  isGuest: boolean;
+  isCustomer: boolean;
+  isDealer: boolean;
+  isSuperAdmin: boolean;
   userId: string | null;
   email: string | null;
   profile: ReturnType<typeof useProfile>['data'];
@@ -30,13 +34,24 @@ export function useAuth(): UseAuthResult {
   // role-based redirects must never fire on a still-unknown role.
   const isLoading = !isAuthInitialized || (isAuthenticated && profileQuery.isPending);
 
+  const role = profileQuery.data?.role ?? null;
+  const isGuest = !isLoading && !isAuthenticated;
+  const isCustomer = isAuthenticated && role === 'CUSTOMER';
+  const isDealer = isAuthenticated && (role === 'DEALER' || role === 'DEALER_OWNER');
+  const isSuperAdmin = isAuthenticated && role === 'SUPER_ADMIN';
+
   return {
     isLoading,
     isAuthenticated,
+    isGuest,
+    isCustomer,
+    isDealer,
+    isSuperAdmin,
     userId: session?.user.id ?? null,
     email: session?.user.email ?? null,
     profile: profileQuery.data,
-    role: profileQuery.data?.role ?? null,
+    role,
     appArea: profileQuery.data ? roleToAppArea(profileQuery.data.role) : null,
   };
 }
+

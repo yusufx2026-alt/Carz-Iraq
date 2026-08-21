@@ -13,18 +13,16 @@ import { LoadingState } from '@/components/ui/loading-state';
 import { StatusBadge } from '@/components/users/status-badge';
 import { useDealer } from '@/features/dealers/useDealer';
 import { useDealerActivity } from '@/features/dealers/useDealerActivity';
-import { useDealerAppointmentCounts } from '@/features/dealers/useDealerAppointmentCounts';
 import { useDealerShowrooms } from '@/features/dealers/useDealerShowrooms';
 import { useDealerVehicleCounts } from '@/features/dealers/useDealerVehicleCounts';
 import { useDealerVerificationMutations } from '@/features/dealers/useDealerVerificationMutations';
 import { useSetBranchActive } from '@/features/dealers/useSetBranchActive';
 import { useShowroomBranches } from '@/features/dealers/useShowroomBranches';
-import { useShowroomStaff } from '@/features/dealers/useShowroomStaff';
 import { useShowroomStatusMutations } from '@/features/dealers/useShowroomStatusMutations';
 import { useReactivateUser } from '@/features/users/useReactivateUser';
 import { useSuspendUser } from '@/features/users/useSuspendUser';
 import { toast } from '@/stores/toastStore';
-import type { AppointmentStatusEnum, ListingStatusEnum } from '@/types/database.types';
+import type { ListingStatusEnum } from '@/types/database.types';
 import type { Showroom } from '@/types/dealer';
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -352,70 +350,38 @@ function StaffSection({ showroomIds }: { showroomIds: string[] }) {
       </CardContent>
     </Card>
   );
-}
-
-function VehiclesAndAppointmentsSection({ showroomIds }: { showroomIds: string[] }) {
+}function VehiclesSection({ showroomIds }: { showroomIds: string[] }) {
   const { t } = useTranslation();
   const vehiclesQuery = useDealerVehicleCounts(showroomIds);
-  const appointmentsQuery = useDealerAppointmentCounts(showroomIds);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-semibold text-foreground">
-            {t('dealers.detail.vehicles')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {vehiclesQuery.isPending ? (
-            <LoadingState />
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Field
-                label={t('dealers.detail.vehiclesTotal')}
-                value={String(vehiclesQuery.data?.total ?? 0)}
-              />
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                {Object.entries(vehiclesQuery.data?.byStatus ?? {}).map(([status, count]) => (
-                  <span key={status} className="text-muted-foreground">
-                    {t(`listingStatuses.${status as ListingStatusEnum}`)}:{' '}
-                    <span className="text-foreground">{count}</span>
-                  </span>
-                ))}
-              </div>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-sm font-semibold text-foreground">
+          {t('dealers.detail.vehicles')}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {vehiclesQuery.isPending ? (
+          <LoadingState />
+        ) : (
+          <div className="flex flex-col gap-2">
+            <Field
+              label={t('dealers.detail.vehiclesTotal')}
+              value={String(vehiclesQuery.data?.total ?? 0)}
+            />
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {Object.entries(vehiclesQuery.data?.byStatus ?? {}).map(([status, count]) => (
+                <span key={status} className="text-muted-foreground">
+                  {t(`listingStatuses.${status as ListingStatusEnum}`)}:{' '}
+                  <span className="text-foreground">{count}</span>
+                </span>
+              ))}
             </div>
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm font-semibold text-foreground">
-            {t('dealers.detail.appointments')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {appointmentsQuery.isPending ? (
-            <LoadingState />
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Field
-                label={t('dealers.detail.appointmentsTotal')}
-                value={String(appointmentsQuery.data?.total ?? 0)}
-              />
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                {Object.entries(appointmentsQuery.data?.byStatus ?? {}).map(([status, count]) => (
-                  <span key={status} className="text-muted-foreground">
-                    {t(`appointmentStatuses.${status as AppointmentStatusEnum}`)}:{' '}
-                    <span className="text-foreground">{count}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -508,8 +474,7 @@ export function DealerDetailsPage() {
                   <>
                     <ShowroomsSection showrooms={showrooms} />
                     <BranchesSection showroomIds={ids} />
-                    <StaffSection showroomIds={ids} />
-                    <VehiclesAndAppointmentsSection showroomIds={ids} />
+                    <VehiclesSection showroomIds={ids} />
                   </>
                 );
               }}

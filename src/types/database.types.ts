@@ -677,9 +677,137 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
+      hero_slides: {
+        Row: {
+          id: string;
+          title_en: string;
+          title_ar: string;
+          title_ku: string | null;
+          subtitle_en: string | null;
+          subtitle_ar: string | null;
+          subtitle_ku: string | null;
+          description_en: string | null;
+          description_ar: string | null;
+          description_ku: string | null;
+          image_url: string;
+          mobile_image_url: string | null;
+          button_text_en: string | null;
+          button_text_ar: string | null;
+          button_text_ku: string | null;
+          button_action: HeroButtonActionEnum;
+          button_target_id: string | null;
+          button_url: string | null;
+          secondary_button_text_en: string | null;
+          secondary_button_text_ar: string | null;
+          secondary_button_text_ku: string | null;
+          secondary_button_action: HeroButtonActionEnum;
+          secondary_button_target_id: string | null;
+          secondary_button_url: string | null;
+          status: HeroSlideStatusEnum;
+          display_order: number;
+          start_at: string | null;
+          end_at: string | null;
+          impressions_count: number;
+          clicks_count: number;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          title_en: string;
+          title_ar: string;
+          title_ku?: string | null;
+          subtitle_en?: string | null;
+          subtitle_ar?: string | null;
+          subtitle_ku?: string | null;
+          description_en?: string | null;
+          description_ar?: string | null;
+          description_ku?: string | null;
+          image_url: string;
+          mobile_image_url?: string | null;
+          button_text_en?: string | null;
+          button_text_ar?: string | null;
+          button_text_ku?: string | null;
+          button_action?: HeroButtonActionEnum;
+          button_target_id?: string | null;
+          button_url?: string | null;
+          secondary_button_text_en?: string | null;
+          secondary_button_text_ar?: string | null;
+          secondary_button_text_ku?: string | null;
+          secondary_button_action?: HeroButtonActionEnum;
+          secondary_button_target_id?: string | null;
+          secondary_button_url?: string | null;
+          status?: HeroSlideStatusEnum;
+          display_order?: number;
+          start_at?: string | null;
+          end_at?: string | null;
+          impressions_count?: number;
+          clicks_count?: number;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['public']['Tables']['hero_slides']['Insert']>;
+        Relationships: [];
+      };
+      hero_slide_events: {
+        Row: {
+          id: string;
+          slide_id: string;
+          event_type: 'IMPRESSION' | 'CLICK';
+          user_id: string | null;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          slide_id: string;
+          event_type: 'IMPRESSION' | 'CLICK';
+          user_id?: string | null;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Update: Partial<Database['public']['Tables']['hero_slide_events']['Insert']>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
+      get_active_hero_slides: {
+        Args: { p_locale?: string };
+        Returns: {
+          id: string;
+          title: string;
+          subtitle: string | null;
+          description: string | null;
+          image_url: string;
+          mobile_image_url: string | null;
+          button_text: string | null;
+          button_action: HeroButtonActionEnum;
+          button_target_id: string | null;
+          button_url: string | null;
+          secondary_button_text: string | null;
+          secondary_button_action: HeroButtonActionEnum;
+          secondary_button_target_id: string | null;
+          secondary_button_url: string | null;
+          display_order: number;
+          status: HeroSlideStatusEnum;
+        }[];
+      };
+      record_hero_slide_event: {
+        Args: {
+          p_slide_id: string;
+          p_event_type: string;
+          p_user_id?: string | null;
+          p_metadata?: Json;
+        };
+        Returns: void;
+      };
+      reorder_hero_slides: {
+        Args: { p_slide_ids: string[] };
+        Returns: void;
+      };
       increment_car_view: {
         Args: { target_car_id: string };
         Returns: void;
@@ -850,3 +978,12 @@ export type SettingCategoryEnum =
   | 'NOTIFICATIONS'
   | 'LOCALIZATION'
   | 'SECURITY';
+export type HeroSlideStatusEnum = 'DRAFT' | 'ACTIVE' | 'INACTIVE' | 'SCHEDULED' | 'EXPIRED';
+export type HeroButtonActionEnum =
+  | 'VIEW_VEHICLE'
+  | 'VIEW_SHOWROOM'
+  | 'VIEW_BRAND'
+  | 'VIEW_SEARCH'
+  | 'VIEW_COLLECTION'
+  | 'OPEN_URL'
+  | 'NONE';

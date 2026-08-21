@@ -5,6 +5,7 @@ import { cn } from '@/utils/cn';
 
 const VARIANT_ICON = {
   default: Info,
+  info: Info,
   success: CheckCircle2,
   warning: AlertTriangle,
   destructive: AlertTriangle,
@@ -12,6 +13,7 @@ const VARIANT_ICON = {
 
 const VARIANT_STYLE = {
   default: 'border-border bg-card text-card-foreground',
+  info: 'border-border bg-card text-card-foreground',
   success: 'border-success/30 bg-success/10 text-foreground',
   warning: 'border-warning/30 bg-warning/10 text-foreground',
   destructive: 'border-destructive/30 bg-destructive/10 text-foreground',

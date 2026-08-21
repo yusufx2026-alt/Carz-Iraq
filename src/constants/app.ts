@@ -2,11 +2,12 @@ export const APP_NAME = 'Carz Iraq';
 
 export const APP_SCHEME = 'carziraq';
 
-/** Keys used by React Hook Form / Zustand persist storage, centralized to avoid typos scattered across the app. */
 export const STORAGE_KEYS = {
   authSession: 'carz-iraq/auth-session',
   locale: 'carz-iraq/locale',
   theme: 'carz-iraq/theme',
+  guest: 'carz-iraq/guest',
+  guestBannerDismissed: 'carz-iraq/guest-banner-dismissed',
 } as const;
 
 export const IRAQ_GOVERNORATES = [

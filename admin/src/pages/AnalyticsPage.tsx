@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ActivitySection } from '@/components/analytics/sections/activity-section';
-import { AppointmentSection } from '@/components/analytics/sections/appointment-section';
 import { CarRequestSection } from '@/components/analytics/sections/car-request-section';
 import { DealerSection } from '@/components/analytics/sections/dealer-section';
 import { KpiSection } from '@/components/analytics/sections/kpi-section';
@@ -64,7 +63,6 @@ export function AnalyticsPage() {
       <DealerSection {...sectionProps} />
       <ShowroomSection {...sectionProps} />
       <VehicleSection {...sectionProps} />
-      <AppointmentSection {...sectionProps} />
       <CarRequestSection {...sectionProps} />
       <ReportSection {...sectionProps} />
       <ActivitySection {...sectionProps} />

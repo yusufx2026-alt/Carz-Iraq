@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   Bell,
   Building2,
-  Calendar,
   Car,
   Clock,
   Flag,
@@ -92,31 +91,6 @@ function ReportsSection({ stats }: { stats: DashboardStats }) {
   );
 }
 
-function AppointmentsSection({ stats }: { stats: DashboardStats }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-foreground">
-        {t('dashboard.appointmentsSection')}
-      </h2>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <StatCard
-          icon={Calendar}
-          label={t('dashboard.pendingAppointments')}
-          value={stats.pendingAppointments}
-          to="/appointments?status=PENDING"
-        />
-        <StatCard
-          icon={AlertTriangle}
-          label={t('dashboard.appointmentConflicts')}
-          value={stats.appointmentConflicts}
-          to="/appointments?conflicts=1"
-        />
-      </div>
-    </div>
-  );
-}
-
 function NotificationsSection() {
   const { t } = useTranslation();
   const statsQuery = useNotificationStatistics();
@@ -138,13 +112,7 @@ function NotificationsSection() {
           icon={AlertTriangle}
           label={t('dashboard.highPriorityNotifications')}
           value={stats?.highPriority ?? 0}
-          to="/notifications"
-        />
-        <StatCard
-          icon={AlertTriangle}
-          label={t('dashboard.criticalNotifications')}
-          value={stats?.critical ?? 0}
-          to="/notifications"
+          to="/notifications?priority=HIGH"
         />
       </div>
     </div>
@@ -153,18 +121,19 @@ function NotificationsSection() {
 
 function RecentActivitySection() {
   const { t } = useTranslation();
-  const activityQuery = useRecentActivity(5);
+  const activityQuery = useRecentActivity();
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-foreground">{t('dashboard.recentActivity')}</h2>
-        <Link to="/activity">
-          <Button variant="outline" size="sm">
-            {t('dashboard.viewAllActivity')}
-          </Button>
-        </Link>
+        <h2 className="text-sm font-semibold text-foreground">
+          {t('dashboard.recentActivitySection')}
+        </h2>
+        <Button variant="ghost" size="sm" asChild>
+          <Link to="/activity">{t('common.viewAll')}</Link>
+        </Button>
       </div>
+
       <Card>
         <CardContent className="p-0">
           {activityQuery.isPending ? (
@@ -221,7 +190,6 @@ export function DashboardPage() {
         {(stats) => (
           <div className="flex flex-col gap-6">
             <StatsGrid stats={stats} />
-            <AppointmentsSection stats={stats} />
             <ReportsSection stats={stats} />
             <NotificationsSection />
             <RecentActivitySection />

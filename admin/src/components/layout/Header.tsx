@@ -1,4 +1,4 @@
-import { Bell, LogOut, User as UserIcon } from 'lucide-react';
+import { Bell, LogOut, Search, Sun, Moon, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +7,7 @@ import type { LanguageCode } from '@/constants/languages';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLogout } from '@/features/auth/useLogout';
 import { useUnreadCount } from '@/features/notifications/useUnreadCount';
+import { useTheme } from '@/hooks/useTheme';
 
 export function Header() {
   const { t, i18n } = useTranslation();
@@ -14,25 +15,42 @@ export function Header() {
   const logout = useLogout();
   const navigate = useNavigate();
   const unreadCountQuery = useUnreadCount();
+  const { isDark, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const displayName = profile?.full_name || email || '';
 
   function toggleLanguage() {
-    // useLocaleSync() (mounted once at the app root) reacts to this change
-    // and applies document.dir/lang -- no need to do it here too.
     const next: LanguageCode = i18n.language === 'ar' ? 'en' : 'ar';
     void i18n.changeLanguage(next);
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = next;
+    localStorage.setItem('language', next);
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-6 bg-card">
       <span className="text-sm font-medium text-muted-foreground">{t('roles.SUPER_ADMIN')}</span>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
+        {/* Quick search launcher */}
         <button
           type="button"
-          onClick={() => navigate('/notifications')}
+          aria-label={t('search.placeholder')}
+          onClick={() => void navigate('/search')}
+          className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-foreground"
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden sm:inline">{t('search.placeholder').split(',')[0]}…</span>
+          <kbd className="hidden rounded border border-border bg-muted px-1 py-0.5 text-[10px] sm:inline">
+            {t('search.shortcut')}
+          </kbd>
+        </button>
+
+        {/* Notifications */}
+        <button
+          type="button"
+          onClick={() => void navigate('/notifications')}
           aria-label={
             unreadCountQuery.data
               ? t('notifications.badge.unreadAriaLabel', { count: unreadCountQuery.data })
@@ -51,14 +69,30 @@ export function Header() {
           )}
         </button>
 
+        {/* Dark / Light mode */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? t('theme.toggleLight') : t('theme.toggleDark')}
+          className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          {isDark ? (
+            <Sun className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Moon className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+
+        {/* Language toggle with RTL sync */}
         <button
           type="button"
           onClick={toggleLanguage}
-          className="rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
         >
           {i18n.language === 'ar' ? 'English' : 'العربية'}
         </button>
 
+        {/* User menu */}
         <div className="relative">
           <button
             type="button"
@@ -95,3 +129,5 @@ export function Header() {
     </header>
   );
 }
+
+export default Header;

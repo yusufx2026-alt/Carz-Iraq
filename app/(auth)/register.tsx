@@ -154,6 +154,12 @@ export default function RegisterScreen() {
           {t('auth.register.login')}
         </Link>
       </View>
+
+      <View className="mt-6 flex-row justify-center">
+        <Link href="/(customer)/(tabs)" className="text-xs font-semibold text-muted-foreground">
+          Continue as Guest →
+        </Link>
+      </View>
     </ScrollView>
   );
 }

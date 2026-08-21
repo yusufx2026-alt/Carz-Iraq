@@ -36,26 +36,6 @@ export const SHOWROOM_STATUSES = [
 ] as const;
 export type ShowroomStatus = (typeof SHOWROOM_STATUSES)[number];
 
-export const APPOINTMENT_STATUSES = [
-  'PENDING',
-  'CONFIRMED',
-  'RESCHEDULED',
-  'COMPLETED',
-  'CANCELLED',
-  'DECLINED',
-  'NO_SHOW',
-] as const;
-export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
-
-export const APPOINTMENT_TYPES = [
-  'SHOWROOM_VISIT',
-  'TEST_DRIVE',
-  'INSPECTION',
-  'CONSULTATION',
-  'OTHER',
-] as const;
-export type AppointmentType = (typeof APPOINTMENT_TYPES)[number];
-
 export const REPORT_STATUSES = [
   'OPEN',
   'UNDER_REVIEW',
@@ -93,8 +73,6 @@ export const REPORT_TARGET_TYPES = [
   'SHOWROOM',
   'REVIEW',
   'USER',
-  'MESSAGE',
-  'APPOINTMENT',
   'OTHER',
 ] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
@@ -130,8 +108,6 @@ export const BODY_TYPES = [
 export type BodyType = (typeof BODY_TYPES)[number];
 
 export const NOTIFICATION_TYPES = [
-  'MESSAGE',
-  'APPOINTMENT',
   'LISTING_STATUS',
   'FAVORITE_PRICE_DROP',
   'REPORT_UPDATE',
@@ -142,7 +118,6 @@ export const NOTIFICATION_TYPES = [
   'NEW_VEHICLE_SUBMISSION',
   'NEW_REPORT',
   'CRITICAL_REPORT',
-  'APPOINTMENT_CONFLICT',
   'SYSTEM_ALERT',
   'SYSTEM_ANNOUNCEMENT',
   'NEW_CAR_REQUEST',

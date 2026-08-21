@@ -10,6 +10,7 @@ export { toast } from '@/stores/toastStore';
 
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
   default: 'bg-card border-border',
+  info: 'bg-card border-border',
   success: 'bg-success border-success',
   warning: 'bg-warning border-warning',
   destructive: 'bg-destructive border-destructive',
@@ -17,6 +18,7 @@ const VARIANT_CLASSES: Record<ToastVariant, string> = {
 
 const VARIANT_TEXT_CLASSES: Record<ToastVariant, string> = {
   default: 'text-card-foreground',
+  info: 'text-card-foreground',
   success: 'text-success-foreground',
   warning: 'text-warning-foreground',
   destructive: 'text-destructive-foreground',

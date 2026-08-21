@@ -7,10 +7,6 @@
  *
  * Values are identical to the mobile app's global.css (same "R G B" triplet
  * convention so `rgb(var(--x) / <alpha-value>)` supports opacity modifiers).
- * Keeping the two files in sync by hand is an accepted tradeoff of having
- * two independent build toolchains (NativeWind vs. plain Tailwind for the
- * DOM); if this ever drifts, this file is wrong, not the mobile one --
- * compare against /global.css at the repo root.
  */
 @layer base {
   :root {
@@ -52,7 +48,7 @@
     --ring: 220 38 38;
   }
 
-  .dark:root {
+  .dark {
     --background: 10 10 10;
     --foreground: 245 245 245;
 
@@ -103,7 +99,7 @@
       -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
 
-  /* Desktop tables/lists are the one place a visible scrollbar matters. */
+  /* Desktop scrollbar styling */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -114,4 +110,24 @@
   ::-webkit-scrollbar-thumb {
     @apply rounded-full bg-border;
   }
+}
+
+/* Global High-Contrast Fix for Dropdown Select & Option menus */
+select {
+  color-scheme: light;
+}
+
+.dark select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  padding: 8px 12px;
+}
+
+.dark select option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
 }

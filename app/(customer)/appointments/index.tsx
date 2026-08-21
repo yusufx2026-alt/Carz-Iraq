@@ -1,15 +1,10 @@
-import { Stack } from 'expo-router';
-import { CalendarClock } from 'lucide-react-native';
-import { useTranslation } from 'react-i18next';
+import { Redirect } from 'expo-router';
+import React from 'react';
 
-import { PlaceholderScreen } from '@/components/common/placeholder-screen';
-
+/**
+ * Appointments have been permanently removed from Carz Iraq in favor of
+ * direct customer <-> dealer chat negotiation and reverse car requests.
+ */
 export default function CustomerAppointmentsScreen() {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Stack.Screen options={{ headerShown: true, title: t('nav.appointments') }} />
-      <PlaceholderScreen icon={CalendarClock} title={t('nav.appointments')} />
-    </>
-  );
+  return <Redirect href="/(customer)/(tabs)/requests" />;
 }

@@ -21,9 +21,11 @@ export default function Index() {
     );
   }
 
-  if (!isAuthenticated) return <Redirect href="/(auth)/login" />;
+  // Unauthenticated visitors enter Customer App in Guest Mode freely
+  if (!isAuthenticated) return <Redirect href="/(customer)/(tabs)" />;
 
   if (appArea === 'admin') return <Redirect href="/(admin)/dashboard" />;
   if (appArea === 'dealer') return <Redirect href="/(dealer)/(tabs)/dashboard" />;
   return <Redirect href="/(customer)/(tabs)" />;
 }
+

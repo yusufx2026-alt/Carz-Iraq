@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from '@/components/common/error-boundary';
+import { GuestGateModal } from '@/components/auth/GuestGateModal';
 import { Toaster } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/useAuth';
 import { useInitializeAuth } from '@/features/auth/useInitializeAuth';
@@ -36,43 +37,35 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style="auto" />
-      {/*
-        Stack.Protected is expo-router's built-in guard: a screen inside a
-        false-guarded group can't be navigated to, and if its guard flips to
-        false while it's the active screen, expo-router redirects away on
-        its own. This replaces per-layout manual <Redirect> checks (each
-        group independently re-deriving "am I allowed here" from the same
-        auth state), which is both redundant and, on web, prone to redirect
-        loops when two independent redirects race each other.
-        app/index.tsx still exists to pick *which* protected group an
-        authenticated user lands in (Protected only knows true/false, not
-        which of several valid groups to prefer).
-      */}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
 
-        <Stack.Protected guard={!isAuthenticated}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
+        {/* Auth group (login, register, forgot-password) */}
+        <Stack.Screen name="(auth)" />
 
-        <Stack.Protected guard={isAuthenticated && appArea === 'customer'}>
+        {/* Customer group (available to both Guests and Authenticated Customers) */}
+        <Stack.Protected guard={!isAuthenticated || appArea === 'customer'}>
           <Stack.Screen name="(customer)" />
         </Stack.Protected>
 
+        {/* Dealer group (protected: only approved dealers and staff) */}
         <Stack.Protected guard={isAuthenticated && appArea === 'dealer'}>
           <Stack.Screen name="(dealer)" />
         </Stack.Protected>
 
+        {/* Admin group (protected: only super admins) */}
         <Stack.Protected guard={isAuthenticated && appArea === 'admin'}>
           <Stack.Screen name="(admin)" />
         </Stack.Protected>
 
         <Stack.Screen name="+not-found" options={{ headerShown: true, title: 'Not found' }} />
       </Stack>
+      <GuestGateModal />
       <Toaster />
     </>
   );
 }
+
 
 export default function RootLayout() {
   return (

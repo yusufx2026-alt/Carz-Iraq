@@ -224,35 +224,7 @@ function EntityPreviewBody({ preview }: { preview: ReportedEntityPreview }) {
           </Link>
         </div>
       );
-    case 'MESSAGE':
-      return (
-        <div className="flex flex-col gap-1 text-sm">
-          <Field label={t('reports.detail.entity.sender')} value={preview.senderName || '—'} />
-          <Field
-            label={t('reports.detail.entity.message')}
-            value={preview.message.body || t('reports.detail.entity.noMessageBody')}
-          />
-          <Field
-            label={t('reports.detail.entity.sentAt')}
-            value={new Date(preview.message.created_at).toLocaleString()}
-          />
-        </div>
-      );
-    case 'APPOINTMENT':
-      return (
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-          <Field label={t('reports.detail.entity.customer')} value={preview.customerName || '—'} />
-          <Field label={t('reports.detail.entity.showroom')} value={preview.showroomName || '—'} />
-          <Field
-            label={t('reports.detail.entity.scheduledFor')}
-            value={new Date(preview.appointment.scheduled_for).toLocaleString()}
-          />
-          <Field
-            label={t('reports.detail.entity.status')}
-            value={t(`appointmentStatuses.${preview.appointment.status}`)}
-          />
-        </div>
-      );
+
     case 'REVIEW':
       return (
         <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">

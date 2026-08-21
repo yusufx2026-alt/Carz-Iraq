@@ -47,12 +47,8 @@ const TABS: NotificationTab[] = [
   'system',
   'moderation',
   'reports',
-  'appointments',
 ];
 const TYPES: NotificationTypeEnum[] = [
-  'MESSAGE',
-  'APPOINTMENT',
-  'APPOINTMENT_CONFLICT',
   'LISTING_STATUS',
   'FAVORITE_PRICE_DROP',
   'REPORT_UPDATE',

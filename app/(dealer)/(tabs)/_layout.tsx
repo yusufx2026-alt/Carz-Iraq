@@ -1,6 +1,13 @@
 import { Tabs } from 'expo-router';
-import { CalendarClock, LayoutGrid, MessageCircle, User, Warehouse } from 'lucide-react-native';
+import {
+  Car,
+  FileText,
+  LayoutGrid,
+  Menu,
+} from 'lucide-react-native';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
 
@@ -17,42 +24,70 @@ export default function DealerTabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: activeColor,
         tabBarInactiveTintColor: inactiveColor,
-        tabBarStyle: { backgroundColor: background, borderTopColor: border },
+        tabBarStyle: {
+          backgroundColor: background,
+          borderTopColor: border,
+          height: Platform.OS === 'ios' ? 88 : 64,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+        },
       }}
     >
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: t('nav.dashboard'),
+          title: t('nav.dashboard', 'Dashboard'),
           tabBarIcon: ({ color, size }) => <LayoutGrid color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="vehicles"
+        options={{
+          title: t('nav.vehicles', 'Vehicles'),
+          tabBarIcon: ({ color, size }) => <Car color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="requests"
+        options={{
+          title: t('nav.requests', 'Requests'),
+          tabBarIcon: ({ color, size }) => <FileText color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: t('nav.more', 'More'),
+          tabBarIcon: ({ color, size }) => <Menu color={color} size={size} />,
+        }}
+      />
+      {/* Hide removed tab items */}
+      <Tabs.Screen
+        name="messages"
+        options={{
+          href: null,
         }}
       />
       <Tabs.Screen
         name="inventory"
         options={{
-          title: t('nav.inventory'),
-          tabBarIcon: ({ color, size }) => <Warehouse color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="messages"
-        options={{
-          title: t('nav.messages'),
-          tabBarIcon: ({ color, size }) => <MessageCircle color={color} size={size} />,
+          href: null,
         }}
       />
       <Tabs.Screen
         name="appointments"
         options={{
-          title: t('nav.appointments'),
-          tabBarIcon: ({ color, size }) => <CalendarClock color={color} size={size} />,
+          href: null,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: t('nav.profile'),
-          tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
+          href: null,
         }}
       />
     </Tabs>

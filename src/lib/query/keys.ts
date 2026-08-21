@@ -28,34 +28,32 @@ export const queryKeys = {
   },
   favorites: {
     all: () => ['favorites'] as const,
-  },
-  comparisons: {
-    all: () => ['comparisons'] as const,
-  },
-  conversations: {
-    all: () => ['conversations'] as const,
-    detail: (conversationId: string) => ['conversations', 'detail', conversationId] as const,
-    messages: (conversationId: string) => ['conversations', conversationId, 'messages'] as const,
-  },
-  appointments: {
-    all: () => ['appointments'] as const,
+    list: (profileId: string) => ['favorites', 'list', profileId] as const,
+    isFavorite: (profileId: string, carId: string) => ['favorites', 'check', profileId, carId] as const,
   },
   notifications: {
     all: () => ['notifications'] as const,
+    list: (profileId: string) => ['notifications', 'list', profileId] as const,
     unreadCount: () => ['notifications', 'unread-count'] as const,
   },
   dealerContext: {
     showroomIds: (profileId: string) => ['dealerContext', 'showroomIds', profileId] as const,
+    dashboardStats: (showroomId: string) => ['dealerContext', 'dashboardStats', showroomId] as const,
+    subscription: (showroomId: string) => ['dealerContext', 'subscription', showroomId] as const,
+    invoices: (showroomId: string) => ['dealerContext', 'invoices', showroomId] as const,
+    analytics: (showroomId: string) => ['dealerContext', 'analytics', showroomId] as const,
   },
   carRequests: {
     all: () => ['carRequests'] as const,
-    myList: (tab: string) => ['carRequests', 'my-list', tab] as const,
-    dealerList: (showroomIds: string[], tab: string) =>
-      ['carRequests', 'dealer-list', showroomIds, tab] as const,
+    myRequests: (customerId: string, tab?: string) =>
+      ['carRequests', 'myRequests', customerId, tab ?? 'all'] as const,
+    matchedRequests: (showroomIds: string[], tab?: string) =>
+      ['carRequests', 'matched', showroomIds, tab ?? 'all'] as const,
     detail: (requestId: string) => ['carRequests', 'detail', requestId] as const,
-    similar: (brandId: string, modelId: string) =>
-      ['carRequests', 'similar', brandId, modelId] as const,
-    respondableVehicles: (showroomIds: string[]) =>
-      ['carRequests', 'respondable-vehicles', showroomIds] as const,
+    responses: (requestId: string) => ['carRequests', requestId, 'responses'] as const,
+  },
+  heroCarousel: {
+    all: () => ['heroCarousel'] as const,
+    active: (locale?: string) => ['heroCarousel', 'active', locale ?? 'en'] as const,
   },
 } as const;
