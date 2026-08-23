@@ -2,6 +2,7 @@ import {
   buildStoragePath,
   buildUniqueFilename,
   deleteStorageObject,
+  resolveImageContentType,
   uploadImageAsset,
 } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
@@ -123,7 +124,7 @@ export async function uploadCarRequestReferenceImage(
     'jpg'
   ).toLowerCase();
   const path = buildStoragePath(customerId, buildUniqueFilename(extension));
-  await uploadImageAsset('car-request-images', path, asset.uri, asset.mimeType || 'image/jpeg');
+  await uploadImageAsset('car-request-images', path, asset.uri, resolveImageContentType(extension));
   return path;
 }
 

@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import * as Linking from 'expo-linking';
 
-import { buildStoragePath, uploadImageAsset } from '@/lib/storage';
+import { buildStoragePath, resolveImageContentType, uploadImageAsset } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
 import type { Profile, ProfileUpdate } from '@/types/profile';
 import { toAppError } from '@/utils/errors';
@@ -30,7 +30,7 @@ export async function signUp(params: {
   email: string;
   password: string;
   fullName: string;
-  accountType: 'CUSTOMER' | 'DEALER_OWNER';
+  accountType: 'CUSTOMER' | 'DEALER';
 }): Promise<Session | null> {
   const { data, error } = await supabase.auth.signUp({
     email: params.email,
@@ -111,7 +111,8 @@ export async function uploadAvatar(
   asset: { uri: string; mimeType?: string | null },
 ): Promise<string> {
   const path = buildStoragePath(userId, 'avatar');
-  await uploadImageAsset('avatars', path, asset.uri, asset.mimeType || 'image/jpeg', {
+  const extension = asset.mimeType?.split('/').pop() || 'jpg';
+  await uploadImageAsset('avatars', path, asset.uri, resolveImageContentType(extension), {
     upsert: true,
   });
   return path;

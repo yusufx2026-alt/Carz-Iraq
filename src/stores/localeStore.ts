@@ -43,7 +43,7 @@ export const useLocaleStore = create<LocaleState>()(
           ...currentState,
           ...state,
           language,
-          isRtl: LANGUAGE_META[language]?.dir === 'rtl' ?? false,
+          isRtl: LANGUAGE_META[language]?.dir === 'rtl',
         };
       },
     },

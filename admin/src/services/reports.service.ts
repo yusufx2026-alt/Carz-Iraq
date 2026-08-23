@@ -51,9 +51,6 @@ export interface ReportListResult {
 type Report = import('@/types/database.types').Database['public']['Tables']['reports']['Row'];
 type ReportNote =
   import('@/types/database.types').Database['public']['Tables']['report_notes']['Row'];
-type Message = import('@/types/database.types').Database['public']['Tables']['messages']['Row'];
-type Appointment =
-  import('@/types/database.types').Database['public']['Tables']['appointments']['Row'];
 type Review = import('@/types/database.types').Database['public']['Tables']['reviews']['Row'];
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -481,7 +478,7 @@ export async function getAssignableAdmins(): Promise<AssignableAdmin[]> {
   const { data, error } = await supabase
     .from('profiles')
     .select('id, full_name, email')
-    .in('role', ['ADMIN', 'SUPER_ADMIN'])
+    .in('role', ['SUPER_ADMIN'])
     .order('full_name');
   if (error) throw toAppError(error);
   return data ?? [];

@@ -12,23 +12,13 @@ import {
   buildUniqueFilename,
   deleteStorageObject,
   getPublicUrl,
+  resolveImageContentType,
   uploadImageAsset,
 } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
-<<<<<<< HEAD
-import type { Car, CarInsert, CarUpdate, CarWithMedia } from '@/types/car';
-import type {
-  BodyTypeEnum,
-  ConditionTypeEnum,
-  FuelTypeEnum,
-  ListingStatusEnum,
-  TransmissionTypeEnum,
-} from '@/types/database.types';
-=======
-import type { Car, CarFeature, CarSummary, CarUpdate, CarWithMedia } from '@/types/car';
+import type { Car, CarFeature, CarInsert, CarSummary, CarUpdate, CarWithMedia } from '@/types/car';
 import type { CurrencyEnum, ListingStatusEnum } from '@/types/database.types';
 import type { Showroom, ShowroomBranch } from '@/types/showroom';
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 import { toAppError } from '@/utils/errors';
 
 import { listShowroomIdsByGovernorate } from './showrooms.service';
@@ -70,15 +60,17 @@ export interface CarListFilters {
   priceMax?: number;
   yearMin?: number;
   yearMax?: number;
-<<<<<<< HEAD
   mileageMin?: number;
   mileageMax?: number;
-  bodyType?: BodyTypeEnum;
-  fuelType?: FuelTypeEnum;
-  transmission?: TransmissionTypeEnum;
-  condition?: ConditionTypeEnum;
+  bodyType?: BodyType;
+  fuelType?: FuelType;
+  transmission?: TransmissionType;
+  condition?: ConditionType;
+  color?: string;
+  governorate?: string;
+  showroomId?: string;
   city?: string;
-  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'year_desc' | 'mileage_asc';
+  sortBy?: CarSortOption;
   limit?: number;
   offset?: number;
 }
@@ -104,15 +96,59 @@ export async function listPublishedCars(filters: CarListFilters = {}): Promise<C
       showroom:showrooms(id, name, logo_url, rating_average, is_featured)
     `)
     .in('status', PUBLIC_LISTING_STATUSES);
-=======
-  mileageMax?: number;
-  bodyType?: BodyType;
-  fuelType?: FuelType;
-  transmission?: TransmissionType;
-  condition?: ConditionType;
-  color?: string;
-  governorate?: string;
-  showroomId?: string;
+
+  if (filters.query) {
+    request = request.ilike('title', `%${filters.query}%`);
+  }
+  if (filters.brandId) request = request.eq('brand_id', filters.brandId);
+  if (filters.modelId) request = request.eq('model_id', filters.modelId);
+  if (filters.priceMin != null) request = request.gte('price_amount', filters.priceMin);
+  if (filters.priceMax != null) request = request.lte('price_amount', filters.priceMax);
+  if (filters.yearMin != null) request = request.gte('year', filters.yearMin);
+  if (filters.yearMax != null) request = request.lte('year', filters.yearMax);
+  if (filters.mileageMin != null) request = request.gte('mileage_km', filters.mileageMin);
+  if (filters.mileageMax != null) request = request.lte('mileage_km', filters.mileageMax);
+  if (filters.bodyType) request = request.eq('body_type', filters.bodyType);
+  if (filters.fuelType) request = request.eq('fuel_type', filters.fuelType);
+  if (filters.transmission) request = request.eq('transmission', filters.transmission);
+  if (filters.condition) request = request.eq('condition', filters.condition);
+  if (filters.color) request = request.ilike('exterior_color', `%${filters.color}%`);
+  if (filters.showroomId) request = request.eq('showroom_id', filters.showroomId);
+
+  if (filters.governorate) {
+    const showroomIds = await listShowroomIdsByGovernorate(filters.governorate);
+    if (showroomIds.length === 0) return [];
+    request = request.in('showroom_id', showroomIds);
+  }
+
+  // Sorting
+  switch (filters.sortBy) {
+    case 'price_asc':
+      request = request.order('price_amount', { ascending: true });
+      break;
+    case 'price_desc':
+      request = request.order('price_amount', { ascending: false });
+      break;
+    case 'year_desc':
+      request = request.order('year', { ascending: false });
+      break;
+    case 'mileage_asc':
+      request = request.order('mileage_km', { ascending: true });
+      break;
+    case 'newest':
+    default:
+      request = request.order('created_at', { ascending: false });
+      break;
+  }
+
+  if (filters.limit) {
+    const from = filters.offset ?? 0;
+    request = request.range(from, from + filters.limit - 1);
+  }
+
+  const { data, error } = await request;
+  if (error) throw toAppError(error);
+  return (data as any) ?? [];
 }
 
 export interface SearchCarsParams {
@@ -143,7 +179,6 @@ export async function searchCars({
   pageSize = 20,
 }: SearchCarsParams): Promise<SearchCarsResult> {
   let request = supabase.from('cars').select('*').in('status', PUBLIC_LISTING_STATUSES);
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 
   if (filters.query) {
     request = request.ilike('title', `%${filters.query}%`);
@@ -154,45 +189,14 @@ export async function searchCars({
   if (filters.priceMax != null) request = request.lte('price_amount', filters.priceMax);
   if (filters.yearMin != null) request = request.gte('year', filters.yearMin);
   if (filters.yearMax != null) request = request.lte('year', filters.yearMax);
-<<<<<<< HEAD
   if (filters.mileageMin != null) request = request.gte('mileage_km', filters.mileageMin);
-=======
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
   if (filters.mileageMax != null) request = request.lte('mileage_km', filters.mileageMax);
   if (filters.bodyType) request = request.eq('body_type', filters.bodyType);
   if (filters.fuelType) request = request.eq('fuel_type', filters.fuelType);
   if (filters.transmission) request = request.eq('transmission', filters.transmission);
   if (filters.condition) request = request.eq('condition', filters.condition);
-<<<<<<< HEAD
-
-  // Sorting
-  switch (filters.sortBy) {
-    case 'price_asc':
-      request = request.order('price_amount', { ascending: true });
-      break;
-    case 'price_desc':
-      request = request.order('price_amount', { ascending: false });
-      break;
-    case 'year_desc':
-      request = request.order('year', { ascending: false });
-      break;
-    case 'mileage_asc':
-      request = request.order('mileage_km', { ascending: true });
-      break;
-    case 'newest':
-    default:
-      request = request.order('created_at', { ascending: false });
-      break;
-  }
-
-  if (filters.limit) {
-    const from = filters.offset ?? 0;
-    request = request.range(from, from + filters.limit - 1);
-  }
-=======
   if (filters.color) request = request.ilike('exterior_color', `%${filters.color}%`);
   if (filters.showroomId) request = request.eq('showroom_id', filters.showroomId);
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 
   if (filters.governorate) {
     const showroomIds = await listShowroomIdsByGovernorate(filters.governorate);
@@ -222,21 +226,6 @@ export async function searchCars({
   const to = from + pageSize - 1;
   const { data, error } = await request.range(from, to);
   if (error) throw toAppError(error);
-<<<<<<< HEAD
-  return (data as any) ?? [];
-}
-
-export async function getCarById(carId: string): Promise<CarWithMedia> {
-  const [carResult, imagesResult, videosResult] = await Promise.all([
-    supabase
-      .from('cars')
-      .select(`
-        *,
-        showroom:showrooms(id, name, logo_url, phone, whatsapp_number, rating_average, description)
-      `)
-      .eq('id', carId)
-      .single(),
-=======
 
   const cars = await attachCoverImages(data ?? []);
   return { cars, hasMore: cars.length === pageSize };
@@ -252,7 +241,6 @@ export interface CarDetail extends CarWithMedia {
 export async function getCarById(carId: string): Promise<CarDetail> {
   const [carResult, imagesResult, videosResult, assignmentsResult] = await Promise.all([
     supabase.from('cars').select('*').eq('id', carId).single(),
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     supabase.from('car_images').select('*').eq('car_id', carId).order('position'),
     supabase.from('car_videos').select('*').eq('car_id', carId).order('position'),
     supabase.from('car_feature_assignments').select('feature_id').eq('car_id', carId),
@@ -432,21 +420,6 @@ export async function updateCarListing(
   return data;
 }
 
-<<<<<<< HEAD
-export async function updateCarStatus(
-  carId: string,
-  status: ListingStatusEnum,
-): Promise<Car> {
-  const updates: CarUpdate = { status };
-  if (status === 'SOLD') {
-    updates.sold_at = new Date().toISOString();
-  }
-  if (status === 'PUBLISHED') {
-    updates.published_at = new Date().toISOString();
-  }
-  return updateCarListing(carId, updates);
-}
-
 export async function duplicateCarListing(carId: string, createdBy: string): Promise<CarWithMedia> {
   const original = await getCarById(carId);
   const newCarData: CarInsert = {
@@ -487,7 +460,7 @@ export async function deleteCarListing(carId: string): Promise<void> {
   const { error } = await supabase.from('cars').delete().eq('id', carId);
   if (error) throw toAppError(error);
 }
-=======
+
 // ----------------------------------------------------------------------------
 // Dealer inventory management (Prompt 32 Phase D)
 // ----------------------------------------------------------------------------
@@ -678,7 +651,7 @@ export async function uploadCarImage(
     'jpg'
   ).toLowerCase();
   const path = buildStoragePath(carId, buildUniqueFilename(extension));
-  await uploadImageAsset('car-images', path, asset.uri, asset.mimeType || 'image/jpeg');
+  await uploadImageAsset('car-images', path, asset.uri, resolveImageContentType(extension));
 
   const { error } = await supabase
     .from('car_images')
@@ -727,4 +700,3 @@ export async function setCoverImage(carId: string, imageId: string): Promise<voi
   const { error } = await supabase.from('car_images').update({ is_cover: true }).eq('id', imageId);
   if (error) throw toAppError(error);
 }
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb

@@ -1,15 +1,10 @@
-<<<<<<< HEAD
-import { useMutation, useQuery } from '@tanstack/react-query';
-=======
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query/queryClient';
 import * as carsService from '@/services/cars.service';
-<<<<<<< HEAD
-import type { CarListFilters, DealerInventoryTab } from '@/services/cars.service';
-import type { CarInsert, CarUpdate } from '@/types/car';
+import type { CarListFilters, CarSortOption, DealerInventoryTab } from '@/services/cars.service';
+import type { Car, CarInsert, CarUpdate } from '@/types/car';
 import type { ListingStatusEnum } from '@/types/database.types';
 
 export function usePublishedCars(filters: CarListFilters = {}) {
@@ -18,10 +13,6 @@ export function usePublishedCars(filters: CarListFilters = {}) {
     queryFn: () => carsService.listPublishedCars(filters),
   });
 }
-=======
-import type { CarListFilters, CarSortOption } from '@/services/cars.service';
-import type { Car } from '@/types/car';
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 
 export function useCar(carId: string) {
   return useQuery({

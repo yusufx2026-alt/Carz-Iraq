@@ -30,6 +30,22 @@ export function useFeaturedCars() {
   });
 }
 
+export function useVipCars() {
+  return useQuery({
+    queryKey: queryKeys.home.vip(),
+    queryFn: () => homeService.listVipCars(),
+    staleTime: STALE_TIME,
+  });
+}
+
+export function useBestCars() {
+  return useQuery({
+    queryKey: queryKeys.home.best(),
+    queryFn: () => homeService.listBestCars(),
+    staleTime: STALE_TIME,
+  });
+}
+
 export function useNewArrivals() {
   return useQuery({
     queryKey: queryKeys.home.newArrivals(),

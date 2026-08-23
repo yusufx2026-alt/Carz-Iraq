@@ -1,6 +1,5 @@
 import {
   Building2,
-  Calendar,
   Car,
   ClipboardList,
   Flag,
@@ -72,18 +71,7 @@ export function KpiSection({ dateFrom, dateTo }: AnalyticsSectionProps) {
             value={kpi.active_vehicles.value}
             to="/vehicles?status=PUBLISHED"
           />
-          <StatCard
-            icon={Calendar}
-            label={t('analytics.kpi.appointments')}
-            value={kpi.appointments.value}
-            to="/appointments"
-            trend={
-              <TrendIndicator
-                value={kpi.appointments.value}
-                previousValue={kpi.appointments.previous_value}
-              />
-            }
-          />
+
           <StatCard
             icon={ClipboardList}
             label={t('analytics.kpi.carRequests')}

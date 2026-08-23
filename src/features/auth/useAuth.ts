@@ -37,10 +37,10 @@ export function useAuth(): UseAuthResult {
   // role-based redirects must never fire on a still-unknown role.
   const isLoading = !isAuthInitialized || (isAuthenticated && profileQuery.isPending);
 
-  const role = profileQuery.data?.role ?? null;
+  const role = (profileQuery.data?.role as UserRole) ?? null;
   const isGuest = !isLoading && !isAuthenticated;
   const isCustomer = isAuthenticated && role === 'CUSTOMER';
-  const isDealer = isAuthenticated && (role === 'DEALER' || role === 'DEALER_OWNER');
+  const isDealer = isAuthenticated && role === 'DEALER';
   const isSuperAdmin = isAuthenticated && role === 'SUPER_ADMIN';
 
   return {
@@ -54,7 +54,7 @@ export function useAuth(): UseAuthResult {
     email: session?.user.email ?? null,
     profile: profileQuery.data,
     role,
-    appArea: profileQuery.data ? roleToAppArea(profileQuery.data.role) : null,
+    appArea: profileQuery.data ? roleToAppArea(profileQuery.data.role as UserRole) : null,
     isPasswordRecovery,
   };
 }

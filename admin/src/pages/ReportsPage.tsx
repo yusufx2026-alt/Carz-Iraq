@@ -47,8 +47,6 @@ const TARGET_TYPES: ReportTargetTypeEnum[] = [
   'DEALER',
   'SHOWROOM',
   'USER',
-  'MESSAGE',
-  'APPOINTMENT',
   'REVIEW',
   'OTHER',
 ];

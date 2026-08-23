@@ -71,7 +71,7 @@ export async function getAuditLogs(params: AuditListParams): Promise<AuditListRe
       const { data: matchingAdmins, error: adminSearchError } = await supabase
         .from('profiles')
         .select('id')
-        .in('role', ['ADMIN', 'SUPER_ADMIN'])
+        .in('role', ['SUPER_ADMIN'])
         .ilike('full_name', `%${sanitized}%`);
       if (adminSearchError) throw toAppError(adminSearchError);
       const adminIds = (matchingAdmins ?? []).map((admin) => admin.id);

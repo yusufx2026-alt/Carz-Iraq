@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { queryKeys } from '@/lib/query/keys';
 import * as subscriptionsService from '@/services/subscriptions.service';
@@ -24,5 +24,12 @@ export function usePayments(showroomId: string | null) {
     queryKey: queryKeys.subscriptions.payments(showroomId ?? ''),
     queryFn: () => subscriptionsService.listPayments(showroomId as string),
     enabled: !!showroomId,
+  });
+}
+
+export function useRequestPlanChange() {
+  return useMutation({
+    mutationFn: ({ showroomId, requestedPlanId }: { showroomId: string; requestedPlanId: string }) =>
+      subscriptionsService.requestPlanChange(showroomId, requestedPlanId),
   });
 }

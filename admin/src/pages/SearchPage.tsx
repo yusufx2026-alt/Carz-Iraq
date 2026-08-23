@@ -23,9 +23,59 @@ interface SearchResultItem {
   path: string;
 }
 
+type SearchFilter = 'all' | 'vehicles' | 'dealers' | 'showrooms' | 'users' | 'carRequests';
+
+/**
+ * Global search across the real schema: `cars` (not `vehicles`), `dealers`,
+ * `showrooms`, `profiles`, and `car_requests`, each queried with their real
+ * column names. Enum columns (e.g. `status`, `verification_status`) are
+ * never passed through `.ilike()` -- Postgres enum types don't support the
+ * ILIKE operator, so filtering on them here would make the query error on
+ * every request. Every query result stays defensively `if (xData)`-guarded
+ * before use, so a genuine query error still degrades to "no results" for
+ * that entity rather than throwing.
+ */
+interface VehicleSearchRow {
+  id: string;
+  year: number | null;
+  price_amount: number | null;
+  vin: string | null;
+  status: string | null;
+  brand: { name: string | null } | null;
+  model: { name: string | null } | null;
+}
+
+interface DealerSearchRow {
+  id: string;
+  business_name: string | null;
+  verification_status: string | null;
+}
+
+interface ShowroomSearchRow {
+  id: string;
+  name: string | null;
+  status: string | null;
+}
+
+interface UserSearchRow {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  role: string | null;
+}
+
+interface CarRequestSearchRow {
+  id: string;
+  governorate: string | null;
+  max_price: number | null;
+  status: string | null;
+  description: string | null;
+}
+
 export const SearchPage: React.FC = () => {
   const [query, setQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'vehicles' | 'dealers' | 'showrooms' | 'users' | 'carRequests'>('all');
+  const [activeFilter, setActiveFilter] = useState<SearchFilter>('all');
   const navigate = useNavigate();
 
   const { data: results, isLoading } = useQuery({
@@ -38,14 +88,14 @@ export const SearchPage: React.FC = () => {
 
       try {
         // 1. Search Vehicles
-        const { data: vehiclesData } = await (supabase as any)
-          .from('vehicles')
+        const { data: vehiclesData } = await supabase
+          .from('cars')
           .select('id, year, price_amount, vin, status, brand:brands(name), model:models(name)')
-          .or(`vin.ilike.%${q}%,status.ilike.%${q}%`)
+          .ilike('vin', `%${q}%`)
           .limit(5);
 
         if (vehiclesData) {
-          vehiclesData.forEach((v: any) => {
+          (vehiclesData as unknown as VehicleSearchRow[]).forEach((v) => {
             const brand = v.brand?.name || '';
             const model = v.model?.name || '';
             const name = `${brand} ${model}`.trim() || 'Vehicle';
@@ -54,87 +104,87 @@ export const SearchPage: React.FC = () => {
               type: 'vehicle',
               title: `${name} (${v.year || 'N/A'})`,
               subtitle: `VIN: ${v.vin || 'N/A'} • ${v.price_amount ? `${v.price_amount.toLocaleString()} IQD` : ''}`,
-              badge: v.status,
+              badge: v.status ?? undefined,
               path: `/vehicles/${v.id}`,
             });
           });
         }
 
         // 2. Search Dealers
-        const { data: dealersData } = await (supabase as any)
+        const { data: dealersData } = await supabase
           .from('dealers')
-          .select('id, business_name, city, phone, verification_status')
-          .or(`business_name.ilike.%${q}%,city.ilike.%${q}%,phone.ilike.%${q}%`)
+          .select('id, business_name, verification_status')
+          .ilike('business_name', `%${q}%`)
           .limit(5);
 
         if (dealersData) {
-          dealersData.forEach((d: any) => {
+          (dealersData as unknown as DealerSearchRow[]).forEach((d) => {
             searchItems.push({
               id: d.id,
               type: 'dealer',
               title: d.business_name || 'Dealership',
-              subtitle: `${d.city || 'Iraq'} • ${d.phone || ''}`,
-              badge: d.verification_status,
+              subtitle: 'Dealer Account',
+              badge: d.verification_status ?? undefined,
               path: `/dealers/${d.id}`,
             });
           });
         }
 
         // 3. Search Showrooms
-        const { data: showroomsData } = await (supabase as any)
+        const { data: showroomsData } = await supabase
           .from('showrooms')
-          .select('id, name, city, phone, address')
-          .or(`name.ilike.%${q}%,city.ilike.%${q}%`)
+          .select('id, name, status')
+          .ilike('name', `%${q}%`)
           .limit(5);
 
         if (showroomsData) {
-          showroomsData.forEach((s: any) => {
+          (showroomsData as unknown as ShowroomSearchRow[]).forEach((s) => {
             searchItems.push({
               id: s.id,
               type: 'showroom',
               title: s.name || 'Showroom Gallery',
-              subtitle: `${s.city || ''} • ${s.address || ''}`,
-              badge: 'SHOWROOM',
+              subtitle: 'Showroom',
+              badge: s.status ?? undefined,
               path: `/showrooms`,
             });
           });
         }
 
         // 4. Search Users
-        const { data: usersData } = await (supabase as any)
+        const { data: usersData } = await supabase
           .from('profiles')
           .select('id, full_name, email, phone, role')
           .or(`full_name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`)
           .limit(5);
 
         if (usersData) {
-          usersData.forEach((u: any) => {
+          (usersData as unknown as UserSearchRow[]).forEach((u) => {
             searchItems.push({
               id: u.id,
               type: 'user',
               title: u.full_name || u.email || 'User Account',
               subtitle: `${u.email || ''} • ${u.phone || ''}`,
-              badge: u.role,
+              badge: u.role ?? undefined,
               path: `/users/${u.id}`,
             });
           });
         }
 
         // 5. Search Car Requests
-        const { data: requestsData } = await (supabase as any)
+        const { data: requestsData } = await supabase
           .from('car_requests')
-          .select('id, target_city, budget_max, status, notes')
-          .or(`target_city.ilike.%${q}%,notes.ilike.%${q}%,status.ilike.%${q}%`)
+          .select('id, governorate, max_price, status, description')
+          .or(`governorate.ilike.%${q}%,description.ilike.%${q}%`)
           .limit(5);
 
         if (requestsData) {
-          requestsData.forEach((r: any) => {
+          (requestsData as unknown as CarRequestSearchRow[]).forEach((r) => {
             searchItems.push({
               id: r.id,
               type: 'carRequest',
-              title: `Car Request #${r.id.slice(0, 8)} (${r.target_city || 'Iraq'})`,
-              subtitle: `Budget: ${r.budget_max ? `${r.budget_max.toLocaleString()} IQD` : 'Open'} • ${r.notes || ''}`,
-              badge: r.status,
+              title: `Car Request #${r.id.slice(0, 8)} (${r.governorate || 'Iraq'})`,
+              subtitle: `Budget: ${r.max_price ? `${r.max_price.toLocaleString()} IQD` : 'Open'} • ${r.description || ''}`,
+              badge: r.status ?? undefined,
               path: `/car-requests`,
             });
           });
@@ -204,17 +254,19 @@ export const SearchPage: React.FC = () => {
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-        {[
-          { key: 'all', label: 'All Results' },
-          { key: 'vehicles', label: 'Vehicles' },
-          { key: 'dealers', label: 'Dealers' },
-          { key: 'showrooms', label: 'Showrooms' },
-          { key: 'users', label: 'Users' },
-          { key: 'carRequests', label: 'Car Requests' },
-        ].map((tab) => (
+        {(
+          [
+            { key: 'all', label: 'All Results' },
+            { key: 'vehicles', label: 'Vehicles' },
+            { key: 'dealers', label: 'Dealers' },
+            { key: 'showrooms', label: 'Showrooms' },
+            { key: 'users', label: 'Users' },
+            { key: 'carRequests', label: 'Car Requests' },
+          ] satisfies { key: SearchFilter; label: string }[]
+        ).map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveFilter(tab.key as any)}
+            onClick={() => setActiveFilter(tab.key)}
             className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 ${
               activeFilter === tab.key
                 ? 'bg-red-600 text-white shadow-md shadow-red-600/20'

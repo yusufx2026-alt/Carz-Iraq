@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './card';
 export interface StatCardProps {
   icon: LucideIcon;
   label: string;
-  value: number;
+  value: number | string;
   /** A path (optionally with a query string, e.g. "/vehicles?status=PENDING_REVIEW") to navigate to on click. Omit for a static, non-interactive card. */
   to?: string;
   /** Rendered under the value -- typically a <TrendIndicator />. */
@@ -23,7 +23,9 @@ export function StatCard({ icon: Icon, label, value, to, trend }: StatCardProps)
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </CardHeader>
       <CardContent className="p-0 pt-3">
-        <p className="text-2xl font-semibold text-foreground">{value.toLocaleString()}</p>
+        <p className="text-2xl font-semibold text-foreground">
+          {typeof value === 'number' ? value.toLocaleString() : value}
+        </p>
         {trend}
       </CardContent>
     </Card>

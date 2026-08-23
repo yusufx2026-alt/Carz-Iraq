@@ -1,5 +1,4 @@
 import type {
-  AppointmentStatusEnum,
   DealerVerificationStatusEnum,
   ListingStatusEnum,
   ShowroomStatusEnum,
@@ -255,27 +254,7 @@ export async function getDealerVehicleCounts(showroomIds: string[]): Promise<Veh
   return { total: data?.length ?? 0, byStatus };
 }
 
-export interface AppointmentStatusCounts {
-  total: number;
-  byStatus: Partial<Record<AppointmentStatusEnum, number>>;
-}
 
-export async function getDealerAppointmentCounts(
-  showroomIds: string[],
-): Promise<AppointmentStatusCounts> {
-  if (showroomIds.length === 0) return { total: 0, byStatus: {} };
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('status')
-    .in('showroom_id', showroomIds);
-  if (error) throw toAppError(error);
-
-  const byStatus: Partial<Record<AppointmentStatusEnum, number>> = {};
-  for (const row of data ?? []) {
-    byStatus[row.status] = (byStatus[row.status] ?? 0) + 1;
-  }
-  return { total: data?.length ?? 0, byStatus };
-}
 
 export interface DealerActivityEntry {
   id: string;

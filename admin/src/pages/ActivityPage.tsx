@@ -66,14 +66,19 @@ export function ActivityPage() {
     {
       key: 'actor',
       header: t('activity.table.actor'),
-      render: (row) => (
-        <div className="flex flex-col">
-          <span className="text-foreground">
-            {row.actorName || t(`actorTypes.${row.actorType}`)}
-          </span>
-          <span className="text-xs text-muted-foreground">{t(`actorTypes.${row.actorType}`)}</span>
-        </div>
-      ),
+      render: (row) => {
+        const actorTypeKey = `actorTypes.${row.actorType}`;
+        return (
+          <div className="flex flex-col">
+            <span className="text-foreground">
+              {row.actorName || t(actorTypeKey, { defaultValue: actorTypeKey })}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {t(actorTypeKey, { defaultValue: actorTypeKey })}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: 'action',
@@ -216,7 +221,10 @@ export function ActivityPage() {
               <div className="flex flex-col gap-0.5">
                 <span className="text-xs text-muted-foreground">{t('activity.table.actor')}</span>
                 <span className="text-foreground">
-                  {detailRow.actorName || t(`actorTypes.${detailRow.actorType}`)}
+                  {detailRow.actorName ||
+                    t(`actorTypes.${detailRow.actorType}`, {
+                      defaultValue: `actorTypes.${detailRow.actorType}`,
+                    })}
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">

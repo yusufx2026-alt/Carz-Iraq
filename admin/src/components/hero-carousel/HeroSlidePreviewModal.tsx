@@ -1,18 +1,11 @@
 import {
   ArrowLeft,
   ArrowRight,
-  ExternalLink,
   Globe,
   Monitor,
   Smartphone,
-  Sparkles,
-  X,
 } from 'lucide-react';
-import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import type { HeroSlide, HeroSlideFormValues } from '@/types/hero-carousel';
 
@@ -27,7 +20,6 @@ export function HeroSlidePreviewModal({
   onClose,
   slide,
 }: HeroSlidePreviewModalProps) {
-  const { t } = useTranslation();
   const [device, setDevice] = useState<'desktop' | 'mobile'>('mobile');
   const [previewLocale, setPreviewLocale] = useState<'en' | 'ar' | 'ku'>('en');
 
@@ -77,7 +69,7 @@ export function HeroSlidePreviewModal({
         'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?w=1200';
 
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title="Hero Slide Live Preview" size="xl">
+    <Dialog open={isOpen} onClose={onClose} title="Hero Slide Live Preview" className="max-w-4xl">
       <div className="flex flex-col gap-4">
         {/* Controls Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">

@@ -1,16 +1,4 @@
 import { supabase } from '@/lib/supabase';
-<<<<<<< HEAD
-import type { Notification } from '@/types/notification';
-import { toAppError } from '@/utils/errors';
-
-export async function listNotifications(profileId: string): Promise<Notification[]> {
-  const { data, error } = await supabase
-    .from('notifications')
-    .select('*')
-    .eq('profile_id', profileId)
-    .order('created_at', { ascending: false });
-
-=======
 import type { NotificationTypeEnum } from '@/types/database.types';
 import type { Notification } from '@/types/notification';
 import { toAppError } from '@/utils/errors';
@@ -25,14 +13,12 @@ import { toAppError } from '@/utils/errors';
  * NEW_CAR_REQUEST is dealer-only too -- both are included here anyway so
  * this same grouping works unchanged once a dealer uses it.
  */
-export type NotificationCategory = 'all' | 'messages' | 'appointments' | 'carRequests' | 'system';
+export type NotificationCategory = 'all' | 'carRequests' | 'system';
 
 export const CATEGORY_TYPES: Record<
   Exclude<NotificationCategory, 'all'>,
   NotificationTypeEnum[]
 > = {
-  messages: ['MESSAGE'],
-  appointments: ['APPOINTMENT', 'APPOINTMENT_CONFLICT'],
   carRequests: ['NEW_CAR_REQUEST', 'NEW_CAR_REQUEST_RESPONSE', 'CAR_REQUEST_STATUS'],
   system: [
     'SYSTEM',
@@ -53,40 +39,16 @@ export const CATEGORY_TYPES: Record<
 /** Every notification a client reads is already scoped to profile_id = auth.uid() by RLS (notifications_select_own) -- the .eq() below is belt-and-suspenders for a correct query plan, not the security boundary. */
 export async function listNotifications(
   profileId: string,
-  category: NotificationCategory,
+  category: NotificationCategory = 'all',
 ): Promise<Notification[]> {
   let query = supabase.from('notifications').select('*').eq('profile_id', profileId);
   if (category !== 'all') query = query.in('type', CATEGORY_TYPES[category]);
 
   const { data, error } = await query.order('created_at', { ascending: false }).limit(100);
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
   if (error) throw toAppError(error);
   return data ?? [];
 }
 
-<<<<<<< HEAD
-export async function markNotificationAsRead(notificationId: string): Promise<void> {
-  const { error } = await supabase
-    .from('notifications')
-    .update({ is_read: true, read_at: new Date().toISOString() })
-    .eq('id', notificationId);
-
-  if (error) throw toAppError(error);
-}
-
-export async function markAllNotificationsAsRead(profileId: string): Promise<void> {
-  const { error } = await supabase
-    .from('notifications')
-    .update({ is_read: true, read_at: new Date().toISOString() })
-    .eq('profile_id', profileId)
-    .eq('is_read', false);
-
-  if (error) throw toAppError(error);
-}
-
-export async function getUnreadNotificationCount(profileId: string): Promise<number> {
-  const { count, error } = await supabase
-=======
 /**
  * The one query the header bell badge and the Notification Center share
  * (mirrors admin's own getUnreadCount()) -- a single cheap head-count, never
@@ -101,23 +63,19 @@ export async function getUnreadCount(
   includedTypes?: NotificationTypeEnum[],
 ): Promise<number> {
   let query = supabase
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     .from('notifications')
     .select('*', { count: 'exact', head: true })
     .eq('profile_id', profileId)
     .eq('is_read', false);
-<<<<<<< HEAD
 
-  if (error) throw toAppError(error);
-  return count ?? 0;
-}
-=======
   if (includedTypes) query = query.in('type', includedTypes);
 
   const { count, error } = await query;
   if (error) throw toAppError(error);
   return count ?? 0;
 }
+
+export const getUnreadNotificationCount = getUnreadCount;
 
 export async function markNotificationRead(notificationId: string): Promise<void> {
   const { error } = await supabase
@@ -126,6 +84,8 @@ export async function markNotificationRead(notificationId: string): Promise<void
     .eq('id', notificationId);
   if (error) throw toAppError(error);
 }
+
+export const markNotificationAsRead = markNotificationRead;
 
 /** RLS (notifications_update_own) already scopes this to the caller's own rows -- the .eq('profile_id', ...) below just narrows which of those rows the UPDATE touches. */
 export async function markAllNotificationsRead(profileId: string): Promise<void> {
@@ -137,14 +97,13 @@ export async function markAllNotificationsRead(profileId: string): Promise<void>
   if (error) throw toAppError(error);
 }
 
+export const markAllNotificationsAsRead = markAllNotificationsRead;
+
 export type NotificationDestination =
-  | { pathname: '/conversations/[id]'; params: { id: string } }
   | { pathname: '/requests/[id]'; params: { id: string } }
   | { pathname: '/requests' }
   | { pathname: '/car-requests/[id]'; params: { id: string } }
   | { pathname: '/car-requests' }
-  | { pathname: '/appointments/[id]'; params: { id: string } }
-  | { pathname: '/appointments' }
   | { pathname: '/cars/[id]'; params: { id: string } };
 
 /**
@@ -160,29 +119,15 @@ export function getNotificationDestination(
   notification: Notification,
 ): NotificationDestination | null {
   const data = (notification.data ?? {}) as Record<string, unknown>;
-  const conversationId = typeof data.conversation_id === 'string' ? data.conversation_id : null;
   const requestId = typeof data.request_id === 'string' ? data.request_id : null;
   const carId = typeof data.car_id === 'string' ? data.car_id : null;
-  const appointmentId = typeof data.appointment_id === 'string' ? data.appointment_id : null;
 
   switch (notification.type) {
-    case 'MESSAGE':
-      return conversationId
-        ? { pathname: '/conversations/[id]', params: { id: conversationId } }
-        : null;
-    case 'APPOINTMENT':
-    case 'APPOINTMENT_CONFLICT':
-      return appointmentId
-        ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
-        : { pathname: '/appointments' };
     case 'NEW_CAR_REQUEST_RESPONSE':
       return requestId
         ? { pathname: '/requests/[id]', params: { id: requestId } }
         : { pathname: '/requests' };
-    // CAR_REQUEST_STATUS is only ever sent to a matched showroom's staff/owner
-    // (on_car_request_status_change(), 20260816092000_car_requests.sql), never
-    // to the requesting customer -- it belongs with NEW_CAR_REQUEST's dealer
-    // route, not NEW_CAR_REQUEST_RESPONSE's customer one.
+    // CAR_REQUEST_STATUS and NEW_CAR_REQUEST are dealer-side only
     case 'CAR_REQUEST_STATUS':
     case 'NEW_CAR_REQUEST':
       return requestId
@@ -227,4 +172,3 @@ export function subscribeToOwnNotifications(
     void supabase.removeChannel(channel);
   };
 }
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb

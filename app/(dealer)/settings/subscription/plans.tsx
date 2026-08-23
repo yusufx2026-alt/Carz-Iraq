@@ -56,7 +56,7 @@ export default function DealerPlansScreen() {
               successColor={successColor}
               onSelect={() =>
                 router.push({
-                  pathname: '/(dealer)/settings/subscription/review',
+                  pathname: '/(dealer)/settings/subscription/review' as any,
                   params: { planId: plan.id },
                 })
               }

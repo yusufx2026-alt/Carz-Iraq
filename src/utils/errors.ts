@@ -59,7 +59,12 @@ function isSupabaseStorageError(error: unknown): error is Error {
 }
 
 function isNetworkError(error: unknown): boolean {
-  return error instanceof TypeError && /network|fetch/i.test(error.message);
+  if (error instanceof TypeError && /network|fetch/i.test(error.message)) return true;
+  // AbortError: our own request-timeout wrapper (src/lib/supabase/client.ts)
+  // aborting a stalled request -- from the user's perspective this is
+  // exactly the same "couldn't reach the server" situation as a network
+  // failure, not a bug to report as "unexpected".
+  return error instanceof Error && error.name === 'AbortError';
 }
 
 /** Postgres error codes we give a specific, friendly message for. Anything else falls back to a generic one. */
@@ -77,6 +82,14 @@ export function toAppError(error: unknown): AppError {
   if (isPostgrestLikeError(error)) {
     if (error.code === '42501') {
       return new AppError('AUTHORIZATION_ERROR', POSTGRES_CODE_MESSAGES['42501']!, error);
+    }
+    // P0001 is a plain PL/pgSQL `raise exception` -- every trigger/RPC in
+    // this codebase that raises one writes the message specifically to be
+    // shown to the end user (e.g. "You can have at most N active car
+    // requests at a time."), unlike other Postgres codes which are
+    // implementation details that should stay generic.
+    if (error.code === 'P0001') {
+      return new AppError('VALIDATION_ERROR', error.message, error);
     }
     const friendly = POSTGRES_CODE_MESSAGES[error.code];
     if (friendly) return new AppError('VALIDATION_ERROR', friendly, error);

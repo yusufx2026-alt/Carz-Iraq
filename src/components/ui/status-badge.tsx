@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
 import type {
-  AppointmentStatus,
   CarRequestResponseStatus,
   CarRequestStatus,
   DealerVerificationStatus,
@@ -21,26 +20,26 @@ type Variant = NonNullable<BadgeProps['variant']>;
 // domain, unlike a fully dynamic dispatcher, so there's no reason to trade
 // that safety away.
 
-function listingLabel(t: ReturnType<typeof useTranslation>['t'], status: ListingStatus): string {
+function listingLabel(t: any, status: ListingStatus): string {
   switch (status) {
     case 'DRAFT':
-      return t('car.status.DRAFT');
+      return t('car.status.DRAFT') as string;
     case 'PENDING_REVIEW':
-      return t('car.status.PENDING_REVIEW');
+      return t('car.status.PENDING_REVIEW') as string;
     case 'APPROVED':
-      return t('car.status.APPROVED');
+      return t('car.status.APPROVED') as string;
     case 'REJECTED':
-      return t('car.status.REJECTED');
+      return t('car.status.REJECTED') as string;
     case 'PUBLISHED':
-      return t('car.status.PUBLISHED');
+      return t('car.status.PUBLISHED') as string;
     case 'RESERVED':
-      return t('car.status.RESERVED');
+      return t('car.status.RESERVED') as string;
     case 'SOLD':
-      return t('car.status.SOLD');
+      return t('car.status.SOLD') as string;
     case 'SUSPENDED':
-      return t('car.status.SUSPENDED');
+      return t('car.status.SUSPENDED') as string;
     case 'ARCHIVED':
-      return t('car.status.ARCHIVED');
+      return t('car.status.ARCHIVED') as string;
   }
 }
 
@@ -56,44 +55,10 @@ const LISTING_VARIANT: Record<ListingStatus, Variant> = {
   ARCHIVED: 'secondary',
 };
 
-function appointmentLabel(
-  t: ReturnType<typeof useTranslation>['t'],
-  status: AppointmentStatus,
-): string {
-  switch (status) {
-    case 'PENDING':
-      return t('appointment.status.PENDING');
-    case 'CONFIRMED':
-      return t('appointment.status.CONFIRMED');
-    case 'RESCHEDULED':
-      return t('appointment.status.RESCHEDULED');
-    case 'COMPLETED':
-      return t('appointment.status.COMPLETED');
-    case 'CANCELLED':
-      return t('appointment.status.CANCELLED');
-    case 'DECLINED':
-      return t('appointment.status.DECLINED');
-    case 'NO_SHOW':
-      return t('appointment.status.NO_SHOW');
-  }
-}
 
-// RESCHEDULED renders as "warning," not "success": it means a dealer
-// proposed a new time and it isn't binding until they re-confirm it (the
-// transition table only allows RESCHEDULED -> CONFIRMED, never the other
-// way around) -- see supabase/migrations/20260816091800_appointment_oversight.sql.
-const APPOINTMENT_VARIANT: Record<AppointmentStatus, Variant> = {
-  PENDING: 'warning',
-  CONFIRMED: 'success',
-  RESCHEDULED: 'warning',
-  COMPLETED: 'secondary',
-  CANCELLED: 'destructive',
-  DECLINED: 'destructive',
-  NO_SHOW: 'destructive',
-};
 
 function carRequestLabel(
-  t: ReturnType<typeof useTranslation>['t'],
+  t: any,
   status: CarRequestStatus,
 ): string {
   switch (status) {
@@ -122,7 +87,7 @@ const CAR_REQUEST_VARIANT: Record<CarRequestStatus, Variant> = {
 };
 
 function carRequestResponseLabel(
-  t: ReturnType<typeof useTranslation>['t'],
+  t: any,
   status: CarRequestResponseStatus,
 ): string {
   switch (status) {
@@ -148,7 +113,7 @@ const CAR_REQUEST_RESPONSE_VARIANT: Record<CarRequestResponseStatus, Variant> = 
 };
 
 function dealerVerificationLabel(
-  t: ReturnType<typeof useTranslation>['t'],
+  t: any,
   status: DealerVerificationStatus,
 ): string {
   switch (status) {
@@ -170,7 +135,7 @@ const DEALER_VERIFICATION_VARIANT: Record<DealerVerificationStatus, Variant> = {
   SUSPENDED: 'destructive',
 };
 
-function showroomLabel(t: ReturnType<typeof useTranslation>['t'], status: ShowroomStatus): string {
+function showroomLabel(t: any, status: ShowroomStatus): string {
   switch (status) {
     case 'DRAFT':
       return t('showroom.status.DRAFT');
@@ -194,7 +159,7 @@ const SHOWROOM_VARIANT: Record<ShowroomStatus, Variant> = {
 };
 
 function subscriptionLabel(
-  t: ReturnType<typeof useTranslation>['t'],
+  t: any,
   status: SubscriptionStatus,
 ): string {
   switch (status) {
@@ -219,7 +184,7 @@ const SUBSCRIPTION_VARIANT: Record<SubscriptionStatus, Variant> = {
   EXPIRED: 'destructive',
 };
 
-function paymentLabel(t: ReturnType<typeof useTranslation>['t'], status: PaymentStatus): string {
+function paymentLabel(t: any, status: PaymentStatus): string {
   switch (status) {
     case 'PENDING':
       return t('billing.paymentStatus.PENDING');
@@ -241,7 +206,6 @@ const PAYMENT_VARIANT: Record<PaymentStatus, Variant> = {
 
 export type StatusBadgeProps =
   | { domain: 'listing'; status: ListingStatus; className?: string }
-  | { domain: 'appointment'; status: AppointmentStatus; className?: string }
   | { domain: 'carRequest'; status: CarRequestStatus; className?: string }
   | { domain: 'carRequestResponse'; status: CarRequestResponseStatus; className?: string }
   | { domain: 'dealerVerification'; status: DealerVerificationStatus; className?: string }
@@ -262,14 +226,7 @@ export function StatusBadge(props: StatusBadgeProps) {
           className={props.className}
         />
       );
-    case 'appointment':
-      return (
-        <Badge
-          variant={APPOINTMENT_VARIANT[props.status]}
-          label={appointmentLabel(t, props.status)}
-          className={props.className}
-        />
-      );
+
     case 'carRequest':
       return (
         <Badge

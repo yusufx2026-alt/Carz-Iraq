@@ -2,9 +2,7 @@ import { Link, Stack } from 'expo-router';
 import type { Href } from 'expo-router';
 import {
   Building2,
-  CalendarClock,
   Car,
-  ChevronRight,
   Flag,
   LogOut,
   Settings,
@@ -17,6 +15,7 @@ import { Pressable, View } from 'react-native';
 import { AccountHeader } from '@/components/common/account-header';
 import { Screen } from '@/components/common/screen';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+import { DisclosureChevron } from '@/components/ui/disclosure-chevron';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useAuth } from '@/features/auth/useAuth';
@@ -38,13 +37,12 @@ export default function AdminDashboardScreen() {
   const destructive = useThemeColor('destructive');
 
   const links: AdminLink[] = [
-    { href: '/(admin)/users', label: t('nav.users'), icon: Users },
-    { href: '/(admin)/dealers', label: t('nav.dealers'), icon: Building2 },
-    { href: '/(admin)/showrooms', label: t('nav.showrooms'), icon: Building2 },
-    { href: '/(admin)/cars', label: t('nav.cars'), icon: Car },
-    { href: '/(admin)/reports', label: t('nav.reports'), icon: Flag },
-    { href: '/(admin)/appointments', label: t('nav.appointments'), icon: CalendarClock },
-    { href: '/(admin)/settings', label: t('settings.title'), icon: Settings },
+    { href: '/(admin)/users' as any, label: t('nav.users'), icon: Users },
+    { href: '/(admin)/dealers' as any, label: t('nav.dealers'), icon: Building2 },
+    { href: '/(admin)/showrooms' as any, label: t('nav.showrooms'), icon: Building2 },
+    { href: '/(admin)/cars' as any, label: t('nav.cars'), icon: Car },
+    { href: '/(admin)/reports' as any, label: t('nav.reports'), icon: Flag },
+    { href: '/(admin)/settings' as any, label: t('settings.title'), icon: Settings },
   ];
 
   return (
@@ -70,7 +68,7 @@ export default function AdminDashboardScreen() {
                   <link.icon size={20} color={mutedColor} />
                   <Text>{link.label}</Text>
                 </View>
-                <ChevronRight size={18} color={mutedColor} />
+                <DisclosureChevron size={18} color={mutedColor} />
               </Pressable>
             </Link>
             {index < links.length - 1 && <Separator />}

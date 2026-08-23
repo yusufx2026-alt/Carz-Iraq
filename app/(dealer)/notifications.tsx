@@ -1,75 +1,4 @@
 import { Stack, router } from 'expo-router';
-<<<<<<< HEAD
-import {
-  Bell,
-  Calendar,
-  CheckCheck,
-  ChevronRight,
-  Clock,
-  DollarSign,
-  MessageSquare,
-  Sparkles,
-  Tag,
-} from 'lucide-react-native';
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-
-import { Screen } from '@/components/common/screen';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Text } from '@/components/ui/text';
-import { useAuth } from '@/features/auth/useAuth';
-import {
-  useMarkAllNotificationsAsRead,
-  useMarkNotificationAsRead,
-  useNotifications,
-} from '@/features/notifications/useNotifications';
-import { useThemeColor } from '@/hooks/useThemeColor';
-import { useLocaleStore } from '@/stores/localeStore';
-import type { Notification } from '@/types/notification';
-import { formatRelativeTime } from '@/utils/time';
-
-export default function DealerNotificationsScreen() {
-  const { t } = useTranslation();
-  const { userId } = useAuth();
-  const language = useLocaleStore((state) => state.language);
-  const primaryColor = useThemeColor('primary');
-  const mutedColor = useThemeColor('mutedForeground');
-
-  const notificationsQuery = useNotifications(userId);
-  const markReadMutation = useMarkNotificationAsRead();
-  const markAllReadMutation = useMarkAllNotificationsAsRead();
-  const notifications = notificationsQuery.data ?? [];
-
-  const handleNotificationPress = (item: Notification) => {
-    if (!item.is_read) {
-      markReadMutation.mutate(item.id);
-    }
-    const data = item.data as any;
-    if (data?.request_id) {
-      router.push(`/(dealer)/car-requests/${data.request_id}`);
-    } else if (data?.car_id) {
-      router.push(`/(dealer)/cars/${data.car_id}`);
-    }
-  };
-
-  const getNotificationIcon = (type: string) => {
-    switch (type) {
-      case 'CAR_REQUEST_MATCH':
-        return <Sparkles size={18} color="#10B981" />;
-      default:
-        return <Bell size={18} color={primaryColor} />;
-    }
-=======
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl } from 'react-native';
@@ -116,7 +45,6 @@ export default function DealerNotificationsScreen() {
 
     const destination = notificationsService.getNotificationDestination(notification);
     if (destination) router.push(destination);
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
   };
 
   return (
@@ -124,85 +52,6 @@ export default function DealerNotificationsScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-<<<<<<< HEAD
-          title: t('dealer.notifications.title'),
-          headerRight: () =>
-            notifications.length > 0 ? (
-              <TouchableOpacity
-                onPress={() => userId && markAllReadMutation.mutate(userId)}
-                className="flex-row items-center gap-1"
-              >
-                <CheckCheck size={16} color={primaryColor} />
-                <Text className="text-primary font-semibold text-xs">
-                  {t('notifications.markAllAsRead')}
-                </Text>
-              </TouchableOpacity>
-            ) : null,
-        }}
-      />
-
-      <View className="flex-1 px-4 pt-3">
-        {notificationsQuery.isLoading ? (
-          <View className="flex-1 items-center justify-center p-8">
-            <ActivityIndicator size="large" color={primaryColor} />
-          </View>
-        ) : notifications.length === 0 ? (
-          <EmptyState
-            title={t('dealer.notifications.emptyTitle')}
-            description={t('dealer.notifications.emptyDescription')}
-          />
-        ) : (
-          <FlatList
-            data={notifications}
-            keyExtractor={(item) => item.id}
-            contentContainerClassName="gap-2.5 pb-10"
-            refreshControl={
-              <RefreshControl
-                refreshing={notificationsQuery.isRefetching}
-                onRefresh={() => notificationsQuery.refetch()}
-              />
-            }
-            renderItem={({ item }) => (
-              <Pressable onPress={() => handleNotificationPress(item)}>
-                <Card
-                  className={`p-3.5 flex-row items-start gap-3 ${
-                    !item.is_read ? 'border-primary/40 bg-primary/5' : ''
-                  }`}
-                >
-                  <View className="h-9 w-9 items-center justify-center rounded-full bg-muted mt-0.5">
-                    {getNotificationIcon(item.type)}
-                  </View>
-
-                  <View className="flex-1 gap-1">
-                    <View className="flex-row items-center justify-between">
-                      <Text className="font-bold text-sm" numberOfLines={1}>
-                        {item.title}
-                      </Text>
-                      {!item.is_read && (
-                        <View className="h-2 w-2 rounded-full bg-primary" />
-                      )}
-                    </View>
-
-                    {item.body && (
-                      <Text variant="caption" className="text-xs text-foreground/80 leading-4">
-                        {item.body}
-                      </Text>
-                    )}
-
-                    <View className="flex-row items-center gap-1 pt-1">
-                      <Clock size={11} color={mutedColor} />
-                      <Text variant="caption" className="text-[10px]">
-                        {formatRelativeTime(item.created_at, language)}
-                      </Text>
-                    </View>
-                  </View>
-                </Card>
-              </Pressable>
-            )}
-          />
-        )}
-      </View>
-=======
           title: t('notifications.title'),
           headerRight:
             unreadCount > 0
@@ -211,7 +60,7 @@ export default function DealerNotificationsScreen() {
                     label={t('notifications.markAllRead')}
                     variant="ghost"
                     size="sm"
-                    onPress={() => markAllRead.mutate()}
+                    onPress={() => markAllRead.mutate(undefined)}
                     loading={markAllRead.isPending}
                   />
                 )
@@ -226,8 +75,6 @@ export default function DealerNotificationsScreen() {
       >
         <TabsList>
           <TabsTrigger value="all" label={t('notifications.tabs.all')} />
-          <TabsTrigger value="messages" label={t('notifications.tabs.messages')} />
-          <TabsTrigger value="appointments" label={t('notifications.tabs.appointments')} />
           <TabsTrigger value="carRequests" label={t('notifications.tabs.carRequests')} />
           <TabsTrigger value="system" label={t('notifications.tabs.system')} />
         </TabsList>
@@ -258,7 +105,6 @@ export default function DealerNotificationsScreen() {
           />
         )}
       </QueryBoundary>
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     </Screen>
   );
 }

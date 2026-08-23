@@ -1,13 +1,8 @@
 import { Tabs } from 'expo-router';
-import {
-  Car,
-  FileText,
-  LayoutGrid,
-  Menu,
-} from 'lucide-react-native';
+import { Car, FileText, LayoutGrid, Menu } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
 
@@ -17,6 +12,7 @@ export default function DealerTabsLayout() {
   const inactiveColor = useThemeColor('mutedForeground');
   const background = useThemeColor('background');
   const border = useThemeColor('border');
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -27,8 +23,8 @@ export default function DealerTabsLayout() {
         tabBarStyle: {
           backgroundColor: background,
           borderTopColor: border,
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
+          height: 54 + insets.bottom,
+          paddingBottom: insets.bottom + 8,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
@@ -65,31 +61,9 @@ export default function DealerTabsLayout() {
           tabBarIcon: ({ color, size }) => <Menu color={color} size={size} />,
         }}
       />
-      {/* Hide removed tab items */}
-      <Tabs.Screen
-        name="messages"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="inventory"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="appointments"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          href: null,
-        }}
-      />
+      {/* Hidden routes — still registered so Expo Router resolves their files */}
+      <Tabs.Screen name="inventory" options={{ href: null }} />
+      <Tabs.Screen name="profile" options={{ href: null }} />
     </Tabs>
   );
 }

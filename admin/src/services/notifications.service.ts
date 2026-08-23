@@ -19,7 +19,7 @@ export type NotificationListPriorityFilter = NotificationPriorityEnum | 'all';
 
 /** Powers the Notifications tabs without a separate query per tab. */
 const TAB_TYPES: Record<Exclude<NotificationTab, 'all' | 'unread'>, NotificationTypeEnum[]> = {
-  system: ['SYSTEM', 'SYSTEM_ALERT', 'SYSTEM_ANNOUNCEMENT', 'VERIFICATION'],
+  system: ['SYSTEM', 'SYSTEM_ALERT', 'SYSTEM_ANNOUNCEMENT', 'VERIFICATION', 'SUBSCRIPTION_ALERT'],
   moderation: ['NEW_DEALER', 'NEW_SHOWROOM', 'NEW_VEHICLE_SUBMISSION', 'LISTING_STATUS'],
   reports: ['NEW_REPORT', 'CRITICAL_REPORT', 'REPORT_UPDATE'],
 };
@@ -166,7 +166,6 @@ export function getNotificationDestination(notification: Notification): string |
   const data = (notification.data ?? {}) as Record<string, unknown>;
   const dealerId = typeof data.dealer_id === 'string' ? data.dealer_id : null;
   const reportId = typeof data.report_id === 'string' ? data.report_id : null;
-  const appointmentId = typeof data.appointment_id === 'string' ? data.appointment_id : null;
   const carId = typeof data.car_id === 'string' ? data.car_id : null;
 
   switch (notification.type) {
@@ -183,10 +182,8 @@ export function getNotificationDestination(notification: Notification): string |
     case 'CRITICAL_REPORT':
     case 'REPORT_UPDATE':
       return reportId ? `/reports/${reportId}` : '/reports';
-    case 'APPOINTMENT':
-      return appointmentId ? `/appointments/${appointmentId}` : '/appointments';
-    case 'APPOINTMENT_CONFLICT':
-      return appointmentId ? `/appointments/${appointmentId}` : '/appointments?conflicts=1';
+    case 'SUBSCRIPTION_ALERT':
+      return '/subscriptions';
     default:
       return null;
   }

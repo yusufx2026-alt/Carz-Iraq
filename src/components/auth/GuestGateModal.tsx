@@ -34,18 +34,18 @@ export function GuestGateModal() {
   const primaryColor = useThemeColor('primary');
   const mutedColor = useThemeColor('mutedForeground');
 
-  const { isOpen, title, description, actionName, closeModal } =
+  const { isOpen, title, description, actionName, closeAuthModal } =
     useAuthModalStore();
 
   if (!isOpen) return null;
 
   const handleLogin = () => {
-    closeModal();
+    closeAuthModal();
     router.push('/(auth)/login');
   };
 
   const handleRegister = () => {
-    closeModal();
+    closeAuthModal();
     router.push('/(auth)/register');
   };
 
@@ -54,9 +54,9 @@ export function GuestGateModal() {
       visible={isOpen}
       transparent
       animationType="fade"
-      onRequestClose={closeModal}
+      onRequestClose={closeAuthModal}
     >
-      <TouchableWithoutFeedback onPress={closeModal}>
+      <TouchableWithoutFeedback onPress={closeAuthModal}>
         <View className="flex-1 items-center justify-center bg-black/70 px-4">
           <TouchableWithoutFeedback>
             <Card className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-2xl">
@@ -80,7 +80,7 @@ export function GuestGateModal() {
                 </View>
 
                 <TouchableOpacity
-                  onPress={closeModal}
+                  onPress={closeAuthModal}
                   className="rounded-full p-2 hover:bg-muted"
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
@@ -144,7 +144,7 @@ export function GuestGateModal() {
                 </Button>
 
                 <TouchableOpacity
-                  onPress={closeModal}
+                  onPress={closeAuthModal}
                   className="items-center justify-center py-2.5"
                   activeOpacity={0.7}
                 >

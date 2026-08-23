@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import { app, BrowserWindow, ipcMain, safeStorage, shell } from 'electron';
 
@@ -66,6 +67,24 @@ ipcMain.handle('app:get-version', () => app.getVersion());
 // ----------------------------------------------------------------------------
 
 const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL'];
+
+// Disable HTTP cache and clear stale cache directories in dev mode to prevent
+// Chromium disk cache blockfile corruption errors during Vite HMR.
+if (VITE_DEV_SERVER_URL) {
+  app.commandLine.appendSwitch('disable-http-cache');
+  try {
+    const userDataPath = app.getPath('userData');
+    const dirsToClear = ['Cache', 'GPUCache', 'Code Cache'];
+    for (const dir of dirsToClear) {
+      const dirPath = path.join(userDataPath, dir);
+      if (fsSync.existsSync(dirPath)) {
+        fsSync.rmSync(dirPath, { recursive: true, force: true });
+      }
+    }
+  } catch {
+    // Ignore errors if app.getPath or fsSync fails early in initialization
+  }
+}
 
 function createWindow(): void {
   const win = new BrowserWindow({

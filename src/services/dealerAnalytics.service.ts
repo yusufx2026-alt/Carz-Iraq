@@ -1,8 +1,6 @@
 import {
-  APPOINTMENT_STATUSES,
   CAR_REQUEST_RESPONSE_STATUSES,
   LISTING_STATUSES,
-  type AppointmentStatus,
   type CarRequestResponseStatus,
   type ListingStatus,
 } from '@/constants/statuses';
@@ -56,29 +54,6 @@ export async function getVehicleAnalytics(showroomIds: string[]): Promise<Vehicl
   return { byStatus, totalViews, totalFavorites, totalInquiries };
 }
 
-export interface AppointmentAnalytics {
-  byStatus: Record<AppointmentStatus, number>;
-  total: number;
-}
-
-export async function getAppointmentAnalytics(
-  showroomIds: string[],
-): Promise<AppointmentAnalytics> {
-  const byStatus = zeroFilled(APPOINTMENT_STATUSES);
-  if (showroomIds.length === 0) return { byStatus, total: 0 };
-
-  const { data, error } = await supabase
-    .from('appointments')
-    .select('status')
-    .in('showroom_id', showroomIds);
-  if (error) throw toAppError(error);
-
-  for (const appointment of data ?? []) {
-    byStatus[appointment.status] += 1;
-  }
-
-  return { byStatus, total: data?.length ?? 0 };
-}
 
 export interface CarRequestAnalytics {
   totalMatched: number;

@@ -364,3 +364,31 @@ export const suspendVehicle = (carId: string, reason: string) =>
 // via the dealer's own existing REJECTED -> DRAFT -> resubmit flow.
 export const restoreVehicle = (carId: string) => setVehicleStatus(carId, 'PUBLISHED');
 export const archiveVehicle = (carId: string) => setVehicleStatus(carId, 'ARCHIVED');
+
+/**
+ * Platform merchandising placement (Home's "VIP Cars" / "Best Cars"
+ * sections) -- server-side guarded to Super Admin only via
+ * cars_prevent_merchandising_flag_abuse() (20260823150000_vip_best_cars.sql),
+ * same shape as setVehicleStatus above.
+ */
+export async function setVehicleVip(carId: string, isVip: boolean): Promise<Car> {
+  const { data, error } = await supabase
+    .from('cars')
+    .update({ is_vip: isVip })
+    .eq('id', carId)
+    .select('*')
+    .single();
+  if (error) throw toAppError(error);
+  return data;
+}
+
+export async function setVehicleBest(carId: string, isBest: boolean): Promise<Car> {
+  const { data, error } = await supabase
+    .from('cars')
+    .update({ is_best: isBest })
+    .eq('id', carId)
+    .select('*')
+    .single();
+  if (error) throw toAppError(error);
+  return data;
+}

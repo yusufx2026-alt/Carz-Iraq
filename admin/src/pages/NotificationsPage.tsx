@@ -2,11 +2,9 @@ import {
   AlertTriangle,
   Bell,
   Building2,
-  Calendar,
   Car,
   Flag,
   Megaphone,
-  MessageSquare,
   ShieldCheck,
   Tag,
 } from 'lucide-react';
@@ -72,9 +70,6 @@ const PRIORITIES: NotificationPriorityEnum[] = ['CRITICAL', 'HIGH', 'NORMAL', 'L
 // engine only ever notifies dealers and customers) -- included here purely
 // so this Record stays exhaustive against the full NotificationTypeEnum.
 const ICON_BY_TYPE: Record<NotificationTypeEnum, typeof Bell> = {
-  MESSAGE: MessageSquare,
-  APPOINTMENT: Calendar,
-  APPOINTMENT_CONFLICT: AlertTriangle,
   LISTING_STATUS: Car,
   FAVORITE_PRICE_DROP: Car,
   REPORT_UPDATE: Flag,

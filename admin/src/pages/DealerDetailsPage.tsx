@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/dialog';
 import { LoadingState } from '@/components/ui/loading-state';
-import { StatusBadge } from '@/components/users/status-badge';
 import { useDealer } from '@/features/dealers/useDealer';
 import { useDealerActivity } from '@/features/dealers/useDealerActivity';
 import { useDealerShowrooms } from '@/features/dealers/useDealerShowrooms';
@@ -19,8 +18,6 @@ import { useDealerVerificationMutations } from '@/features/dealers/useDealerVeri
 import { useSetBranchActive } from '@/features/dealers/useSetBranchActive';
 import { useShowroomBranches } from '@/features/dealers/useShowroomBranches';
 import { useShowroomStatusMutations } from '@/features/dealers/useShowroomStatusMutations';
-import { useReactivateUser } from '@/features/users/useReactivateUser';
-import { useSuspendUser } from '@/features/users/useSuspendUser';
 import { toast } from '@/stores/toastStore';
 import type { ListingStatusEnum } from '@/types/database.types';
 import type { Showroom } from '@/types/dealer';
@@ -243,114 +240,7 @@ function BranchesSection({ showroomIds }: { showroomIds: string[] }) {
   );
 }
 
-function StaffSection({ showroomIds }: { showroomIds: string[] }) {
-  const { t } = useTranslation();
-  const staffQuery = useShowroomStaff(showroomIds);
-  const suspendUser = useSuspendUser();
-  const reactivateUser = useReactivateUser();
-  const [reason, setReason] = useState('');
-  const [suspendTargetId, setSuspendTargetId] = useState<string | null>(null);
-
-  function handleReactivate(profileId: string) {
-    reactivateUser.mutate(profileId, {
-      onSuccess: () => toast.success(t('users.reactivateSuccess')),
-      onError: () => toast.error(t('users.mutationError')),
-    });
-  }
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-sm font-semibold text-foreground">
-          {t('dealers.detail.staff')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <QueryBoundary
-          query={staffQuery}
-          loadingMessage={t('common.loading')}
-          isEmpty={(rows) => rows.length === 0}
-          emptyTitle={t('dealers.detail.noStaff')}
-        >
-          {(staffRows) => (
-            <>
-              <ul className="flex flex-col divide-y divide-border">
-                {staffRows.map((staff) => (
-                  <li
-                    key={staff.id}
-                    className="flex items-center justify-between gap-4 py-3 text-sm"
-                  >
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-medium text-foreground">
-                        {staff.profile?.full_name || staff.profile?.email || staff.profile_id}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {t(`staffRoles.${staff.staff_role}`)} — {t(`staffStatuses.${staff.status}`)}
-                      </span>
-                    </div>
-                    {staff.profile && <StatusBadge status={staff.profile.status} />}
-                    <div className="flex gap-2">
-                      {staff.profile?.status === 'SUSPENDED' ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          loading={reactivateUser.isPending}
-                          onClick={() => handleReactivate(staff.profile_id)}
-                        >
-                          {t('users.actions.reactivate')}
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSuspendTargetId(staff.profile_id)}
-                        >
-                          {t('users.actions.suspend')}
-                        </Button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <ConfirmDialog
-                open={!!suspendTargetId}
-                onClose={() => {
-                  setSuspendTargetId(null);
-                  setReason('');
-                }}
-                onConfirm={() => {
-                  if (!suspendTargetId) return;
-                  suspendUser.mutate(
-                    { userId: suspendTargetId, reason },
-                    {
-                      onSuccess: () => {
-                        toast.success(t('users.suspendSuccess'));
-                        setSuspendTargetId(null);
-                        setReason('');
-                      },
-                      onError: () => toast.error(t('users.mutationError')),
-                    },
-                  );
-                }}
-                title={t('users.suspend.title', { name: '' })}
-                description={t('users.suspend.description')}
-                confirmLabel={t('users.suspend.confirm')}
-                variant="destructive"
-                loading={suspendUser.isPending}
-                reason={{
-                  value: reason,
-                  onChange: setReason,
-                  label: t('users.suspend.reasonLabel'),
-                  required: true,
-                }}
-              />
-            </>
-          )}
-        </QueryBoundary>
-      </CardContent>
-    </Card>
-  );
-}function VehiclesSection({ showroomIds }: { showroomIds: string[] }) {
+function VehiclesSection({ showroomIds }: { showroomIds: string[] }) {
   const { t } = useTranslation();
   const vehiclesQuery = useDealerVehicleCounts(showroomIds);
 

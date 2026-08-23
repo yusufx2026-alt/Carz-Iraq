@@ -1,6 +1,4 @@
 import type {
-  AppointmentStatusEnum,
-  AppointmentTypeEnum,
   CarRequestStatusEnum,
   DealerVerificationStatusEnum,
   ListingStatusEnum,
@@ -113,28 +111,6 @@ export interface VehicleAnalytics {
   cars_by_governorate: Record<string, number>;
 }
 
-export interface AppointmentCompletionRates {
-  total_eligible: number;
-  completed: number;
-  cancelled: number;
-  no_show: number;
-  declined: number;
-  completion_rate_pct: number;
-  cancellation_rate_pct: number;
-  no_show_rate_pct: number;
-}
-
-export interface AppointmentAnalytics {
-  total_appointments: number;
-  by_status: Record<AppointmentStatusEnum, number>;
-  by_type: Record<AppointmentTypeEnum, number>;
-  appointments_by_day: AnalyticsDayCount[];
-  /** null when no appointment reached a terminal outcome in range. */
-  completion_rates: AppointmentCompletionRates | null;
-  upcoming_appointments: number;
-  scheduling_conflicts: number;
-}
-
 export interface CarRequestMatchingStats {
   matched_requests: number;
   unmatched_requests: number;
@@ -197,7 +173,6 @@ export interface KpiSummary {
   /** No previous_value: this schema has no status-history table (see analytics_kpi_summary's comment). */
   verified_showrooms: AnalyticsKpiValueOnly;
   active_vehicles: AnalyticsKpiValueOnly;
-  appointments: AnalyticsKpiValue;
   car_requests: AnalyticsKpiValue;
   dealer_responses: AnalyticsKpiValue;
   open_reports: AnalyticsKpiValueOnly;

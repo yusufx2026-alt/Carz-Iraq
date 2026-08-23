@@ -51,7 +51,7 @@ export function Select<T extends string = string>({
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         className={cn(
-          'h-12 flex-row items-center justify-between rounded-md border border-input bg-background px-4',
+          'h-14 flex-row items-center justify-between rounded-2xl border border-input bg-background px-4',
           error && 'border-destructive',
           disabled && 'opacity-50',
         )}

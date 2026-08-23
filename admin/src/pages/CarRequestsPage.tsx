@@ -1,160 +1,212 @@
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
-import { FileQuestion } from 'lucide-react';
-import { EmptyState } from '@/components/common/EmptyState';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
-const DEFAULT_REQUESTS = [
-  {
-    id: 'req-001',
-    target_city: 'Baghdad',
-    budget_max: 32000,
-    currency: 'USD',
-    status: 'ACTIVE',
-    notes: 'Looking for Toyota Land Cruiser 2022 VXR, pearl white with zero accidents.',
-    created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-    customer: { full_name: 'Mustafa Al-Bayati', phone: '+964 771 234 5678' },
-  },
-  {
-    id: 'req-002',
-    target_city: 'Erbil',
-    budget_max: 24500,
-    currency: 'USD',
-    status: 'RESPONDED',
-    notes: 'Hyundai Tucson or Kia Sportage 2023 AWD, clean title.',
-    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
-    customer: { full_name: 'Rebwar Barzani', phone: '+964 750 333 4455' },
-  },
-];
+import { DataTable, type DataTableColumn, type DataTableSort, PaginationBar } from '@/components/ui/data-table';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import type { LanguageCode } from '@/constants/languages';
+import { useCarRequests } from '@/features/car-requests/useCarRequests';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import type {
+  CarRequest,
+  CarRequestSortKey,
+  CarRequestStatusFilter,
+} from '@/services/car-requests.service';
+import { formatCurrency } from '@/utils/currency';
 
-export const CarRequestsPage: React.FC = () => {
-  const [statusFilter, setStatusFilter] = useState('ALL');
+const PAGE_SIZE = 25;
 
-  const { data: requests, isLoading, refetch } = useQuery({
-    queryKey: ['admin', 'carRequests', statusFilter],
-    queryFn: async () => {
-      try {
-        let query = (supabase as any)
-          .from('car_requests')
-          .select(`
-            id, target_city, budget_max, currency, status, notes, created_at,
-            customer:profiles(id, full_name, phone)
-          `);
+const STATUS_STYLES: Record<CarRequest['status'], string> = {
+  OPEN: 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/30',
+  MATCHING:
+    'bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-500/30',
+  RESPONSES_AVAILABLE:
+    'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/30',
+  CLOSED: 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700',
+  EXPIRED: 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700',
+  CANCELLED: 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-500/30',
+};
 
-        if (statusFilter !== 'ALL') {
-          query = query.eq('status', statusFilter);
-        }
+function toDataTableSort(sortKey: CarRequestSortKey): DataTableSort | undefined {
+  if (sortKey === 'newest' || sortKey === 'oldest') {
+    return { column: 'created_at', direction: sortKey === 'newest' ? 'desc' : 'asc' };
+  }
+  if (sortKey === 'responses_desc') {
+    return { column: 'response_count', direction: 'desc' };
+  }
+  if (sortKey === 'expires_asc') {
+    return { column: 'expires_at', direction: 'asc' };
+  }
+  return undefined;
+}
 
-        const { data, error } = await query.order('created_at', { ascending: false });
-        if (error || !data || data.length === 0) return DEFAULT_REQUESTS;
-        return data;
-      } catch (e) {
-        return DEFAULT_REQUESTS;
-      }
-    },
+function formatBudget(
+  row: Pick<CarRequest, 'min_price' | 'max_price' | 'currency'>,
+  language: LanguageCode,
+): string {
+  const currency = row.currency as Parameters<typeof formatCurrency>[1];
+  if (row.min_price == null && row.max_price == null) return '—';
+  if (row.min_price != null && row.max_price != null) {
+    return `${formatCurrency(row.min_price, currency, language)} – ${formatCurrency(row.max_price, currency, language)}`;
+  }
+  const amount = row.min_price ?? row.max_price!;
+  return formatCurrency(amount, currency, language);
+}
+
+export function CarRequestsPage() {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const language = i18n.language as LanguageCode;
+
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<CarRequestStatusFilter>('all');
+  const [sort, setSort] = useState<CarRequestSortKey>('newest');
+  const [page, setPage] = useState(1);
+  const debouncedSearch = useDebouncedValue(search, 300);
+
+  const requestsQuery = useCarRequests({
+    search: debouncedSearch,
+    status,
+    sort,
+    page: page - 1,
+    pageSize: PAGE_SIZE,
   });
 
-  const displayRequests = requests || DEFAULT_REQUESTS;
+  function resetToFirstPage<T>(setter: (value: T) => void) {
+    return (value: T) => {
+      setter(value);
+      setPage(1);
+    };
+  }
+
+  function handleSortChange(column: string) {
+    if (column === 'created_at') setSort(sort === 'newest' ? 'oldest' : 'newest');
+    if (column === 'response_count') setSort('responses_desc');
+    if (column === 'expires_at') setSort('expires_asc');
+  }
+
+  const columns: DataTableColumn<CarRequest>[] = [
+    {
+      key: 'vehicle',
+      header: t('carRequests.table.vehicle'),
+      render: (row) => (
+        <div className="flex flex-col">
+          <span className="font-medium">
+            {row.brand_name || '—'} {row.model_name || ''}
+          </span>
+          {(row.min_year || row.max_year) && (
+            <span className="text-xs text-muted-foreground">
+              {row.min_year ?? ''}
+              {row.min_year || row.max_year ? '–' : ''}
+              {row.max_year ?? ''}
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'customer',
+      header: t('carRequests.table.customer'),
+      render: (row) => row.customer_name || '—',
+    },
+    {
+      key: 'budget',
+      header: t('carRequests.table.budget'),
+      render: (row) => formatBudget(row, language),
+    },
+    {
+      key: 'governorate',
+      header: t('carRequests.table.location'),
+      render: (row) => (row.governorate ? t(`governorates.${row.governorate}`, row.governorate) : t('common.all')),
+    },
+    {
+      key: 'status',
+      header: t('carRequests.table.status'),
+      render: (row) => (
+        <span
+          className={`inline-block rounded-full border px-2.5 py-1 text-[11px] font-bold ${STATUS_STYLES[row.status]}`}
+        >
+          {t(`carRequestStatuses.${row.status}`)}
+        </span>
+      ),
+    },
+    {
+      key: 'response_count',
+      header: t('carRequests.table.responses'),
+      sortable: true,
+      render: (row) => row.response_count,
+    },
+    {
+      key: 'created_at',
+      header: t('carRequests.table.created'),
+      sortable: true,
+      render: (row) => new Date(row.created_at).toLocaleDateString(),
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FileQuestion className="w-6 h-6 text-red-600 dark:text-red-500" />
-            "Request a Car" Marketplace Demands
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Customer vehicle inquiries and reverse-matching requests for dealerships
-          </p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-xl font-semibold text-foreground">{t('carRequests.title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('carRequests.subtitle')}</p>
+      </div>
 
-        {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-sm">
-          {['ALL', 'ACTIVE', 'RESPONDED', 'CLOSED', 'EXPIRED'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
-              className={`px-3.5 py-1.5 rounded-lg font-semibold transition-colors ${
-                statusFilter === st
-                  ? 'bg-red-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {st}
-            </button>
-          ))}
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[16rem] flex-1">
+          <Input
+            placeholder={t('carRequests.searchPlaceholder')}
+            value={search}
+            onChange={(event) => resetToFirstPage(setSearch)(event.target.value)}
+          />
+        </div>
+        <div className="w-52">
+          <Select
+            label={t('carRequests.filters.status')}
+            value={status}
+            onChange={(event) =>
+              resetToFirstPage(setStatus)(event.target.value as CarRequestStatusFilter)
+            }
+            options={[
+              { value: 'all', label: t('carRequests.filters.allStatuses') },
+              { value: 'OPEN', label: t('carRequestStatuses.OPEN') },
+              { value: 'MATCHING', label: t('carRequestStatuses.MATCHING') },
+              { value: 'RESPONSES_AVAILABLE', label: t('carRequestStatuses.RESPONSES_AVAILABLE') },
+              { value: 'CLOSED', label: t('carRequestStatuses.CLOSED') },
+              { value: 'EXPIRED', label: t('carRequestStatuses.EXPIRED') },
+              { value: 'CANCELLED', label: t('carRequestStatuses.CANCELLED') },
+            ]}
+          />
         </div>
       </div>
 
-      {/* Table */}
-      {isLoading ? (
-        <div className="py-16 text-center text-slate-400 text-sm flex items-center justify-center gap-2">
-          <div className="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-          <span>Loading car requests...</span>
-        </div>
-      ) : displayRequests.length === 0 ? (
-        <EmptyState
-          icon={FileQuestion}
-          title="No Car Requests Found"
-          description={`No customer car requests match the status "${statusFilter}".`}
-          actionLabel="Refresh Requests"
-          onAction={() => refetch()}
-        />
+      {requestsQuery.isError ? (
+        <ErrorState error={requestsQuery.error} onRetry={() => void requestsQuery.refetch()} />
+      ) : requestsQuery.data && requestsQuery.data.rows.length === 0 && !requestsQuery.isFetching ? (
+        <EmptyState title={t('carRequests.empty.title')} description={t('carRequests.empty.description')} />
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-          <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300">
-            <thead className="bg-slate-100 dark:bg-slate-950/90 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <tr>
-                <th className="py-3.5 px-4">Requested Vehicle</th>
-                <th className="py-3.5 px-4">Customer</th>
-                <th className="py-3.5 px-4">Target Budget</th>
-                <th className="py-3.5 px-4">Location</th>
-                <th className="py-3.5 px-4">Specs Required</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4 text-right">Date</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-              {displayRequests.map((req: any) => (
-                <tr key={req.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                  <td className="py-3.5 px-4 font-mono font-bold text-xs text-red-600 dark:text-red-400">
-                    #{req.id?.slice(0, 8)}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-semibold text-slate-900 dark:text-white">{req.customer?.full_name || 'Customer'}</div>
-                    <div className="text-xs text-slate-500">{req.customer?.phone || ''}</div>
-                  </td>
-                  <td className="py-3.5 px-4 font-black text-emerald-600 dark:text-emerald-400">
-                    ${req.budget_max?.toLocaleString()} {req.currency || 'USD'}
-                  </td>
-                  <td className="py-3.5 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {req.target_city || 'All Iraq'}
-                  </td>
-                  <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate">
-                    {req.notes}
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                      req.status === 'ACTIVE'
-                        ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                        : 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30'
-                    }`}>
-                      {req.status}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-right text-xs text-slate-500 dark:text-slate-400">
-                    {new Date(req.created_at).toLocaleDateString()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <DataTable
+            columns={columns}
+            rows={requestsQuery.data?.rows ?? []}
+            getRowId={(row) => row.id}
+            onRowClick={(row) => navigate(`/car-requests/${row.id}`)}
+            sort={toDataTableSort(sort)}
+            onSortChange={handleSortChange}
+            isLoading={requestsQuery.isPending}
+          />
+          <PaginationBar
+            page={page}
+            pageSize={PAGE_SIZE}
+            totalCount={requestsQuery.data?.totalCount ?? 0}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );
-};
+}
 
 export default CarRequestsPage;

@@ -1,27 +1,19 @@
 import {
-  Calendar,
-  Check,
   Eye,
   Globe,
-  Image as ImageIcon,
-  Link,
-  Plus,
-  Trash2,
   UploadCloud,
   X,
 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
 
 import { HeroSlidePreviewModal } from '@/components/hero-carousel/HeroSlidePreviewModal';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/stores/toastStore';
 import {
   useCreateHeroSlide,
   useTargetEntities,
@@ -64,7 +56,6 @@ export function HeroSlideFormModal({
   onClose,
   slide,
 }: HeroSlideFormModalProps) {
-  const { t } = useTranslation();
   const createMutation = useCreateHeroSlide();
   const updateMutation = useUpdateHeroSlide();
   const uploadMutation = useUploadHeroImage();
@@ -104,7 +95,7 @@ export function HeroSlideFormModal({
     end_at: '',
   });
 
-  const [searchTargetQuery, setSearchTargetQuery] = useState('');
+  const [searchTargetQuery] = useState('');
   const targetEntitiesQuery = useTargetEntities(form.button_action, searchTargetQuery);
 
   useEffect(() => {
@@ -185,8 +176,9 @@ export function HeroSlideFormModal({
         setForm((prev) => ({ ...prev, mobile_image_url: publicUrl }));
       }
       toast.success('Upload complete', `${target === 'desktop' ? 'Desktop' : 'Mobile'} image uploaded.`);
-    } catch (err: any) {
-      toast.error('Upload failed', err.message ?? 'Could not upload image.');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not upload image.';
+      toast.error('Upload failed', message);
     }
   };
 
@@ -241,8 +233,9 @@ export function HeroSlideFormModal({
             toast.success('Slide Updated', 'Hero carousel slide updated successfully.');
             onClose();
           },
-          onError: (err: any) => {
-            toast.error('Update Failed', err.message ?? 'Could not update slide.');
+          onError: (err) => {
+            const message = err instanceof Error ? err.message : 'Could not update slide.';
+            toast.error('Update Failed', message);
           },
         },
       );
@@ -252,8 +245,9 @@ export function HeroSlideFormModal({
           toast.success('Slide Created', 'Hero carousel slide published successfully.');
           onClose();
         },
-        onError: (err: any) => {
-          toast.error('Creation Failed', err.message ?? 'Could not create slide.');
+        onError: (err) => {
+          const message = err instanceof Error ? err.message : 'Could not create slide.';
+          toast.error('Creation Failed', message);
         },
       });
     }
@@ -264,10 +258,10 @@ export function HeroSlideFormModal({
   return (
     <>
       <Dialog
-        isOpen={isOpen}
+        open={isOpen}
         onClose={onClose}
         title={slide ? 'Edit Hero Carousel Slide' : 'Create Hero Carousel Slide'}
-        size="xl"
+        className="max-w-4xl"
       >
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           {/* Top Bar: Preview Action & Language Switcher */}

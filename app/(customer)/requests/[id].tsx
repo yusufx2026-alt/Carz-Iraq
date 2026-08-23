@@ -36,12 +36,8 @@ export default function CarRequestDetailsScreen() {
   const cancelMutation = useCancelCarRequest();
   const closeMutation = useCloseCarRequest();
   const markViewedMutation = useMarkCarRequestResponseViewed(id);
-<<<<<<< HEAD
-=======
-  const contactDealerMutation = useGetOrCreateConversation();
   const [confirmCancelVisible, setConfirmCancelVisible] = useState(false);
   const [confirmCloseVisible, setConfirmCloseVisible] = useState(false);
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 
   useCarRequestRealtime(id);
 

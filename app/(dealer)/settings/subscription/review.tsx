@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, CheckCircle2 } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -11,11 +11,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Text } from '@/components/ui/text';
+import { toast } from '@/components/ui/toast';
 import { useActiveShowroomId } from '@/features/dealerContext/useDealerContext';
-import { usePlans, useSubscriptionSummary } from '@/features/subscriptions/useSubscriptions';
+import {
+  usePlans,
+  useRequestPlanChange,
+  useSubscriptionSummary,
+} from '@/features/subscriptions/useSubscriptions';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { useLocaleStore } from '@/stores/localeStore';
 import { formatCurrency } from '@/utils/currency';
+import { toAppError } from '@/utils/errors';
 
 export default function DealerPlanReviewScreen() {
   const { t } = useTranslation();
@@ -23,13 +29,26 @@ export default function DealerPlanReviewScreen() {
   const { activeShowroomId } = useActiveShowroomId();
   const plansQuery = usePlans();
   const summaryQuery = useSubscriptionSummary(activeShowroomId);
+  const requestPlanChangeMutation = useRequestPlanChange();
   const successColor = useThemeColor('success');
   const mutedColor = useThemeColor('mutedForeground');
   const language = useLocaleStore((state) => state.language);
+  const isRtl = useLocaleStore((state) => state.isRtl);
   const [requested, setRequested] = useState(false);
 
   const newPlan = plansQuery.data?.find((plan) => plan.id === planId);
   const currentPlan = summaryQuery.data?.plan;
+
+  const handleRequestPlan = () => {
+    if (!activeShowroomId || !newPlan) return;
+    requestPlanChangeMutation.mutate(
+      { showroomId: activeShowroomId, requestedPlanId: newPlan.id },
+      {
+        onSuccess: () => setRequested(true),
+        onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
+      },
+    );
+  };
 
   return (
     <Screen edges={['bottom']}>
@@ -50,7 +69,7 @@ export default function DealerPlanReviewScreen() {
           </Text>
           <Button
             label={t('dealerBilling.done')}
-            onPress={() => router.replace('/(dealer)/settings/subscription')}
+            onPress={() => router.replace('/(dealer)/settings/subscription' as any)}
             className="mt-4 w-full"
           />
         </View>
@@ -64,7 +83,11 @@ export default function DealerPlanReviewScreen() {
                 </Text>
                 <Text variant="label">{currentPlan?.name ?? '—'}</Text>
               </View>
-              <ArrowRight size={18} color={mutedColor} />
+              {isRtl ? (
+                <ArrowLeft size={18} color={mutedColor} />
+              ) : (
+                <ArrowRight size={18} color={mutedColor} />
+              )}
               <View className="flex-1 items-end gap-1">
                 <Text variant="caption" className="text-muted-foreground">
                   {t('dealerBilling.reviewNewLabel')}
@@ -92,7 +115,11 @@ export default function DealerPlanReviewScreen() {
             description={t('dealerBilling.reviewDisclaimerBody')}
           />
 
-          <Button label={t('dealerBilling.requestButton')} onPress={() => setRequested(true)} />
+          <Button
+            label={t('dealerBilling.requestButton')}
+            onPress={handleRequestPlan}
+            loading={requestPlanChangeMutation.isPending}
+          />
         </ScrollView>
       )}
     </Screen>

@@ -16,6 +16,24 @@ export interface TargetEntityOption {
   imageUrl?: string;
 }
 
+/**
+ * `audit_logs` rows are written exclusively by the `write_audit_log()`
+ * SECURITY DEFINER function (see database.types.ts) -- its generated
+ * `Insert` type is intentionally `Record<string, never>` so application
+ * code can't construct a valid insert. These best-effort client-side audit
+ * writes (silently no-op'd on failure below) predate that lockdown; this
+ * narrow local type lets them keep compiling without loosening the real
+ * generated `Insert` type.
+ */
+interface AuditLogInsertBuilder {
+  insert: (payload: {
+    action: string;
+    entity_type: string;
+    entity_id: string;
+    metadata: Record<string, unknown>;
+  }) => Promise<{ error: unknown }>;
+}
+
 export const heroCarouselService = {
   /**
    * List all slides with optional filtering
@@ -81,12 +99,12 @@ export const heroCarouselService = {
 
     // Log admin audit action
     try {
-      await supabase.from('audit_logs').insert({
+      await (supabase.from('audit_logs') as unknown as AuditLogInsertBuilder).insert({
         action: 'HERO_SLIDE_CREATED',
         entity_type: 'HERO_SLIDE',
         entity_id: data.id,
         metadata: { title: data.title_en, status: data.status },
-      } as any);
+      });
     } catch {
       // Non-blocking audit log
     }
@@ -108,12 +126,12 @@ export const heroCarouselService = {
     if (error) throw error;
 
     try {
-      await supabase.from('audit_logs').insert({
+      await (supabase.from('audit_logs') as unknown as AuditLogInsertBuilder).insert({
         action: 'HERO_SLIDE_UPDATED',
         entity_type: 'HERO_SLIDE',
         entity_id: id,
         metadata: { updates },
-      } as any);
+      });
     } catch {
       // Non-blocking
     }
@@ -133,12 +151,12 @@ export const heroCarouselService = {
     if (error) throw error;
 
     try {
-      await supabase.from('audit_logs').insert({
+      await (supabase.from('audit_logs') as unknown as AuditLogInsertBuilder).insert({
         action: 'HERO_SLIDE_STATUS_CHANGED',
         entity_type: 'HERO_SLIDE',
         entity_id: id,
         metadata: { newStatus: status },
-      } as any);
+      });
     } catch {
       // Non-blocking
     }
@@ -159,7 +177,7 @@ export const heroCarouselService = {
         await supabase
           .from('hero_slides')
           .update({ display_order: i + 1 })
-          .eq('id', slideIds[i]);
+          .eq('id', slideIds[i]!);
       }
     }
   },
@@ -183,12 +201,12 @@ export const heroCarouselService = {
     }
 
     try {
-      await supabase.from('audit_logs').insert({
+      await (supabase.from('audit_logs') as unknown as AuditLogInsertBuilder).insert({
         action: forceDelete ? 'HERO_SLIDE_DELETED' : 'HERO_SLIDE_ARCHIVED',
         entity_type: 'HERO_SLIDE',
         entity_id: id,
         metadata: { forceDelete },
-      } as any);
+      });
     } catch {
       // Non-blocking
     }

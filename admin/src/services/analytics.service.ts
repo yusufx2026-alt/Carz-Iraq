@@ -1,6 +1,5 @@
 import type {
   ActivityAnalytics,
-  AppointmentAnalytics,
   CarRequestAnalytics,
   DealerAnalytics,
   KpiSummary,
@@ -26,7 +25,6 @@ async function callAnalyticsRpc<T>(
     | 'analytics_dealer_stats'
     | 'analytics_showroom_stats'
     | 'analytics_vehicle_stats'
-    | 'analytics_appointment_stats'
     | 'analytics_car_request_stats'
     | 'analytics_report_stats'
     | 'analytics_activity_stats'
@@ -59,13 +57,6 @@ export async function getShowroomAnalytics(
 
 export async function getVehicleAnalytics(dateFrom: Date, dateTo: Date): Promise<VehicleAnalytics> {
   return callAnalyticsRpc<VehicleAnalytics>('analytics_vehicle_stats', dateFrom, dateTo);
-}
-
-export async function getAppointmentAnalytics(
-  dateFrom: Date,
-  dateTo: Date,
-): Promise<AppointmentAnalytics> {
-  return callAnalyticsRpc<AppointmentAnalytics>('analytics_appointment_stats', dateFrom, dateTo);
 }
 
 export async function getCarRequestAnalytics(

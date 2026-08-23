@@ -40,8 +40,10 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Text } from '@/components/ui/text';
 import { toast } from '@/components/ui/toast';
+import { IRAQ_GOVERNORATES } from '@/constants/app';
 import { useAuth } from '@/features/auth/useAuth';
 import { usePublishedCars } from '@/features/cars/useCars';
+import type { CarListFilters } from '@/services/cars.service';
 import { useMyFavorites, useToggleFavorite } from '@/features/favorites/useFavorites';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import { getPublicUrl } from '@/lib/storage';
@@ -54,46 +56,13 @@ import { formatCurrency, formatNumber } from '@/utils/currency';
 
 const { width } = Dimensions.get('window');
 
-const BODY_TYPES: { label: string; value: BodyTypeEnum }[] = [
-  { label: 'SUV / 4x4', value: 'SUV' },
-  { label: 'Sedan', value: 'SEDAN' },
-  { label: 'Crossover', value: 'CROSSOVER' },
-  { label: 'Pickup Truck', value: 'PICKUP' },
-  { label: 'Coupe', value: 'COUPE' },
-  { label: 'Hatchback', value: 'HATCHBACK' },
-];
+const BODY_TYPES: BodyTypeEnum[] = ['SUV', 'SEDAN', 'CROSSOVER', 'PICKUP', 'COUPE', 'HATCHBACK'];
 
-const FUEL_TYPES: { label: string; value: FuelTypeEnum }[] = [
-  { label: 'Petrol', value: 'PETROL' },
-  { label: 'Diesel', value: 'DIESEL' },
-  { label: 'Hybrid', value: 'HYBRID' },
-  { label: 'Electric', value: 'ELECTRIC' },
-];
+const FUEL_TYPES: FuelTypeEnum[] = ['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC'];
 
-const TRANSMISSIONS: { label: string; value: TransmissionTypeEnum }[] = [
-  { label: 'Automatic', value: 'AUTOMATIC' },
-  { label: 'Manual', value: 'MANUAL' },
-  { label: 'CVT', value: 'CVT' },
-];
+const TRANSMISSIONS: TransmissionTypeEnum[] = ['AUTOMATIC', 'MANUAL', 'CVT'];
 
-const CONDITIONS: { label: string; value: ConditionTypeEnum }[] = [
-  { label: 'New', value: 'NEW' },
-  { label: 'Used', value: 'USED' },
-  { label: 'Certified Pre-Owned', value: 'CERTIFIED_PRE_OWNED' },
-];
-
-const GOVERNORATES = [
-  'Baghdad',
-  'Erbil',
-  'Basra',
-  'Sulaymaniyah',
-  'Duhok',
-  'Kirkuk',
-  'Najaf',
-  'Karbala',
-  'Nineveh',
-  'Anbar',
-];
+const CONDITIONS: ConditionTypeEnum[] = ['NEW', 'USED', 'CERTIFIED_PRE_OWNED'];
 
 export default function ExploreScreen() {
   const { t } = useTranslation();
@@ -113,7 +82,7 @@ export default function ExploreScreen() {
   const [selectedFuelType, setSelectedFuelType] = useState<FuelTypeEnum | undefined>();
   const [selectedTransmission, setSelectedTransmission] = useState<TransmissionTypeEnum | undefined>();
   const [selectedCondition, setSelectedCondition] = useState<ConditionTypeEnum | undefined>();
-  const [selectedCity, setSelectedCity] = useState<string | undefined>();
+  const [selectedGovernorate, setSelectedGovernorate] = useState<string | undefined>();
   const [minPrice, setMinPrice] = useState<string>('');
   const [maxPrice, setMaxPrice] = useState<string>('');
   const [minYear, setMinYear] = useState<string>('');
@@ -128,7 +97,7 @@ export default function ExploreScreen() {
       fuelType: selectedFuelType,
       transmission: selectedTransmission,
       condition: selectedCondition,
-      city: selectedCity,
+      governorate: selectedGovernorate,
       priceMin: minPrice ? parseFloat(minPrice) : undefined,
       priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
       yearMin: minYear ? parseInt(minYear, 10) : undefined,
@@ -142,7 +111,7 @@ export default function ExploreScreen() {
       selectedFuelType,
       selectedTransmission,
       selectedCondition,
-      selectedCity,
+      selectedGovernorate,
       minPrice,
       maxPrice,
       minYear,
@@ -163,7 +132,7 @@ export default function ExploreScreen() {
     selectedFuelType,
     selectedTransmission,
     selectedCondition,
-    selectedCity,
+    selectedGovernorate,
     minPrice,
     maxPrice,
     minYear,
@@ -175,7 +144,7 @@ export default function ExploreScreen() {
     setSelectedFuelType(undefined);
     setSelectedTransmission(undefined);
     setSelectedCondition(undefined);
-    setSelectedCity(undefined);
+    setSelectedGovernorate(undefined);
     setMinPrice('');
     setMaxPrice('');
     setMinYear('');
@@ -195,10 +164,10 @@ export default function ExploreScreen() {
         onSuccess: (newFavState) => {
           if (!userId) {
             toast.success(
-              newFavState ? 'Saved to Device' : 'Removed from Saved',
+              newFavState ? t('explore.toast.savedTitle') : t('explore.toast.removedTitle'),
               newFavState
-                ? 'Saved locally to your device. Sign in anytime to sync across devices.'
-                : 'Vehicle removed from your saved list.',
+                ? t('explore.toast.savedDescription')
+                : t('explore.toast.removedDescription'),
             );
           }
         },
@@ -240,7 +209,7 @@ export default function ExploreScreen() {
             </Text>
             <View className="flex-row items-center gap-2 pt-0.5">
               <Badge variant="secondary" label={String(item.year)} />
-              <Text variant="caption">{formatNumber(item.mileage_km, language)} km</Text>
+              <Text variant="caption">{t('car.mileageUnit', { value: formatNumber(item.mileage_km, language) })}</Text>
             </View>
           </View>
         </Pressable>
@@ -290,11 +259,11 @@ export default function ExploreScreen() {
               <Badge variant="secondary" label={String(item.year)} />
               <View className="flex-row items-center gap-1">
                 <Gauge size={12} color={mutedColor} />
-                <Text variant="caption">{formatNumber(item.mileage_km, language)} km</Text>
+                <Text variant="caption">{t('car.mileageUnit', { value: formatNumber(item.mileage_km, language) })}</Text>
               </View>
               <View className="flex-row items-center gap-1">
                 <Fuel size={12} color={mutedColor} />
-                <Text variant="caption">{item.fuel_type ?? 'Petrol'}</Text>
+                <Text variant="caption">{t(`fuelTypes.${item.fuel_type ?? 'PETROL'}`)}</Text>
               </View>
             </View>
           </View>
@@ -437,22 +406,22 @@ export default function ExploreScreen() {
                 <View className="flex-row flex-wrap gap-2">
                   {BODY_TYPES.map((bt) => (
                     <TouchableOpacity
-                      key={bt.value}
+                      key={bt}
                       onPress={() =>
-                        setSelectedBodyType(selectedBodyType === bt.value ? undefined : bt.value)
+                        setSelectedBodyType(selectedBodyType === bt ? undefined : bt)
                       }
-                      className={`px-3 py-2 rounded-xl border ${
-                        selectedBodyType === bt.value
+                      className={`px-3 py-2 rounded-full border ${
+                        selectedBodyType === bt
                           ? 'bg-primary border-primary'
                           : 'bg-muted border-border'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          selectedBodyType === bt.value ? 'text-white' : 'text-foreground'
+                          selectedBodyType === bt ? 'text-white' : 'text-foreground'
                         }`}
                       >
-                        {bt.label}
+                        {t(`bodyTypes.${bt}`)}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -464,7 +433,7 @@ export default function ExploreScreen() {
                 <Text className="font-semibold text-sm">{t('car.price')}</Text>
                 <View className="flex-row items-center gap-3">
                   <Input
-                    placeholder="Min Price ($)"
+                    placeholder={t('carRequest.fields.minPrice')}
                     keyboardType="numeric"
                     value={minPrice}
                     onChangeText={setMinPrice}
@@ -472,7 +441,7 @@ export default function ExploreScreen() {
                   />
                   <Text className="text-muted-foreground">-</Text>
                   <Input
-                    placeholder="Max Price ($)"
+                    placeholder={t('carRequest.fields.maxPrice')}
                     keyboardType="numeric"
                     value={maxPrice}
                     onChangeText={setMaxPrice}
@@ -486,7 +455,7 @@ export default function ExploreScreen() {
                 <Text className="font-semibold text-sm">{t('car.year')}</Text>
                 <View className="flex-row items-center gap-3">
                   <Input
-                    placeholder="Min Year"
+                    placeholder={t('carRequest.fields.minYear')}
                     keyboardType="numeric"
                     value={minYear}
                     onChangeText={setMinYear}
@@ -494,7 +463,7 @@ export default function ExploreScreen() {
                   />
                   <Text className="text-muted-foreground">-</Text>
                   <Input
-                    placeholder="Max Year"
+                    placeholder={t('carRequest.fields.maxYear')}
                     keyboardType="numeric"
                     value={maxYear}
                     onChangeText={setMaxYear}
@@ -509,22 +478,22 @@ export default function ExploreScreen() {
                 <View className="flex-row flex-wrap gap-2">
                   {CONDITIONS.map((cond) => (
                     <TouchableOpacity
-                      key={cond.value}
+                      key={cond}
                       onPress={() =>
-                        setSelectedCondition(selectedCondition === cond.value ? undefined : cond.value)
+                        setSelectedCondition(selectedCondition === cond ? undefined : cond)
                       }
-                      className={`px-3 py-2 rounded-xl border ${
-                        selectedCondition === cond.value
+                      className={`px-3 py-2 rounded-full border ${
+                        selectedCondition === cond
                           ? 'bg-primary border-primary'
                           : 'bg-muted border-border'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          selectedCondition === cond.value ? 'text-white' : 'text-foreground'
+                          selectedCondition === cond ? 'text-white' : 'text-foreground'
                         }`}
                       >
-                        {cond.label}
+                        {t(`car.condition_.${cond}`)}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -537,22 +506,22 @@ export default function ExploreScreen() {
                 <View className="flex-row flex-wrap gap-2">
                   {FUEL_TYPES.map((ft) => (
                     <TouchableOpacity
-                      key={ft.value}
+                      key={ft}
                       onPress={() =>
-                        setSelectedFuelType(selectedFuelType === ft.value ? undefined : ft.value)
+                        setSelectedFuelType(selectedFuelType === ft ? undefined : ft)
                       }
-                      className={`px-3 py-2 rounded-xl border ${
-                        selectedFuelType === ft.value
+                      className={`px-3 py-2 rounded-full border ${
+                        selectedFuelType === ft
                           ? 'bg-primary border-primary'
                           : 'bg-muted border-border'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          selectedFuelType === ft.value ? 'text-white' : 'text-foreground'
+                          selectedFuelType === ft ? 'text-white' : 'text-foreground'
                         }`}
                       >
-                        {ft.label}
+                        {t(`fuelTypes.${ft}`)}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -563,22 +532,24 @@ export default function ExploreScreen() {
               <View className="gap-2">
                 <Text className="font-semibold text-sm">{t('carRequest.fields.city')}</Text>
                 <View className="flex-row flex-wrap gap-2">
-                  {GOVERNORATES.map((city) => (
+                  {IRAQ_GOVERNORATES.map((code) => (
                     <TouchableOpacity
-                      key={city}
-                      onPress={() => setSelectedCity(selectedCity === city ? undefined : city)}
-                      className={`px-3 py-2 rounded-xl border ${
-                        selectedCity === city
+                      key={code}
+                      onPress={() =>
+                        setSelectedGovernorate(selectedGovernorate === code ? undefined : code)
+                      }
+                      className={`px-3 py-2 rounded-full border ${
+                        selectedGovernorate === code
                           ? 'bg-primary border-primary'
                           : 'bg-muted border-border'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          selectedCity === city ? 'text-white' : 'text-foreground'
+                          selectedGovernorate === code ? 'text-white' : 'text-foreground'
                         }`}
                       >
-                        {city}
+                        {t(`governorates.${code}`)}
                       </Text>
                     </TouchableOpacity>
                   ))}

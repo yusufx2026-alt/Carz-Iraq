@@ -23,7 +23,7 @@ export const registerSchema = z
     // Self-registration can only ever choose between the two public-facing
     // roles; ADMIN/SUPER_ADMIN are granted by an existing admin, never at signup
     // (enforced again, independently, by handle_new_user() in the database).
-    accountType: z.enum(['CUSTOMER', 'DEALER_OWNER']),
+    accountType: z.enum(['CUSTOMER', 'DEALER']),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match.",

@@ -177,13 +177,12 @@ export function UsersPage() {
         <p className="text-sm text-muted-foreground">{t('users.subtitle')}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {(
           [
             ['total', stats?.total],
             ['customers', stats?.customers],
             ['dealers', stats?.dealers],
-            ['dealerStaff', stats?.dealerStaff],
             ['active', stats?.active],
             ['suspended', stats?.suspended],
           ] as const

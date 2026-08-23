@@ -10,12 +10,6 @@ export function useVehicleAnalytics(showroomIds: string[]) {
   });
 }
 
-export function useAppointmentAnalytics(showroomIds: string[]) {
-  return useQuery({
-    queryKey: queryKeys.dealerAnalytics.appointments(showroomIds),
-    queryFn: () => dealerAnalyticsService.getAppointmentAnalytics(showroomIds),
-  });
-}
 
 export function useCarRequestAnalytics(showroomIds: string[]) {
   return useQuery({

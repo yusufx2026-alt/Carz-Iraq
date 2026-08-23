@@ -14,7 +14,6 @@ const ENTITY_TYPES_WITH_A_CATEGORY = [
   'dealer',
   'showroom',
   'car',
-  'appointment',
   'report',
   'system_notification',
 ];
@@ -102,9 +101,7 @@ export async function getActivity(params: ActivityListParams): Promise<ActivityL
     case 'VEHICLE':
       query = query.eq('entity_type', 'car');
       break;
-    case 'APPOINTMENT':
-      query = query.eq('entity_type', 'appointment');
-      break;
+
     case 'REPORT':
       query = query.eq('entity_type', 'report');
       break;

@@ -26,7 +26,10 @@ export function EmptyState({
 
   return (
     <View className="flex-1 items-center justify-center gap-3 px-8 py-12">
-      <Icon size={40} color={mutedColor} />
+      <View className="items-center justify-center">
+        <View className="absolute h-24 w-24 rounded-full bg-primary/10" />
+        <Icon size={40} color={mutedColor} />
+      </View>
       <View className="gap-1">
         <Text variant="heading" className="text-center">
           {title}
@@ -38,7 +41,7 @@ export function EmptyState({
         )}
       </View>
       {actionLabel && onAction && (
-        <Button label={actionLabel} onPress={onAction} className="mt-2" />
+        <Button label={actionLabel} onPress={onAction} className="mt-2 rounded-full" />
       )}
     </View>
   );

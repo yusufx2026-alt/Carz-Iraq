@@ -3,9 +3,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query/queryClient';
 import * as favoritesService from '@/services/favorites.service';
-<<<<<<< HEAD
 import { useGuestStore } from '@/stores/guestStore';
-import type { CarWithMedia } from '@/types/car';
+import type { CarSummary, CarWithMedia } from '@/types/car';
 
 export function useMyFavorites(profileId: string | null) {
   const localFavoriteIds = useGuestStore((state) => state.localFavoriteIds);
@@ -25,6 +24,14 @@ export function useMyFavorites(profileId: string | null) {
   });
 }
 
+export function useFavoriteCars(profileId: string | null) {
+  return useQuery<CarSummary[]>({
+    queryKey: queryKeys.favorites.all(),
+    queryFn: () => favoritesService.listFavoriteCars(profileId as string),
+    enabled: !!profileId,
+  });
+}
+
 export function useIsFavorite(profileId: string | null, carId: string) {
   const isLocalFav = useGuestStore((state) => state.isLocalFavorite(carId));
 
@@ -41,6 +48,8 @@ export function useIsFavorite(profileId: string | null, carId: string) {
     enabled: Boolean(carId),
   });
 }
+
+export const useIsFavorited = useIsFavorite;
 
 export function useToggleFavorite() {
   const toggleLocal = useGuestStore((state) => state.toggleLocalFavorite);
@@ -72,22 +81,9 @@ export function useToggleFavorite() {
         void queryClient.invalidateQueries({ queryKey: ['favorites', 'local'] });
         void queryClient.invalidateQueries({ queryKey: ['favorites', 'check', 'local', carId] });
       }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.cars.all() });
-=======
-
-export function useFavoriteCars(profileId: string | null) {
-  return useQuery({
-    queryKey: queryKeys.favorites.all(),
-    queryFn: () => favoritesService.listFavoriteCars(profileId as string),
-    enabled: !!profileId,
-  });
-}
-
-export function useIsFavorited(profileId: string | null, carId: string) {
-  return useQuery({
-    queryKey: queryKeys.favorites.isFavorited(carId),
-    queryFn: () => favoritesService.isFavorited(profileId as string, carId),
-    enabled: !!profileId,
+    },
   });
 }
 
@@ -107,7 +103,6 @@ export function useRemoveFavorite() {
       favoritesService.removeFavorite(input.profileId, input.carId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all() });
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     },
   });
 }

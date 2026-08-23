@@ -16,16 +16,16 @@ export interface BrandCardProps {
 export function BrandCard({ brand, onPress }: BrandCardProps) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={brand.name}>
-      <View className="w-20 items-center gap-2">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-secondary">
+      <View className="w-24 items-center gap-2 rounded-2xl border border-border bg-card p-4">
+        <View className="h-12 w-12 items-center justify-center rounded-full bg-secondary">
           {brand.logo_url ? (
             <Image
               source={{ uri: brand.logo_url }}
-              style={{ width: 40, height: 40 }}
+              style={{ width: 32, height: 32 }}
               contentFit="contain"
             />
           ) : (
-            <Text className="text-lg font-bold text-secondary-foreground">
+            <Text className="text-base font-bold text-secondary-foreground">
               {brand.name.slice(0, 2).toUpperCase()}
             </Text>
           )}

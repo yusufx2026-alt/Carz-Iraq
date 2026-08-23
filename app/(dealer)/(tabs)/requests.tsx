@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import {
   Calendar,
   CheckCircle,
-  ChevronRight,
   Clock,
   MapPin,
   MessageSquare,
@@ -25,6 +24,7 @@ import { Screen } from '@/components/common/screen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DisclosureChevron } from '@/components/ui/disclosure-chevron';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Text } from '@/components/ui/text';
@@ -155,7 +155,7 @@ export default function DealerRequestsTabScreen() {
                         Match available in inventory
                       </Text>
                     </View>
-                    <ChevronRight size={16} color={mutedColor} />
+                    <DisclosureChevron size={16} color={mutedColor} />
                   </View>
                 </Card>
               </Pressable>

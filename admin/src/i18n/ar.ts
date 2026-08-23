@@ -47,6 +47,7 @@ export default {
     dealers: 'الوكلاء',
     showrooms: 'المعارض',
     vehicles: 'المركبات',
+    brands: 'الماركات',
     carRequests: 'طلبات السيارات',
     marketing: 'التسويق والمحتوى',
     heroCarousel: 'شريط البانر الرئيسي',

@@ -3,14 +3,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query/queryClient';
 import * as notificationsService from '@/services/notifications.service';
-<<<<<<< HEAD
-
-export function useNotifications(profileId: string | null) {
-  return useQuery({
-    queryKey: profileId ? queryKeys.notifications.list(profileId) : queryKeys.notifications.all(),
-    queryFn: () =>
-      profileId ? notificationsService.listNotifications(profileId) : Promise.resolve([]),
-=======
 import { CATEGORY_TYPES, type NotificationCategory } from '@/services/notifications.service';
 import {
   useNotificationPreferencesStore,
@@ -29,7 +21,7 @@ function useEnabledNotificationTypes(): NotificationTypeEnum[] {
     .flatMap(([, types]) => types);
 }
 
-export function useNotifications(profileId: string | null, category: NotificationCategory) {
+export function useNotifications(profileId: string | null, category: NotificationCategory = 'all') {
   const enabledTypes = useEnabledNotificationTypes();
 
   return useQuery({
@@ -51,50 +43,34 @@ export function useUnreadNotificationCount(profileId: string | null) {
   return useQuery({
     queryKey: queryKeys.notifications.unreadCount(disabledCategories.join(',')),
     queryFn: () => notificationsService.getUnreadCount(profileId as string, enabledTypes),
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     enabled: !!profileId,
   });
 }
 
-<<<<<<< HEAD
-export function useUnreadNotificationsCount(profileId: string | null) {
-  return useQuery({
-    queryKey: profileId ? ['notifications', 'unread', profileId] : ['notifications', 'unread'],
-    queryFn: () =>
-      profileId ? notificationsService.getUnreadNotificationCount(profileId) : Promise.resolve(0),
-    enabled: !!profileId,
-    refetchInterval: 30000,
-  });
-}
+export const useUnreadNotificationsCount = useUnreadNotificationCount;
 
-export function useMarkNotificationAsRead() {
-  return useMutation({
-    mutationFn: (notificationId: string) =>
-      notificationsService.markNotificationAsRead(notificationId),
-=======
 export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (notificationId: string) =>
       notificationsService.markNotificationRead(notificationId),
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
     },
   });
 }
 
-<<<<<<< HEAD
-export function useMarkAllNotificationsAsRead() {
+export const useMarkNotificationAsRead = useMarkNotificationRead;
+
+export function useMarkAllNotificationsRead(profileId?: string | null) {
   return useMutation({
-    mutationFn: (profileId: string) =>
-      notificationsService.markAllNotificationsAsRead(profileId),
-=======
-export function useMarkAllNotificationsRead(profileId: string | null) {
-  return useMutation({
-    mutationFn: () => notificationsService.markAllNotificationsRead(profileId as string),
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
+    mutationFn: (explicitProfileId?: string) => {
+      const pid = explicitProfileId ?? profileId;
+      return notificationsService.markAllNotificationsRead(pid as string);
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all() });
     },
   });
 }
+
+export const useMarkAllNotificationsAsRead = useMarkAllNotificationsRead;

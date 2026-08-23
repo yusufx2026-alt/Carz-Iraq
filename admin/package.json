@@ -13,7 +13,22 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "i18n:check": "node scripts/check-i18n-parity.mts"
+    "i18n:check": "node scripts/check-i18n-parity.mts",
+    "dist": "npm run build && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.carziraq.admin",
+    "productName": "Carz Iraq Admin",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    }
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.0",

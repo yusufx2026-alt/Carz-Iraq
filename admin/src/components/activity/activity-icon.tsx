@@ -1,7 +1,6 @@
 import {
   Bell,
   Building2,
-  Calendar,
   Car,
   Flag,
   KeyRound,
@@ -18,7 +17,6 @@ const ICON_BY_CATEGORY: Record<ActivityCategory, typeof Bell> = {
   DEALER: Building2,
   SHOWROOM: Store,
   VEHICLE: Car,
-  APPOINTMENT: Calendar,
   CAR_REQUEST: Tag,
   REPORT: Flag,
   NOTIFICATION: Bell,

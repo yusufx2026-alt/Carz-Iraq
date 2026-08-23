@@ -8,9 +8,7 @@ export type ShowroomBranch = Database['public']['Tables']['showroom_branches']['
 export type ShowroomBranchInsert = Database['public']['Tables']['showroom_branches']['Insert'];
 export type ShowroomBranchUpdate = Database['public']['Tables']['showroom_branches']['Update'];
 
-export type ShowroomStaff = Database['public']['Tables']['showroom_staff']['Row'];
-export type ShowroomStaffInsert = Database['public']['Tables']['showroom_staff']['Insert'];
-export type ShowroomStaffUpdate = Database['public']['Tables']['showroom_staff']['Update'];
+
 
 /** showroom_branches.working_hours' real shape -- stored as jsonb (Json in the generated Row type), see docs/DATABASE.md §4.2. */
 export interface DayHours {

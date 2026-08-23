@@ -37,7 +37,7 @@ export default function ShowroomBranchesScreen() {
           headerRight: canManage
             ? () => (
                 <Pressable
-                  onPress={() => router.push('/(dealer)/showroom/branches/create')}
+                  onPress={() => router.push('/(dealer)/showroom/branches/create' as any)}
                   accessibilityRole="button"
                   accessibilityLabel={t('dealerShowroom.addBranch')}
                 >
@@ -56,7 +56,7 @@ export default function ShowroomBranchesScreen() {
         <EmptyState
           title={t('dealerShowroom.noBranchesTitle')}
           actionLabel={canManage ? t('dealerShowroom.addBranch') : undefined}
-          onAction={canManage ? () => router.push('/(dealer)/showroom/branches/create') : undefined}
+          onAction={canManage ? () => router.push('/(dealer)/showroom/branches/create' as any) : undefined}
         />
       ) : (
         <FlatList
@@ -73,7 +73,7 @@ export default function ShowroomBranchesScreen() {
           renderItem={({ item }) => (
             <Pressable
               onPress={() =>
-                canManage && router.push(`/(dealer)/showroom/branches/${item.id}/edit`)
+                canManage && router.push(`/(dealer)/showroom/branches/${item.id}/edit` as any)
               }
               accessibilityRole="button"
               disabled={!canManage}
@@ -114,7 +114,7 @@ export default function ShowroomBranchesScreen() {
         <Button
           variant="outline"
           label={t('dealerShowroom.addBranch')}
-          onPress={() => router.push('/(dealer)/showroom/branches/create')}
+          onPress={() => router.push('/(dealer)/showroom/branches/create' as any)}
           className="mt-3"
         />
       )}

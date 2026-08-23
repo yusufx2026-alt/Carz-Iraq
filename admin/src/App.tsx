@@ -15,6 +15,8 @@ import { AccessDeniedPage } from '@/pages/AccessDeniedPage';
 import { ActivityPage } from '@/pages/ActivityPage';
 import { AnalyticsPage } from '@/pages/AnalyticsPage';
 import { AuditPage } from '@/pages/AuditPage';
+import { BrandsPage } from '@/pages/BrandsPage';
+import { CarRequestDetailsPage } from '@/pages/CarRequestDetailsPage';
 import { CarRequestsPage } from '@/pages/CarRequestsPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DealerDetailsPage } from '@/pages/DealerDetailsPage';
@@ -79,7 +81,9 @@ export function App() {
             <Route path="showrooms" element={<ShowroomsPage />} />
             <Route path="vehicles" element={<VehiclesPage />} />
             <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
+            <Route path="brands" element={<BrandsPage />} />
             <Route path="car-requests" element={<CarRequestsPage />} />
+            <Route path="car-requests/:id" element={<CarRequestDetailsPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="reports/:id" element={<ReportDetailsPage />} />
 

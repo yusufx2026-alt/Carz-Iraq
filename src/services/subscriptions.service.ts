@@ -5,7 +5,6 @@ import { toAppError } from '@/utils/errors';
 export interface SubscriptionUsage {
   listings: number;
   branches: number;
-  staff: number;
 }
 
 export interface SubscriptionSummary {
@@ -44,7 +43,7 @@ export async function getSubscriptionSummary(showroomId: string): Promise<Subscr
     plan = data;
   }
 
-  const [listingsResult, branchesResult, staffResult] = await Promise.all([
+  const [listingsResult, branchesResult] = await Promise.all([
     supabase
       .from('cars')
       .select('id', { count: 'exact', head: true })
@@ -54,15 +53,9 @@ export async function getSubscriptionSummary(showroomId: string): Promise<Subscr
       .from('showroom_branches')
       .select('id', { count: 'exact', head: true })
       .eq('showroom_id', showroomId),
-    supabase
-      .from('showroom_staff')
-      .select('id', { count: 'exact', head: true })
-      .eq('showroom_id', showroomId)
-      .in('status', ['INVITED', 'ACTIVE']),
   ]);
   if (listingsResult.error) throw toAppError(listingsResult.error);
   if (branchesResult.error) throw toAppError(branchesResult.error);
-  if (staffResult.error) throw toAppError(staffResult.error);
 
   return {
     subscription,
@@ -70,7 +63,6 @@ export async function getSubscriptionSummary(showroomId: string): Promise<Subscr
     usage: {
       listings: listingsResult.count ?? 0,
       branches: branchesResult.count ?? 0,
-      staff: staffResult.count ?? 0,
     },
   };
 }
@@ -96,35 +88,17 @@ export async function listPayments(showroomId: string): Promise<Payment[]> {
 }
 
 /**
- * Accepting a staff invite (Prompt 32 Phase H). Two plain sequential
- * updates, not an RPC -- showroom_staff UPDATE RLS already lets the
- * invitee flip their own row (`profile_id = auth.uid()`, §6), and profiles
- * UPDATE RLS already lets them update their own row. The only thing that
- * would otherwise block the role change is prevent_role_self_escalation()
- * (20260816092600_dealer_subscriptions_staff.sql, 2nd revision), which
- * this satisfies by construction: it only allows CUSTOMER -> DEALER_STAFF
- * once a real ACTIVE showroom_staff row already names this exact profile
- * -- so the staff row must flip to ACTIVE first, strictly before the role
- * update runs. Reordering these two calls would make the role update fail.
+ * The only path a plan-change request can travel: subscriptions has no
+ * client-write policy (by design, see getSubscriptionSummary's comment), so
+ * this calls request_plan_change() -- a SECURITY DEFINER RPC that notifies
+ * every super admin instead of mutating the row directly.
  */
-export async function acceptStaffInvite(staffId: string, profileId: string): Promise<void> {
-  const { error: staffError } = await supabase
-    .from('showroom_staff')
-    .update({ status: 'ACTIVE', joined_at: new Date().toISOString() })
-    .eq('id', staffId);
-  if (staffError) throw toAppError(staffError);
-
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({ role: 'DEALER_STAFF' })
-    .eq('id', profileId);
-  if (profileError) throw toAppError(profileError);
-}
-
-export async function declineStaffInvite(staffId: string): Promise<void> {
-  const { error } = await supabase
-    .from('showroom_staff')
-    .update({ status: 'REMOVED' })
-    .eq('id', staffId);
+export async function requestPlanChange(showroomId: string, requestedPlanId: string): Promise<void> {
+  const { error } = await supabase.rpc('request_plan_change', {
+    p_showroom_id: showroomId,
+    p_requested_plan_id: requestedPlanId,
+  });
   if (error) throw toAppError(error);
 }
+
+

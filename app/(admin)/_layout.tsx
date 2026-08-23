@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
 
+import { useHeaderScreenOptions } from '@/hooks/useHeaderScreenOptions';
+
 /**
  * Role gating lives in app/_layout.tsx's Stack.Protected; this is a plain
  * layout. Mobile admin is a lightweight moderation surface for on-the-go
@@ -10,5 +12,6 @@ import { Stack } from 'expo-router';
  * changes.
  */
 export default function AdminLayout() {
-  return <Stack screenOptions={{ headerShown: true }} />;
+  const headerScreenOptions = useHeaderScreenOptions();
+  return <Stack screenOptions={{ headerShown: true, ...headerScreenOptions }} />;
 }

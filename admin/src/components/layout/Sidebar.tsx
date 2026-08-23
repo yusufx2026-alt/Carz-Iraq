@@ -7,7 +7,6 @@ import {
   BarChart3,
   Bell,
   Building2,
-  Calendar,
   Car,
   ChevronDown,
   ChevronRight,
@@ -24,8 +23,10 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  Tag,
   Users,
 } from 'lucide-react';
+import type { ParseKeys } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
@@ -35,15 +36,17 @@ import { cn } from '@/utils/cn';
 
 // ─── Nav structure ────────────────────────────────────────────────────────────
 
+type NavLabelKey = ParseKeys<'common'>;
+
 interface NavItem {
   to: string;
-  labelKey: string;
+  labelKey: NavLabelKey;
   icon: React.ElementType;
   end?: boolean;
 }
 
 interface NavGroup {
-  labelKey?: string; // undefined = ungrouped (rendered without header)
+  labelKey?: NavLabelKey; // undefined = ungrouped (rendered without header)
   items: NavItem[];
   defaultOpen?: boolean;
   collapsible?: boolean;
@@ -72,6 +75,7 @@ const NAV_GROUPS: NavGroup[] = [
     defaultOpen: true,
     items: [
       { to: '/vehicles', labelKey: 'nav.vehicles', icon: Car },
+      { to: '/brands', labelKey: 'nav.brands', icon: Tag },
       { to: '/car-requests', labelKey: 'nav.carRequests', icon: FileText },
     ],
   },
@@ -122,7 +126,7 @@ function SidebarGroupHeader({
   onToggle,
   collapsible,
 }: {
-  labelKey: string;
+  labelKey: NavLabelKey;
   isOpen: boolean;
   onToggle: () => void;
   collapsible: boolean;
@@ -197,7 +201,7 @@ export function Sidebar() {
   return (
     <nav
       aria-label="Admin navigation"
-      className="flex w-60 shrink-0 flex-col gap-0.5 border-e border-border bg-card"
+      className="flex w-100 shrink-0 flex-col gap-0.5 border-e border-border bg-card"
     >
       {/* Logo area */}
       <div className="flex items-center gap-2 px-4 py-4">
@@ -219,7 +223,7 @@ export function Sidebar() {
           }
         >
           <Search className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="flex-1">{t('search.placeholder').split(',')[0].trim()}…</span>
+          <span className="flex-1">{((t('search.placeholder') || '').split(',')[0] ?? '').trim()}…</span>
           <kbd className="ml-auto rounded border border-border bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
             {t('search.shortcut')}
           </kbd>

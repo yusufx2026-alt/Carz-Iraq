@@ -1,8 +1,6 @@
 import type {
   DealerVerificationStatusEnum,
   ShowroomStatusEnum,
-  StaffRoleEnum,
-  StaffStatusEnum,
 } from '@/types/database.types';
 import type { Profile } from '@/types/profile';
 import { toAppError } from '@/utils/errors';
@@ -89,7 +87,6 @@ export interface UserStatistics {
   total: number;
   customers: number;
   dealers: number;
-  dealerStaff: number;
   active: number;
   suspended: number;
 }
@@ -97,16 +94,15 @@ export interface UserStatistics {
 export async function getUserStatistics(): Promise<UserStatistics> {
   const headCount = () => supabase.from('profiles').select('*', { count: 'exact', head: true });
 
-  const [total, customers, dealers, dealerStaff, active, suspended] = await Promise.all([
+  const [total, customers, dealers, active, suspended] = await Promise.all([
     headCount(),
     headCount().eq('role', 'CUSTOMER'),
     headCount().eq('role', 'DEALER_OWNER'),
-    headCount().eq('role', 'DEALER_STAFF'),
     headCount().eq('status', 'ACTIVE'),
     headCount().eq('status', 'SUSPENDED'),
   ]);
 
-  for (const result of [total, customers, dealers, dealerStaff, active, suspended]) {
+  for (const result of [total, customers, dealers, active, suspended]) {
     if (result.error) throw toAppError(result.error);
   }
 
@@ -114,7 +110,6 @@ export async function getUserStatistics(): Promise<UserStatistics> {
     total: total.count ?? 0,
     customers: customers.count ?? 0,
     dealers: dealers.count ?? 0,
-    dealerStaff: dealerStaff.count ?? 0,
     active: active.count ?? 0,
     suspended: suspended.count ?? 0,
   };
@@ -175,29 +170,21 @@ export type UserRelations =
   | {
       kind: 'customer';
       favoritesCount: number;
-      appointmentsCount: number;
-      conversationsCount: number;
       reportsCount: number;
     }
   | {
       kind: 'dealer';
+      dealerId: string | null;
       businessName: string;
       verificationStatus: DealerVerificationStatusEnum;
       showrooms: { id: string; name: string; status: ShowroomStatusEnum }[];
       branchesCount: number;
       vehiclesCount: number;
-      staffCount: number;
-    }
-  | {
-      kind: 'staff';
-      showroomName: string | null;
-      staffRole: StaffRoleEnum;
-      staffStatus: StaffStatusEnum;
     }
   | { kind: 'admin' };
 
 async function countWhereIn(
-  table: 'showroom_branches' | 'cars' | 'showroom_staff',
+  table: 'showroom_branches' | 'cars',
   showroomIds: string[],
 ): Promise<number> {
   if (showroomIds.length === 0) return 0;
@@ -218,36 +205,23 @@ async function countWhereIn(
  */
 export async function getUserRelations(user: Profile): Promise<UserRelations> {
   if (user.role === 'CUSTOMER') {
-    // Four different tables with four different column sets -- a shared
-    // generic "headCount(table)" helper fights postgrest-js's per-table
-    // inference (see dashboard.service.ts for the same lesson), so each
-    // query is written out directly instead.
-    const [favorites, appointments, conversations, reports] = await Promise.all([
+    // Two different tables with two different column sets
+    const [favorites, reports] = await Promise.all([
       supabase
         .from('favorites')
         .select('*', { count: 'exact', head: true })
         .eq('profile_id', user.id),
       supabase
-        .from('appointments')
-        .select('*', { count: 'exact', head: true })
-        .eq('customer_id', user.id),
-      supabase
-        .from('conversations')
-        .select('*', { count: 'exact', head: true })
-        .eq('customer_id', user.id),
-      supabase
         .from('reports')
         .select('*', { count: 'exact', head: true })
         .eq('reporter_id', user.id),
     ]);
-    for (const result of [favorites, appointments, conversations, reports]) {
+    for (const result of [favorites, reports]) {
       if (result.error) throw toAppError(result.error);
     }
     return {
       kind: 'customer',
       favoritesCount: favorites.count ?? 0,
-      appointmentsCount: appointments.count ?? 0,
-      conversationsCount: conversations.count ?? 0,
       reportsCount: reports.count ?? 0,
     };
   }
@@ -262,12 +236,12 @@ export async function getUserRelations(user: Profile): Promise<UserRelations> {
     if (!dealer) {
       return {
         kind: 'dealer',
+        dealerId: null,
         businessName: '',
         verificationStatus: 'PENDING',
         showrooms: [],
         branchesCount: 0,
         vehiclesCount: 0,
-        staffCount: 0,
       };
     }
 
@@ -278,51 +252,19 @@ export async function getUserRelations(user: Profile): Promise<UserRelations> {
     if (showroomsError) throw toAppError(showroomsError);
 
     const showroomIds = (showrooms ?? []).map((showroom) => showroom.id);
-    const [branchesCount, vehiclesCount, staffCount] = await Promise.all([
+    const [branchesCount, vehiclesCount] = await Promise.all([
       countWhereIn('showroom_branches', showroomIds),
       countWhereIn('cars', showroomIds),
-      countWhereIn('showroom_staff', showroomIds),
     ]);
 
     return {
       kind: 'dealer',
+      dealerId: dealer.id,
       businessName: dealer.business_name,
       verificationStatus: dealer.verification_status,
       showrooms: showrooms ?? [],
       branchesCount,
       vehiclesCount,
-      staffCount,
-    };
-  }
-
-  if (user.role === 'DEALER_STAFF') {
-    const { data: staffRow, error: staffError } = await supabase
-      .from('showroom_staff')
-      .select('showroom_id, staff_role, status')
-      .eq('profile_id', user.id)
-      .maybeSingle();
-    if (staffError) throw toAppError(staffError);
-    if (!staffRow) {
-      return {
-        kind: 'staff',
-        showroomName: null,
-        staffRole: 'SALES_AGENT',
-        staffStatus: 'INVITED',
-      };
-    }
-
-    const { data: showroom, error: showroomError } = await supabase
-      .from('showrooms')
-      .select('name')
-      .eq('id', staffRow.showroom_id)
-      .maybeSingle();
-    if (showroomError) throw toAppError(showroomError);
-
-    return {
-      kind: 'staff',
-      showroomName: showroom?.name ?? null,
-      staffRole: staffRow.staff_role,
-      staffStatus: staffRow.status,
     };
   }
 

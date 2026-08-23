@@ -50,6 +50,30 @@ export async function listFeaturedCars(limit = 10): Promise<CarSummary[]> {
   return attachCoverImages(data ?? []);
 }
 
+export async function listVipCars(limit = 10): Promise<CarSummary[]> {
+  const { data, error } = await supabase
+    .from('cars')
+    .select('*')
+    .in('status', PUBLIC_LISTING_STATUSES)
+    .eq('is_vip', true)
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .limit(limit);
+  if (error) throw toAppError(error);
+  return attachCoverImages(data ?? []);
+}
+
+export async function listBestCars(limit = 10): Promise<CarSummary[]> {
+  const { data, error } = await supabase
+    .from('cars')
+    .select('*')
+    .in('status', PUBLIC_LISTING_STATUSES)
+    .eq('is_best', true)
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .limit(limit);
+  if (error) throw toAppError(error);
+  return attachCoverImages(data ?? []);
+}
+
 export async function listNewArrivals(limit = 10): Promise<CarSummary[]> {
   const { data, error } = await supabase
     .from('cars')

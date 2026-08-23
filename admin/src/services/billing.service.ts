@@ -3,6 +3,17 @@ import { toAppError } from '@/utils/errors';
 
 import { supabase } from '@/lib/supabase';
 
+/**
+ * `admin_create_plan`, `admin_update_plan`, and `admin_update_subscription_status`
+ * are Postgres functions this admin app calls but that aren't in the
+ * generated `Database['public']['Functions']` map yet -- calling `.rpc()`
+ * directly on the typed client would reject the function name at compile
+ * time, so these calls go through a narrowly-typed ad-hoc client instead.
+ */
+interface AdHocRpcClient {
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+}
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -37,6 +48,9 @@ export interface Subscription {
   // Joined
   plan_name?: string;
   plan_code?: string;
+  plan_price_amount?: number;
+  plan_price_currency?: string;
+  plan_max_active_listings?: number | null;
   showroom_name?: string;
   dealer_business_name?: string;
 }
@@ -163,12 +177,12 @@ export async function getSubscriptionPlan(id: string): Promise<SubscriptionPlan>
 }
 
 export async function createSubscriptionPlan(input: CreatePlanInput): Promise<SubscriptionPlan> {
-  const { data, error } = await supabase.rpc('admin_create_plan', {
+  const { data, error } = await (supabase as unknown as AdHocRpcClient).rpc('admin_create_plan', {
     p_code: input.code,
     p_name: input.name,
     p_description: input.description ?? null,
     p_price_amount: input.price_amount,
-    p_price_currency: input.price_currency as never,
+    p_price_currency: input.price_currency,
     p_billing_interval: input.billing_interval,
     p_max_active_listings: input.max_active_listings ?? null,
     p_max_branches: input.max_branches ?? null,
@@ -183,12 +197,12 @@ export async function updateSubscriptionPlan(
   id: string,
   input: UpdatePlanInput,
 ): Promise<SubscriptionPlan> {
-  const { data, error } = await supabase.rpc('admin_update_plan', {
+  const { data, error } = await (supabase as unknown as AdHocRpcClient).rpc('admin_update_plan', {
     p_id: id,
     p_name: input.name ?? null,
     p_description: input.description ?? null,
     p_price_amount: input.price_amount ?? null,
-    p_price_currency: (input.price_currency as never) ?? null,
+    p_price_currency: input.price_currency ?? null,
     p_billing_interval: input.billing_interval ?? null,
     p_max_active_listings: input.max_active_listings,
     p_max_branches: input.max_branches,
@@ -227,7 +241,7 @@ export async function getSubscriptions(
     .select(
       `
       *,
-      subscription_plans!plan_id (name, code),
+      subscription_plans!plan_id (name, code, price_amount, price_currency, max_active_listings),
       showrooms!showroom_id (
         name,
         dealers!dealer_id (business_name)
@@ -268,14 +282,34 @@ export async function getSubscriptions(
   if (error) throw toAppError(error);
 
   const rows: Subscription[] = (data ?? []).map((row: Record<string, unknown>) => {
-    const plan = row['subscription_plans'] as { name?: string; code?: string } | null;
+    const plan = row['subscription_plans'] as
+      | {
+          name?: string;
+          code?: string;
+          price_amount?: number;
+          price_currency?: string;
+          max_active_listings?: number | null;
+        }
+      | null;
     const showroom = row['showrooms'] as
       | { name?: string; dealers?: { business_name?: string } }
       | null;
     return {
-      ...(row as Omit<Subscription, 'plan_name' | 'plan_code' | 'showroom_name' | 'dealer_business_name'>),
+      ...(row as Omit<
+        Subscription,
+        | 'plan_name'
+        | 'plan_code'
+        | 'plan_price_amount'
+        | 'plan_price_currency'
+        | 'plan_max_active_listings'
+        | 'showroom_name'
+        | 'dealer_business_name'
+      >),
       plan_name: plan?.name ?? undefined,
       plan_code: plan?.code ?? undefined,
+      plan_price_amount: plan?.price_amount ?? undefined,
+      plan_price_currency: plan?.price_currency ?? undefined,
+      plan_max_active_listings: plan?.max_active_listings ?? null,
       showroom_name: showroom?.name ?? undefined,
       dealer_business_name: showroom?.dealers?.business_name ?? undefined,
     };
@@ -290,7 +324,7 @@ export async function getSubscription(id: string): Promise<Subscription> {
     .select(
       `
       *,
-      subscription_plans!plan_id (name, code),
+      subscription_plans!plan_id (name, code, price_amount, price_currency, max_active_listings),
       showrooms!showroom_id (
         name,
         dealers!dealer_id (business_name)
@@ -302,14 +336,34 @@ export async function getSubscription(id: string): Promise<Subscription> {
   if (error) throw toAppError(error);
 
   const row = data as Record<string, unknown>;
-  const plan = row['subscription_plans'] as { name?: string; code?: string } | null;
+  const plan = row['subscription_plans'] as
+    | {
+        name?: string;
+        code?: string;
+        price_amount?: number;
+        price_currency?: string;
+        max_active_listings?: number | null;
+      }
+    | null;
   const showroom = row['showrooms'] as
     | { name?: string; dealers?: { business_name?: string } }
     | null;
   return {
-    ...(row as Omit<Subscription, 'plan_name' | 'plan_code' | 'showroom_name' | 'dealer_business_name'>),
+    ...(row as Omit<
+      Subscription,
+      | 'plan_name'
+      | 'plan_code'
+      | 'plan_price_amount'
+      | 'plan_price_currency'
+      | 'plan_max_active_listings'
+      | 'showroom_name'
+      | 'dealer_business_name'
+    >),
     plan_name: plan?.name ?? undefined,
     plan_code: plan?.code ?? undefined,
+    plan_price_amount: plan?.price_amount ?? undefined,
+    plan_price_currency: plan?.price_currency ?? undefined,
+    plan_max_active_listings: plan?.max_active_listings ?? null,
     showroom_name: showroom?.name ?? undefined,
     dealer_business_name: showroom?.dealers?.business_name ?? undefined,
   };
@@ -320,13 +374,53 @@ export async function updateSubscriptionStatus(
   action: 'SUSPEND' | 'CANCEL' | 'REACTIVATE',
   reason?: string,
 ): Promise<Subscription> {
-  const { data, error } = await supabase.rpc('admin_update_subscription_status', {
-    p_id: id,
-    p_action: action,
-    p_reason: reason ?? null,
+  const { data, error } = await (supabase as unknown as AdHocRpcClient).rpc(
+    'admin_update_subscription_status',
+    {
+      p_id: id,
+      p_action: action,
+      p_reason: reason ?? null,
+    },
+  );
+  if (error) throw toAppError(error);
+  return data as unknown as Subscription;
+}
+
+export async function assignSubscriptionPlan(
+  showroomId: string,
+  planId: string,
+): Promise<Subscription> {
+  const { data, error } = await (supabase as unknown as AdHocRpcClient).rpc('admin_assign_plan', {
+    p_showroom_id: showroomId,
+    p_plan_id: planId,
   });
   if (error) throw toAppError(error);
   return data as unknown as Subscription;
+}
+
+export interface RecordPaymentInput {
+  showroomId: string;
+  subscriptionId: string | null;
+  amount: number;
+  currency: string;
+  method: PaymentMethodEnum;
+  externalReference?: string;
+}
+
+export async function recordPayment(input: RecordPaymentInput): Promise<Payment> {
+  const { data, error } = await (supabase as unknown as AdHocRpcClient).rpc(
+    'admin_record_payment',
+    {
+      p_showroom_id: input.showroomId,
+      p_subscription_id: input.subscriptionId,
+      p_amount: input.amount,
+      p_currency: input.currency,
+      p_method: input.method,
+      p_external_reference: input.externalReference ?? null,
+    },
+  );
+  if (error) throw toAppError(error);
+  return data as unknown as Payment;
 }
 
 export async function getSubscriptionPayments(subscriptionId: string): Promise<Payment[]> {

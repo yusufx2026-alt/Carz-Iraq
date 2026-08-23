@@ -48,6 +48,7 @@ export default {
     dealers: 'Dealers',
     showrooms: 'Showrooms',
     vehicles: 'Vehicles',
+    brands: 'Brands',
     carRequests: 'Car Requests',
     marketing: 'Marketing',
     heroCarousel: 'Hero Carousel',

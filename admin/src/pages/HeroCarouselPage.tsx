@@ -1,5 +1,4 @@
 import {
-  Archive,
   ArrowDown,
   ArrowUp,
   BarChart3,
@@ -9,8 +8,6 @@ import {
   Edit,
   Eye,
   Globe,
-  GripVertical,
-  Image as ImageIcon,
   Layers,
   MousePointerClick,
   Plus,
@@ -18,8 +15,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useMemo, useState } from 'react';
 
 import { HeroSlideFormModal } from '@/components/hero-carousel/HeroSlideFormModal';
 import { HeroSlidePreviewModal } from '@/components/hero-carousel/HeroSlidePreviewModal';
@@ -33,7 +29,7 @@ import { Input } from '@/components/ui/input';
 import { LoadingState } from '@/components/ui/loading-state';
 import { StatCard } from '@/components/ui/stat-card';
 import { Switch } from '@/components/ui/switch';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/stores/toastStore';
 import {
   useCreateHeroSlide,
   useDeleteHeroSlide,
@@ -50,8 +46,6 @@ import type {
 import { formatDate } from '@/utils/date';
 
 export function HeroCarouselPage() {
-  const { t } = useTranslation();
-
   // Filters state
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<HeroSlideStatusEnum | 'ALL'>('ALL');
@@ -98,8 +92,8 @@ export function HeroCarouselPage() {
     if (targetIndex < 0 || targetIndex >= slides.length) return;
 
     const reordered = [...slides];
-    const temp = reordered[index];
-    reordered[index] = reordered[targetIndex];
+    const temp = reordered[index] as HeroSlide;
+    reordered[index] = reordered[targetIndex] as HeroSlide;
     reordered[targetIndex] = temp;
 
     const ids = reordered.map((s) => s.id);
@@ -111,7 +105,7 @@ export function HeroCarouselPage() {
   };
 
   const handleDuplicate = (slide: HeroSlide) => {
-    const { id, created_at, updated_at, impressions_count, clicks_count, ...rest } =
+    const { id: _id, created_at: _created_at, updated_at: _updated_at, impressions_count: _impressions_count, clicks_count: _clicks_count, ...rest } =
       slide;
 
     createMutation.mutate(
@@ -150,13 +144,13 @@ export function HeroCarouselPage() {
       case 'SCHEDULED':
         return <Badge variant="warning">Scheduled</Badge>;
       case 'DRAFT':
-        return <Badge variant="neutral">Draft</Badge>;
+        return <Badge variant="secondary">Draft</Badge>;
       case 'INACTIVE':
         return <Badge variant="outline">Inactive</Badge>;
       case 'EXPIRED':
-        return <Badge variant="error">Expired</Badge>;
+        return <Badge variant="destructive">Expired</Badge>;
       default:
-        return <Badge variant="neutral">{status}</Badge>;
+        return <Badge variant="secondary">{status}</Badge>;
     }
   };
 
@@ -196,13 +190,11 @@ export function HeroCarouselPage() {
           label="Active Live"
           value={stats?.activeSlides ?? 0}
           icon={Sparkles}
-          variant="success"
         />
         <StatCard
           label="Scheduled"
           value={stats?.scheduledSlides ?? 0}
           icon={Calendar}
-          variant="warning"
         />
         <StatCard
           label="Drafts"
@@ -265,7 +257,7 @@ export function HeroCarouselPage() {
       {isLoading ? (
         <LoadingState message="Loading hero carousel slides..." />
       ) : isError ? (
-        <ErrorState message="Failed to load hero slides." onRetry={refetch} />
+        <ErrorState error={new Error("Failed to load hero slides.")} onRetry={refetch} />
       ) : !slides || slides.length === 0 ? (
         <EmptyState
           title="No Hero Carousel Slides Found"
@@ -466,10 +458,9 @@ export function HeroCarouselPage() {
       {/* Delete / Archive Confirmation Dialog */}
       {deleteConfirmSlide && (
         <Dialog
-          isOpen={Boolean(deleteConfirmSlide)}
+          open={Boolean(deleteConfirmSlide)}
           onClose={() => setDeleteConfirmSlide(null)}
           title="Delete or Archive Hero Slide"
-          size="md"
         >
           <div className="flex flex-col gap-4">
             <p className="text-sm text-foreground">

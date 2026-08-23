@@ -127,11 +127,13 @@ function RecentActivitySection() {
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-foreground">
-          {t('dashboard.recentActivitySection')}
+          {t('dashboard.recentActivity')}
         </h2>
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/activity">{t('common.viewAll')}</Link>
-        </Button>
+        <Link to="/activity">
+          <Button variant="ghost" size="sm">
+            {t('common.viewAll', { defaultValue: 'common.viewAll' })}
+          </Button>
+        </Link>
       </div>
 
       <Card>

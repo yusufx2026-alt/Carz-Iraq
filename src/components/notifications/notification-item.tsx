@@ -19,9 +19,7 @@ import { useLocaleStore } from '@/stores/localeStore';
 import type { Notification } from '@/types/notification';
 import { formatRelativeTime } from '@/utils/time';
 
-const ICON_BY_TYPE: Record<Notification['type'], LucideIcon> = {
-  MESSAGE: MessageCircle,
-  APPOINTMENT: Calendar,
+const ICON_BY_TYPE: Partial<Record<Notification['type'], LucideIcon>> = {
   LISTING_STATUS: Car,
   FAVORITE_PRICE_DROP: TrendingDown,
   REPORT_UPDATE: Flag,
@@ -32,13 +30,14 @@ const ICON_BY_TYPE: Record<Notification['type'], LucideIcon> = {
   NEW_VEHICLE_SUBMISSION: Car,
   NEW_REPORT: Flag,
   CRITICAL_REPORT: AlertTriangle,
-  APPOINTMENT_CONFLICT: AlertTriangle,
   SYSTEM_ALERT: AlertTriangle,
   SYSTEM_ANNOUNCEMENT: Megaphone,
   NEW_CAR_REQUEST: Tag,
   NEW_CAR_REQUEST_RESPONSE: Tag,
   CAR_REQUEST_STATUS: Tag,
 };
+
+const URGENT_TYPES: ReadonlySet<Notification['type']> = new Set(['CRITICAL_REPORT', 'SYSTEM_ALERT']);
 
 export interface NotificationItemProps {
   notification: Notification;
@@ -50,21 +49,30 @@ export function NotificationItem({ notification, onPress }: NotificationItemProp
   const language = useLocaleStore((state) => state.language);
   const primaryColor = useThemeColor('primary');
   const mutedColor = useThemeColor('mutedForeground');
+  const destructiveColor = useThemeColor('destructive');
   const Icon = ICON_BY_TYPE[notification.type] ?? Bell;
+  const isUrgent = URGENT_TYPES.has(notification.type);
+  const iconColor = isUrgent ? destructiveColor : notification.is_read ? mutedColor : primaryColor;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="flex-row items-start gap-3 py-3"
+      className={`mx-4 my-1 flex-row items-start gap-3 rounded-2xl border p-3.5 ${
+        notification.is_read ? 'border-border bg-card' : 'border-primary/20 bg-primary/5'
+      }`}
     >
-      <View className="mt-0.5 h-9 w-9 items-center justify-center rounded-full bg-secondary">
-        <Icon size={18} color={notification.is_read ? mutedColor : primaryColor} />
+      <View
+        className={`mt-0.5 h-10 w-10 items-center justify-center rounded-full ${
+          isUrgent ? 'bg-destructive/10' : 'bg-secondary'
+        }`}
+      >
+        <Icon size={19} color={iconColor} />
       </View>
       <View className="flex-1 gap-0.5">
         <Text
           variant="label"
-          className={notification.is_read ? 'text-muted-foreground' : undefined}
+          className={notification.is_read ? 'text-muted-foreground' : 'font-bold'}
           numberOfLines={2}
         >
           {notification.title}
@@ -74,7 +82,9 @@ export function NotificationItem({ notification, onPress }: NotificationItemProp
             {notification.body}
           </Text>
         )}
-        <Text variant="caption">{formatRelativeTime(notification.created_at, language)}</Text>
+        <Text variant="caption" className="mt-0.5">
+          {formatRelativeTime(notification.created_at, language)}
+        </Text>
       </View>
       {!notification.is_read && <View className="mt-1.5 h-2 w-2 rounded-full bg-primary" />}
     </Pressable>

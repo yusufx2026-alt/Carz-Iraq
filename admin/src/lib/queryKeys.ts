@@ -152,6 +152,10 @@ export const queryKeys = {
     targetEntities: (action: string, query?: string) =>
       ['heroCarousel', 'targetEntities', action, query ?? ''] as const,
   },
+  brands: {
+    all: () => ['brands'] as const,
+    list: () => ['brands', 'list'] as const,
+  },
   search: {
     results: (query: string) => ['search', 'results', query] as const,
   },

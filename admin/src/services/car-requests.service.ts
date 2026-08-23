@@ -60,6 +60,8 @@ export interface CarRequestResponse {
   dealer_business_name?: string;
   car_year?: number;
   car_price?: number;
+  car_price_currency?: string;
+  car_title?: string;
 }
 
 export interface CarRequestDetail extends CarRequest {
@@ -168,7 +170,7 @@ export async function getCarRequest(id: string): Promise<CarRequestDetail> {
           name,
           dealers!dealer_id (business_name)
         ),
-        cars!car_id (year, price_amount)
+        cars!car_id (title, year, price_amount, price_currency)
       `,
       )
       .eq('request_id', id)
@@ -199,13 +201,20 @@ export async function getCarRequest(id: string): Promise<CarRequestDetail> {
       const showroom = r['showrooms'] as
         | { name?: string; dealers?: { business_name?: string } }
         | null;
-      const car = r['cars'] as { year?: number; price_amount?: number } | null;
+      const car = r['cars'] as
+        | { title?: string; year?: number; price_amount?: number; price_currency?: string }
+        | null;
       return {
-        ...(r as Omit<CarRequestResponse, 'showroom_name' | 'dealer_business_name' | 'car_year' | 'car_price'>),
+        ...(r as Omit<
+          CarRequestResponse,
+          'showroom_name' | 'dealer_business_name' | 'car_year' | 'car_price' | 'car_price_currency' | 'car_title'
+        >),
         showroom_name: showroom?.name ?? undefined,
         dealer_business_name: showroom?.dealers?.business_name ?? undefined,
+        car_title: car?.title ?? undefined,
         car_year: car?.year ?? undefined,
         car_price: car?.price_amount ?? undefined,
+        car_price_currency: car?.price_currency ?? undefined,
       };
     },
   );

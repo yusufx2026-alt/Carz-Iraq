@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-import { Redirect } from 'expo-router';
-
-export default function DealerInventoryScreen() {
-  return <Redirect href="/(dealer)/(tabs)/vehicles" />;
-=======
 import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
@@ -114,5 +108,4 @@ export default function DealerInventoryScreen() {
       )}
     </Screen>
   );
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 }

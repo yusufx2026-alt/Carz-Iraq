@@ -14,9 +14,9 @@ export function useMyShowroomIds() {
     queryFn: () =>
       dealerContextService.getMyShowroomIds(
         userId as string,
-        role as 'DEALER_OWNER' | 'DEALER_STAFF',
+        role as string,
       ),
-    enabled: !!userId && (role === 'DEALER_OWNER' || role === 'DEALER_STAFF'),
+    enabled: !!userId && role === 'DEALER',
   });
 }
 
@@ -54,9 +54,9 @@ export function useCanManageShowroom(showroomId: string | null) {
     queryFn: () =>
       dealerContextService.canManageShowroom(
         userId as string,
-        role as 'DEALER_OWNER' | 'DEALER_STAFF',
+        role as any,
         showroomId as string,
       ),
-    enabled: !!userId && !!showroomId && (role === 'DEALER_OWNER' || role === 'DEALER_STAFF'),
+    enabled: !!userId && !!showroomId && role === 'DEALER',
   });
 }

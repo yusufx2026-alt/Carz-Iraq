@@ -7,6 +7,34 @@ import type { Database } from '@/types/database.types';
 
 import { LargeSecureStore } from './secure-store';
 
+const REQUEST_TIMEOUT_MS = 15000;
+// Storage uploads (reference/car/showroom images, avatars) legitimately take
+// longer than a plain REST/RPC call -- a multi-MB photo over a mobile
+// connection can easily exceed 15s, especially when several are uploaded in
+// sequence. The shared 15s timeout below was aborting those mid-upload, and
+// @supabase/storage-js wraps that abort into a StorageApiError, which reads
+// to the user exactly like a real upload failure ("There was a problem
+// uploading or loading a file") instead of the timeout it actually was.
+const STORAGE_REQUEST_TIMEOUT_MS = 60000;
+
+/**
+ * Plain `fetch` has no timeout of its own -- a stalled connection (a flaky
+ * mobile network, a server that accepts the connection but never responds)
+ * leaves the request pending forever, which surfaces as a query stuck on its
+ * loading skeleton with no way for the user to recover (matches the
+ * getSession() hang this session already fixed with an explicit timeout in
+ * useInitializeAuth.ts). Aborting after a fixed window turns that into a
+ * normal, retryable error instead.
+ */
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const timeoutMs = url.includes('/storage/v1/') ? STORAGE_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timeoutId));
+}
+
 /**
  * The single Supabase client for the whole app -- every Supabase call goes
  * through this instance (services/*.service.ts), never a locally-created
@@ -30,6 +58,9 @@ export const supabase = createClient<Database>(
       // survives the app being fully closed between requesting the email
       // and tapping its link.
       flowType: 'pkce',
+    },
+    global: {
+      fetch: fetchWithTimeout,
     },
   },
 );

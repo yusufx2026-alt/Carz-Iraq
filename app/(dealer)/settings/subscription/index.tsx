@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { ChevronRight, Receipt } from 'lucide-react-native';
+import { Receipt } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Screen } from '@/components/common/screen';
 import { UsageRow } from '@/components/dealer/usage-row';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DisclosureChevron } from '@/components/ui/disclosure-chevron';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Text } from '@/components/ui/text';
@@ -41,7 +42,7 @@ export default function DealerSubscriptionScreen() {
           title={t('dealerBilling.noSubscriptionTitle')}
           description={t('dealerBilling.noSubscriptionDescription')}
           actionLabel={t('dealerBilling.viewPlans')}
-          onAction={() => router.push('/(dealer)/settings/subscription/plans')}
+          onAction={() => router.push('/(dealer)/settings/subscription/plans' as any)}
         />
       ) : (
         <ScrollView contentContainerClassName="gap-4 pb-10">
@@ -74,23 +75,18 @@ export default function DealerSubscriptionScreen() {
                   used={summary.usage.branches}
                   limit={summary.plan.max_branches}
                 />
-                <UsageRow
-                  label={t('dealerHome.usage.staff')}
-                  used={summary.usage.staff}
-                  limit={summary.plan.max_staff}
-                />
               </View>
 
               <Button
                 label={t('dealerBilling.viewPlans')}
-                onPress={() => router.push('/(dealer)/settings/subscription/plans')}
+                onPress={() => router.push('/(dealer)/settings/subscription/plans' as any)}
                 className="mt-2"
               />
             </CardContent>
           </Card>
 
           <Pressable
-            onPress={() => router.push('/(dealer)/settings/subscription/billing')}
+            onPress={() => router.push('/(dealer)/settings/subscription/billing' as any)}
             accessibilityRole="button"
           >
             <Card className="flex-row items-center justify-between">
@@ -98,7 +94,7 @@ export default function DealerSubscriptionScreen() {
                 <Receipt size={20} color={mutedColor} />
                 <Text variant="label">{t('dealerBilling.billingHistory')}</Text>
               </View>
-              <ChevronRight size={18} color={mutedColor} />
+              <DisclosureChevron size={18} color={mutedColor} />
             </Card>
           </Pressable>
         </ScrollView>

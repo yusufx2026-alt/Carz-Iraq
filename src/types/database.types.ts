@@ -254,6 +254,8 @@ export interface Database {
           inquiry_count: number;
           favorite_count: number;
           is_featured: boolean;
+          is_vip: boolean;
+          is_best: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -330,82 +332,7 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
-      conversations: {
-        Row: {
-          id: string;
-          customer_id: string;
-          showroom_id: string;
-          car_id: string | null;
-          last_message_at: string | null;
-          customer_unread_count: number;
-          showroom_unread_count: number;
-          is_archived_by_customer: boolean;
-          is_archived_by_showroom: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: Pick<
-          Database['public']['Tables']['conversations']['Row'],
-          'customer_id' | 'showroom_id'
-        > &
-          Partial<Database['public']['Tables']['conversations']['Row']>;
-        Update: Partial<Database['public']['Tables']['conversations']['Row']>;
-        Relationships: [];
-      };
-      messages: {
-        Row: {
-          id: string;
-          conversation_id: string;
-          sender_id: string;
-          message_type: MessageTypeEnum;
-          body: string | null;
-          attachment_url: string | null;
-          is_read: boolean;
-          read_at: string | null;
-          edited_at: string | null;
-          deleted_at: string | null;
-          created_at: string;
-        };
-        Insert: Pick<
-          Database['public']['Tables']['messages']['Row'],
-          'conversation_id' | 'sender_id'
-        > &
-          Partial<Database['public']['Tables']['messages']['Row']>;
-        Update: Partial<Database['public']['Tables']['messages']['Row']>;
-        Relationships: [];
-      };
-      appointments: {
-        Row: {
-          id: string;
-          customer_id: string;
-          showroom_id: string;
-          branch_id: string | null;
-          car_id: string | null;
-          appointment_type: AppointmentTypeEnum;
-          status: AppointmentStatusEnum;
-          requested_at: string;
-          scheduled_for: string;
-          original_scheduled_for: string;
-          confirmed_at: string | null;
-          cancelled_at: string | null;
-          cancelled_by: string | null;
-          customer_cancel_reason: string | null;
-          dealer_cancel_reason: string | null;
-          admin_cancel_reason: string | null;
-          notes: string | null;
-          dealer_notes: string | null;
-          handled_by: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: Pick<
-          Database['public']['Tables']['appointments']['Row'],
-          'customer_id' | 'showroom_id' | 'scheduled_for'
-        > &
-          Partial<Database['public']['Tables']['appointments']['Row']>;
-        Update: Partial<Database['public']['Tables']['appointments']['Row']>;
-        Relationships: [];
-      };
+
       reviews: {
         Row: {
           id: string;
@@ -678,7 +605,6 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
-<<<<<<< HEAD
       hero_slides: {
         Row: {
           id: string;
@@ -771,7 +697,8 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database['public']['Tables']['hero_slide_events']['Insert']>;
-=======
+        Relationships: [];
+      };
       promotions: {
         Row: {
           id: string;
@@ -792,7 +719,6 @@ export interface Database {
         // No client insert/update path (rows are seeded/managed directly).
         Insert: Record<string, never>;
         Update: Record<string, never>;
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
         Relationships: [];
       };
     };
@@ -864,10 +790,6 @@ export interface Database {
         Args: { date_from: string; date_to: string };
         Returns: Json;
       };
-      analytics_appointment_stats: {
-        Args: { date_from: string; date_to: string };
-        Returns: Json;
-      };
       analytics_car_request_stats: {
         Args: { date_from: string; date_to: string };
         Returns: Json;
@@ -902,17 +824,9 @@ export interface Database {
           vehicle_count: number;
         }[];
       };
-      get_appointment_type_duration_minutes: {
-        Args: { target_type: AppointmentTypeEnum };
-        Returns: number;
-      };
-      get_appointment_availability: {
-        Args: { target_branch_id: string; target_date: string; target_type: AppointmentTypeEnum };
-        Returns: { slot_start: string }[];
-      };
-      find_profile_for_staff_invite: {
-        Args: { p_email: string };
-        Returns: { id: string; full_name: string | null; role: UserRoleEnum }[];
+      request_plan_change: {
+        Args: { p_showroom_id: string; p_requested_plan_id: string };
+        Returns: void;
       };
     };
     Enums: Record<string, never>;
@@ -920,13 +834,15 @@ export interface Database {
   };
 }
 
-export type UserRoleEnum = 'SUPER_ADMIN' | 'ADMIN' | 'DEALER_OWNER' | 'DEALER_STAFF' | 'CUSTOMER';
+// Needed only for the showroom_staff table Row type; not re-exported as
+// public API since the staff management UI has been removed.
+type StaffRoleEnum = 'MANAGER' | 'SALES_AGENT';
+type StaffStatusEnum = 'INVITED' | 'ACTIVE' | 'REMOVED';
+
+export type UserRoleEnum = 'SUPER_ADMIN' | 'CUSTOMER' | 'DEALER';
 export type ProfileStatusEnum = 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'DEACTIVATED';
-export type MessageTypeEnum = 'TEXT' | 'IMAGE' | 'FILE' | 'SYSTEM';
 export type DealerVerificationStatusEnum = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
 export type ShowroomStatusEnum = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
-export type StaffRoleEnum = 'MANAGER' | 'SALES_AGENT';
-export type StaffStatusEnum = 'INVITED' | 'ACTIVE' | 'REMOVED';
 export type ListingStatusEnum =
   | 'DRAFT'
   | 'PENDING_REVIEW'
@@ -956,13 +872,7 @@ export type BodyTypeEnum =
 export type CarFeatureCategoryEnum =
   'COMFORT' | 'SAFETY' | 'TECHNOLOGY' | 'EXTERIOR' | 'PERFORMANCE';
 export type CurrencyEnum = 'IQD' | 'USD';
-export type AppointmentTypeEnum =
-  'SHOWROOM_VISIT' | 'TEST_DRIVE' | 'INSPECTION' | 'CONSULTATION' | 'OTHER';
-export type AppointmentStatusEnum =
-  'PENDING' | 'CONFIRMED' | 'RESCHEDULED' | 'COMPLETED' | 'CANCELLED' | 'DECLINED' | 'NO_SHOW';
 export type NotificationTypeEnum =
-  | 'MESSAGE'
-  | 'APPOINTMENT'
   | 'LISTING_STATUS'
   | 'FAVORITE_PRICE_DROP'
   | 'REPORT_UPDATE'
@@ -973,7 +883,6 @@ export type NotificationTypeEnum =
   | 'NEW_VEHICLE_SUBMISSION'
   | 'NEW_REPORT'
   | 'CRITICAL_REPORT'
-  | 'APPOINTMENT_CONFLICT'
   | 'SYSTEM_ALERT'
   | 'SYSTEM_ANNOUNCEMENT'
   | 'NEW_CAR_REQUEST'
@@ -987,7 +896,7 @@ export type CarRequestStatusEnum =
 export type CarRequestResponseStatusEnum =
   'SENT' | 'VIEWED' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN';
 export type ReportTargetTypeEnum =
-  'VEHICLE' | 'DEALER' | 'SHOWROOM' | 'REVIEW' | 'USER' | 'MESSAGE' | 'APPOINTMENT' | 'OTHER';
+  'VEHICLE' | 'DEALER' | 'SHOWROOM' | 'REVIEW' | 'USER' | 'OTHER';
 export type ReportReasonEnum =
   | 'SPAM'
   | 'FRAUD'
@@ -1019,12 +928,10 @@ export type SettingCategoryEnum =
   | 'VEHICLES'
   | 'DEALERS'
   | 'SHOWROOMS'
-  | 'APPOINTMENTS'
   | 'CAR_REQUESTS'
   | 'NOTIFICATIONS'
   | 'LOCALIZATION'
   | 'SECURITY';
-<<<<<<< HEAD
 export type HeroSlideStatusEnum = 'DRAFT' | 'ACTIVE' | 'INACTIVE' | 'SCHEDULED' | 'EXPIRED';
 export type HeroButtonActionEnum =
   | 'VIEW_VEHICLE'
@@ -1034,6 +941,4 @@ export type HeroButtonActionEnum =
   | 'VIEW_COLLECTION'
   | 'OPEN_URL'
   | 'NONE';
-=======
 export type PromotionTargetTypeEnum = 'CAR' | 'SHOWROOM' | 'BRAND' | 'URL' | 'NONE';
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb

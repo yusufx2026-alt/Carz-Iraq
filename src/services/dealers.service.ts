@@ -8,28 +8,16 @@ import type {
   Showroom,
   ShowroomBranch,
   ShowroomBranchInsert,
-  ShowroomStaff,
   ShowroomUpdate,
 } from '@/types/showroom';
 import { toAppError } from '@/utils/errors';
 
-export interface ShowroomStaffWithProfile extends ShowroomStaff {
-  profile?: {
-    id: string;
-    full_name: string | null;
-    email: string | null;
-    phone: string | null;
-    avatar_url: string | null;
-  } | null;
-}
 
 export interface ShowroomPlanUsage {
   plan: SubscriptionPlan | null;
   subscription: Subscription | null;
   vehicleCount: number;
   maxVehicles: number;
-  staffCount: number;
-  maxStaff: number;
   branchCount: number;
   maxBranches: number;
 }
@@ -38,7 +26,6 @@ export interface ShowroomAnalyticsSummary {
   vehicleViews: number;
   vehicleFavorites: number;
   inquiriesCount: number;
-  appointmentsCount: number;
   requestsReceived: number;
   responsesSent: number;
   vehiclesSold: number;
@@ -110,65 +97,6 @@ export async function updateShowroomBranch(
   return data;
 }
 
-export async function listShowroomStaff(showroomId: string): Promise<ShowroomStaffWithProfile[]> {
-  const { data, error } = await supabase
-    .from('showroom_staff')
-    .select(`
-      *,
-      profile:profiles!profile_id(id, full_name, email, phone, avatar_url)
-    `)
-    .eq('showroom_id', showroomId)
-    .order('created_at', { ascending: true });
-
-  if (error) throw toAppError(error);
-  return (data as any) ?? [];
-}
-
-export async function addShowroomStaff(staff: {
-  showroom_id: string;
-  profile_id: string;
-  staff_role: 'MANAGER' | 'SALES_AGENT';
-}): Promise<ShowroomStaff> {
-  const { data, error } = await supabase
-    .from('showroom_staff')
-    .insert({
-      ...staff,
-      status: 'ACTIVE',
-      joined_at: new Date().toISOString(),
-    })
-    .select('*')
-    .single();
-
-  if (error) throw toAppError(error);
-  return data;
-}
-
-export async function updateStaffRole(
-  staffId: string,
-  role: 'MANAGER' | 'SALES_AGENT',
-): Promise<ShowroomStaff> {
-  const { data, error } = await supabase
-    .from('showroom_staff')
-    .update({ staff_role: role })
-    .eq('id', staffId)
-    .select('*')
-    .single();
-
-  if (error) throw toAppError(error);
-  return data;
-}
-
-export async function deactivateStaff(staffId: string): Promise<ShowroomStaff> {
-  const { data, error } = await supabase
-    .from('showroom_staff')
-    .update({ status: 'REMOVED' })
-    .eq('id', staffId)
-    .select('*')
-    .single();
-
-  if (error) throw toAppError(error);
-  return data;
-}
 
 export async function getShowroomSubscription(showroomId: string): Promise<Subscription | null> {
   const { data, error } = await supabase
@@ -195,7 +123,7 @@ export async function listSubscriptionPlans(): Promise<SubscriptionPlan[]> {
 }
 
 export async function getShowroomPlanUsage(showroomId: string): Promise<ShowroomPlanUsage> {
-  const [subResult, plansResult, carsResult, staffResult, branchesResult] = await Promise.all([
+  const [subResult, plansResult, carsResult, branchesResult] = await Promise.all([
     supabase
       .from('subscriptions')
       .select('*')

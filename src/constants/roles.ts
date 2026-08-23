@@ -8,14 +8,13 @@
 export const USER_ROLES = [
   'SUPER_ADMIN',
   'DEALER',
-  'DEALER_OWNER',
   'CUSTOMER',
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const ADMIN_ROLES: readonly UserRole[] = ['SUPER_ADMIN'];
-export const DEALER_ROLES: readonly UserRole[] = ['DEALER', 'DEALER_OWNER'];
+export const DEALER_ROLES: readonly UserRole[] = ['DEALER'];
 
 export function isAdminRole(role: UserRole | null | undefined): boolean {
   return !!role && ADMIN_ROLES.includes(role);

@@ -3,31 +3,21 @@ import { useTranslation } from 'react-i18next';
 
 import { QueryBoundary } from '@/components/common/query-boundary';
 import { StatCard } from '@/components/ui/stat-card';
-import { useAppointmentAnalytics } from '@/features/analytics/useAppointmentAnalytics';
 import { useCarRequestAnalytics } from '@/features/analytics/useCarRequestAnalytics';
 import { useReportAnalytics } from '@/features/analytics/useReportAnalytics';
 import { useVehicleAnalytics } from '@/features/analytics/useVehicleAnalytics';
 
 import type { AnalyticsSectionProps } from './kpi-section';
 
-/**
- * Every figure here is a current-state (stock) count, not scoped to the
- * selected date range -- "3 listings pending review" means right now,
- * regardless of what range the rest of the page is showing. Reuses the
- * same four domain queries the sections below already fetch (same query
- * key, same cache entry -- no extra network round trip).
- */
 export function RequiresAttentionSection({ dateFrom, dateTo }: AnalyticsSectionProps) {
   const { t } = useTranslation();
   const vehicleQuery = useVehicleAnalytics(dateFrom, dateTo);
   const reportQuery = useReportAnalytics(dateFrom, dateTo);
-  const appointmentQuery = useAppointmentAnalytics(dateFrom, dateTo);
   const carRequestQuery = useCarRequestAnalytics(dateFrom, dateTo);
 
   if (
     vehicleQuery.isPending ||
     reportQuery.isPending ||
-    appointmentQuery.isPending ||
     carRequestQuery.isPending
   ) {
     return null;
@@ -35,7 +25,6 @@ export function RequiresAttentionSection({ dateFrom, dateTo }: AnalyticsSectionP
   if (
     vehicleQuery.isError ||
     reportQuery.isError ||
-    appointmentQuery.isError ||
     carRequestQuery.isError
   ) {
     return null;
@@ -44,7 +33,7 @@ export function RequiresAttentionSection({ dateFrom, dateTo }: AnalyticsSectionP
   return (
     <QueryBoundary query={vehicleQuery} loadingMessage={t('common.loading')}>
       {(vehicles) => (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard
             icon={Clock}
             label={t('dashboard.pendingReviews')}
@@ -58,12 +47,6 @@ export function RequiresAttentionSection({ dateFrom, dateTo }: AnalyticsSectionP
               (reportQuery.data?.open_high_priority ?? 0) + (reportQuery.data?.open_critical ?? 0)
             }
             to="/reports?priority=HIGH"
-          />
-          <StatCard
-            icon={AlertTriangle}
-            label={t('dashboard.appointmentConflicts')}
-            value={appointmentQuery.data?.scheduling_conflicts ?? 0}
-            to="/appointments?conflicts=1"
           />
           <StatCard
             icon={HelpCircle}

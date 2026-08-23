@@ -5,21 +5,21 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useColorScheme } from 'nativewind';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from '@/components/common/error-boundary';
-<<<<<<< HEAD
-import { GuestGateModal } from '@/components/auth/GuestGateModal';
-=======
 import { OfflineBanner } from '@/components/common/offline-banner';
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
+import { GuestGateModal } from '@/components/auth/GuestGateModal';
 import { Toaster } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/useAuth';
 import { useInitializeAuth } from '@/features/auth/useInitializeAuth';
 import { useAppReady } from '@/hooks/useAppReady';
+import { useHeaderScreenOptions } from '@/hooks/useHeaderScreenOptions';
 import { useLocaleSync } from '@/hooks/useLocaleSync';
+import { useThemeColor } from '@/hooks/useThemeColor';
 import { useThemeSync } from '@/hooks/useThemeSync';
 import { queryClient } from '@/lib/query/queryClient';
 
@@ -29,6 +29,9 @@ function RootNavigator() {
   const { t } = useTranslation();
   const isReady = useAppReady();
   const { isAuthenticated, appArea, isPasswordRecovery } = useAuth();
+  const { colorScheme } = useColorScheme();
+  const backgroundColor = useThemeColor('background');
+  const headerScreenOptions = useHeaderScreenOptions();
 
   useInitializeAuth();
   useThemeSync();
@@ -41,28 +44,15 @@ function RootNavigator() {
   if (!isReady) return null;
 
   return (
-    <>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
+    // The single safe-area boundary for the whole app -- only the top edge,
+    // since bottom/left/right are handled per-screen by <Screen> (see
+    // src/components/common/screen.tsx). Applying all edges here as well
+    // would double the inset padding on every screen.
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor }}>
+      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, ...headerScreenOptions }}>
         <Stack.Screen name="index" />
 
-<<<<<<< HEAD
-        {/* Auth group (login, register, forgot-password) */}
-        <Stack.Screen name="(auth)" />
-
-        {/* Customer group (available to both Guests and Authenticated Customers) */}
-        <Stack.Protected guard={!isAuthenticated || appArea === 'customer'}>
-          <Stack.Screen name="(customer)" />
-        </Stack.Protected>
-
-        {/* Dealer group (protected: only approved dealers and staff) */}
-        <Stack.Protected guard={isAuthenticated && appArea === 'dealer'}>
-          <Stack.Screen name="(dealer)" />
-        </Stack.Protected>
-
-        {/* Admin group (protected: only super admins) */}
-        <Stack.Protected guard={isAuthenticated && appArea === 'admin'}>
-=======
         <Stack.Protected guard={!isAuthenticated || isPasswordRecovery}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
@@ -76,7 +66,6 @@ function RootNavigator() {
         </Stack.Protected>
 
         <Stack.Protected guard={isAuthenticated && !isPasswordRecovery && appArea === 'admin'}>
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
           <Stack.Screen name="(admin)" />
         </Stack.Protected>
 
@@ -88,7 +77,7 @@ function RootNavigator() {
       <GuestGateModal />
       <Toaster />
       <OfflineBanner />
-    </>
+    </SafeAreaView>
   );
 }
 

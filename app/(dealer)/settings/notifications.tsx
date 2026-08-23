@@ -12,8 +12,6 @@ import {
 } from '@/stores/notificationPreferencesStore';
 
 const CATEGORIES: ToggleableNotificationCategory[] = [
-  'messages',
-  'appointments',
   'carRequests',
   'system',
 ];

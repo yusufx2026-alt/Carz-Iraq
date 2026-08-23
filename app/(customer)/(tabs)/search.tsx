@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-import { Redirect } from 'expo-router';
-
-export default function SearchScreen() {
-  return <Redirect href="/(customer)/(tabs)/explore" />;
-=======
 import { router } from 'expo-router';
 import { SlidersHorizontal } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -192,5 +186,4 @@ export default function ExploreScreen() {
       />
     </Screen>
   );
->>>>>>> 91d22c48b154b0f9280e8dedeaa983ed2e1d57eb
 }

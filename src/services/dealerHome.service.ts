@@ -7,17 +7,16 @@ import { toAppError } from '@/utils/errors';
 export interface DealerKpis {
   activeVehicles: number;
   pendingVehicles: number;
-  upcomingAppointments: number;
   newCarRequests: number;
 }
 
-/** Every count here is a real column/row count -- no invented metric, per §15's own instruction. */
+/** Every count here is a real column/row count -- no invented metric. */
 export async function getDealerKpis(showroomIds: string[]): Promise<DealerKpis> {
   if (showroomIds.length === 0) {
-    return { activeVehicles: 0, pendingVehicles: 0, upcomingAppointments: 0, newCarRequests: 0 };
+    return { activeVehicles: 0, pendingVehicles: 0, newCarRequests: 0 };
   }
 
-  const [activeResult, pendingResult, appointmentsResult, newRequests] = await Promise.all([
+  const [activeResult, pendingResult, newRequests] = await Promise.all([
     supabase
       .from('cars')
       .select('id', { count: 'exact', head: true })
@@ -28,24 +27,16 @@ export async function getDealerKpis(showroomIds: string[]): Promise<DealerKpis> 
       .select('id', { count: 'exact', head: true })
       .in('showroom_id', showroomIds)
       .eq('status', 'PENDING_REVIEW'),
-    supabase
-      .from('appointments')
-      .select('id', { count: 'exact', head: true })
-      .in('showroom_id', showroomIds)
-      .in('status', ['PENDING', 'CONFIRMED', 'RESCHEDULED'])
-      .gte('scheduled_for', new Date().toISOString()),
     // Reuses the Car Request Center's own "new" definition (matched, not yet
     // responded) rather than re-deriving the match/response join here too.
     listMatchedCarRequests(showroomIds, 'new'),
   ]);
   if (activeResult.error) throw toAppError(activeResult.error);
   if (pendingResult.error) throw toAppError(pendingResult.error);
-  if (appointmentsResult.error) throw toAppError(appointmentsResult.error);
 
   return {
     activeVehicles: activeResult.count ?? 0,
     pendingVehicles: pendingResult.count ?? 0,
-    upcomingAppointments: appointmentsResult.count ?? 0,
     newCarRequests: newRequests.length,
   };
 }
@@ -91,8 +82,7 @@ export async function getVehiclePerformance(showroomIds: string[]): Promise<Vehi
   return { mostViewed, mostSaved, recentlyAdded };
 }
 
-export type DealerActivityType =
-  'VEHICLE_APPROVED' | 'VEHICLE_REJECTED' | 'APPOINTMENT_CONFIRMED' | 'APPOINTMENT_CANCELLED';
+export type DealerActivityType = 'VEHICLE_APPROVED' | 'VEHICLE_REJECTED';
 
 export interface DealerActivityItem {
   type: DealerActivityType;
@@ -102,13 +92,9 @@ export interface DealerActivityItem {
 }
 
 /**
- * audit_logs is admin-only to SELECT (RLS §6) -- a dealer can't read it, so
- * "recent activity" is derived straight from the entities the dealer
- * already owns visibility of: cars.reviewed_at/rejection_reason and
- * appointments.confirmed_at/cancelled_at. Subscription/payment activity
- * intentionally isn't merged into this feed -- Phase I's Subscription/
- * Billing screens are its own dedicated home, and there's no payment
- * gateway in this environment producing any real rows to show yet anyway.
+ * audit_logs is admin-only to SELECT (RLS) -- a dealer can't read it, so
+ * "recent activity" is derived from cars.reviewed_at. Appointments have been
+ * removed from this app, so only vehicle approval/rejection events are shown.
  */
 export async function getRecentActivity(
   showroomIds: string[],
@@ -116,42 +102,22 @@ export async function getRecentActivity(
 ): Promise<DealerActivityItem[]> {
   if (showroomIds.length === 0) return [];
 
-  const [reviewedCarsResult, appointmentEventsResult] = await Promise.all([
-    supabase
-      .from('cars')
-      .select('id, title, status, reviewed_at')
-      .in('showroom_id', showroomIds)
-      .not('reviewed_at', 'is', null)
-      .order('reviewed_at', { ascending: false })
-      .limit(limit),
-    supabase
-      .from('appointments')
-      .select('id, status, confirmed_at, cancelled_at, scheduled_for')
-      .in('showroom_id', showroomIds)
-      .or('confirmed_at.not.is.null,cancelled_at.not.is.null')
-      .order('updated_at', { ascending: false })
-      .limit(limit),
-  ]);
+  const reviewedCarsResult = await supabase
+    .from('cars')
+    .select('id, title, status, reviewed_at')
+    .in('showroom_id', showroomIds)
+    .not('reviewed_at', 'is', null)
+    .order('reviewed_at', { ascending: false })
+    .limit(limit);
   if (reviewedCarsResult.error) throw toAppError(reviewedCarsResult.error);
-  if (appointmentEventsResult.error) throw toAppError(appointmentEventsResult.error);
 
-  const carItems: DealerActivityItem[] = (reviewedCarsResult.data ?? []).map((car) => ({
-    type: car.status === 'REJECTED' ? 'VEHICLE_REJECTED' : 'VEHICLE_APPROVED',
-    entityId: car.id,
-    title: car.title,
-    occurredAt: car.reviewed_at as string,
-  }));
-
-  const appointmentItems: DealerActivityItem[] = (appointmentEventsResult.data ?? [])
-    .filter((appointment) => appointment.confirmed_at || appointment.cancelled_at)
-    .map((appointment) => ({
-      type: appointment.cancelled_at ? 'APPOINTMENT_CANCELLED' : 'APPOINTMENT_CONFIRMED',
-      entityId: appointment.id,
-      title: appointment.scheduled_for,
-      occurredAt: (appointment.cancelled_at ?? appointment.confirmed_at) as string,
-    }));
-
-  return [...carItems, ...appointmentItems]
+  return (reviewedCarsResult.data ?? [])
+    .map((car) => ({
+      type: (car.status === 'REJECTED' ? 'VEHICLE_REJECTED' : 'VEHICLE_APPROVED') as DealerActivityType,
+      entityId: car.id,
+      title: car.title,
+      occurredAt: car.reviewed_at as string,
+    }))
     .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
     .slice(0, limit);
 }

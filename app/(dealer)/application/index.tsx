@@ -54,7 +54,7 @@ function slugify(name: string): string {
 /**
  * Registration → Dealer Profile → Verification/Approval → Approved Dealer →
  * Dealer Dashboard (§3). This one screen is everything between "just
- * registered as DEALER_OWNER" and "landed on the real tabs": the 3-step
+ * registered as a DEALER" and "landed on the real tabs": the 3-step
  * application wizard (no `dealers` row yet), and the Pending/Rejected/
  * Suspended status views once one exists -- see (dealer)/_layout.tsx's own
  * comment for the exact gate this mirrors.
@@ -580,7 +580,7 @@ export default function DealerApplicationScreen() {
 interface ShowroomFieldsProps {
   control: Control<ShowroomInput>;
   errors: FieldErrors<ShowroomInput>;
-  t: ReturnType<typeof useTranslation>['t'];
+  t: any;
   onSlugChange?: () => void;
 }
 

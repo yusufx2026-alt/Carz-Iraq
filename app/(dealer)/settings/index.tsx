@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
-import { Bell, ChevronRight, CreditCard, Lock, User, type LucideIcon } from 'lucide-react-native';
+import { Bell, CreditCard, Lock, User, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { AppPreferences } from '@/components/common/app-preferences';
 import { Screen } from '@/components/common/screen';
+import { DisclosureChevron } from '@/components/ui/disclosure-chevron';
 import { Separator } from '@/components/ui/separator';
 import { Text } from '@/components/ui/text';
 import { useThemeColor } from '@/hooks/useThemeColor';
@@ -30,7 +31,7 @@ function SettingsRow({
         <Icon size={20} color={mutedColor} />
         <Text>{label}</Text>
       </View>
-      <ChevronRight size={18} color={mutedColor} />
+      <DisclosureChevron size={18} color={mutedColor} />
     </Pressable>
   );
 }
@@ -49,25 +50,25 @@ export default function DealerSettingsScreen() {
         <SettingsRow
           icon={User}
           label={t('settings.editProfile')}
-          onPress={() => router.push('/(dealer)/settings/edit-profile')}
+          onPress={() => router.push('/(dealer)/settings/edit-profile' as any)}
         />
         <Separator />
         <SettingsRow
           icon={CreditCard}
           label={t('dealerBilling.subscriptionTitle')}
-          onPress={() => router.push('/(dealer)/settings/subscription')}
+          onPress={() => router.push('/(dealer)/settings/subscription' as any)}
         />
         <Separator />
         <SettingsRow
           icon={Bell}
           label={t('settings.notifications')}
-          onPress={() => router.push('/(dealer)/settings/notifications')}
+          onPress={() => router.push('/(dealer)/settings/notifications' as any)}
         />
         <Separator />
         <SettingsRow
           icon={Lock}
           label={t('settings.security')}
-          onPress={() => router.push('/(dealer)/settings/security')}
+          onPress={() => router.push('/(dealer)/settings/security' as any)}
         />
       </View>
 

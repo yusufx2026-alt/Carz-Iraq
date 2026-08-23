@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import type { LanguageCode } from '@/constants/languages';
 import { BODY_TYPES, FUEL_TYPES, TRANSMISSION_TYPES } from '@/constants/vehicleEnums';
 import { useActiveBrands } from '@/features/vehicles/useActiveBrands';
@@ -101,7 +102,7 @@ export function VehiclesPage() {
     pageSize,
   });
 
-  const { approve, reject, suspend, restore } = useVehicleModerationMutations();
+  const { approve, reject, suspend, restore, setVip, setBest } = useVehicleModerationMutations();
   const [rejectTarget, setRejectTarget] = useState<VehicleListRow | null>(null);
   const [suspendTarget, setSuspendTarget] = useState<VehicleListRow | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<VehicleListRow | null>(null);
@@ -217,6 +218,30 @@ export function VehiclesPage() {
       key: 'created_at',
       header: t('vehicles.table.created'),
       render: (row) => new Date(row.car.created_at).toLocaleDateString(),
+    },
+    {
+      key: 'merchandising',
+      header: t('vehicles.table.merchandising'),
+      render: (row) => (
+        <div className="flex flex-col gap-1.5" onClick={(event) => event.stopPropagation()}>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Switch
+              checked={row.car.is_vip}
+              onCheckedChange={(checked) => setVip.mutate({ carId: row.car.id, isVip: checked })}
+              disabled={setVip.isPending}
+            />
+            {t('vehicles.table.vip')}
+          </label>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Switch
+              checked={row.car.is_best}
+              onCheckedChange={(checked) => setBest.mutate({ carId: row.car.id, isBest: checked })}
+              disabled={setBest.isPending}
+            />
+            {t('vehicles.table.best')}
+          </label>
+        </div>
+      ),
     },
     {
       key: 'actions',

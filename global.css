@@ -55,26 +55,26 @@
   }
 
   .dark:root {
-    --background: 10 10 10;
-    --foreground: 245 245 245;
+    --background: 11 12 16;
+    --foreground: 255 255 255;
 
-    --card: 23 23 23;
-    --card-foreground: 245 245 245;
+    --card: 22 24 32;
+    --card-foreground: 255 255 255;
 
-    --popover: 23 23 23;
-    --popover-foreground: 245 245 245;
+    --popover: 22 24 32;
+    --popover-foreground: 255 255 255;
 
-    --primary: 239 68 68;
+    --primary: 255 59 48;
     --primary-foreground: 255 255 255;
 
-    --secondary: 38 38 38;
-    --secondary-foreground: 245 245 245;
+    --secondary: 28 30 38;
+    --secondary-foreground: 255 255 255;
 
-    --muted: 38 38 38;
-    --muted-foreground: 163 163 163;
+    --muted: 28 30 38;
+    --muted-foreground: 156 163 175;
 
-    --accent: 38 38 38;
-    --accent-foreground: 245 245 245;
+    --accent: 28 30 38;
+    --accent-foreground: 255 255 255;
 
     --destructive: 244 63 94;
     --destructive-foreground: 255 255 255;
@@ -88,8 +88,12 @@
     --info: 59 130 246;
     --info-foreground: 10 10 10;
 
-    --border: 38 38 38;
-    --input: 38 38 38;
-    --ring: 239 68 68;
+    /* Reads as ~white/10 over the near-black background above -- a solid
+       approximation so every existing border-border/border-input call site
+       gets the "subtle white hairline" look without migrating each one to a
+       literal opacity-modified utility. */
+    --border: 35 36 40;
+    --input: 35 36 40;
+    --ring: 255 59 48;
   }
 }

@@ -6,6 +6,8 @@ import {
   archiveVehicle,
   rejectVehicle,
   restoreVehicle,
+  setVehicleBest,
+  setVehicleVip,
   suspendVehicle,
 } from '@/services/vehicles.service';
 
@@ -34,6 +36,15 @@ export function useVehicleModerationMutations() {
   });
   const restore = useMutation({ mutationFn: restoreVehicle, onSuccess: invalidate });
   const archive = useMutation({ mutationFn: archiveVehicle, onSuccess: invalidate });
+  const setVip = useMutation({
+    mutationFn: ({ carId, isVip }: { carId: string; isVip: boolean }) => setVehicleVip(carId, isVip),
+    onSuccess: invalidate,
+  });
+  const setBest = useMutation({
+    mutationFn: ({ carId, isBest }: { carId: string; isBest: boolean }) =>
+      setVehicleBest(carId, isBest),
+    onSuccess: invalidate,
+  });
 
-  return { approve, reject, suspend, restore, archive };
+  return { approve, reject, suspend, restore, archive, setVip, setBest };
 }

@@ -13,5 +13,6 @@ const ROLE_VARIANT: Record<UserRole, BadgeProps['variant']> = {
 
 export function RoleBadge({ role }: { role: UserRole }) {
   const { t } = useTranslation();
-  return <Badge variant={ROLE_VARIANT[role]}>{t(`roles.${role}`)}</Badge>;
+  const key = `roles.${role}`;
+  return <Badge variant={ROLE_VARIANT[role]}>{t(key, { defaultValue: key })}</Badge>;
 }

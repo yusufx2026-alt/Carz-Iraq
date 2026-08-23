@@ -23,7 +23,10 @@ export default function WelcomeScreen() {
   return (
     <Screen className="items-center justify-center gap-10">
       <View className="items-center gap-4">
-        <Car size={64} color={primary} />
+        <View className="items-center justify-center">
+          <View className="absolute h-28 w-28 rounded-full bg-primary/10" />
+          <Car size={64} color={primary} />
+        </View>
         <View className="gap-1">
           <Text variant="title" className="text-center">
             {t('app.name')}
@@ -37,6 +40,7 @@ export default function WelcomeScreen() {
 
       <View className="w-full gap-3">
         <Button
+          variant="gradient"
           label={t('auth.welcome.getStarted')}
           onPress={() => router.push('/(auth)/register')}
         />

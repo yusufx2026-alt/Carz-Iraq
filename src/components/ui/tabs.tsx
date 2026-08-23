@@ -47,7 +47,7 @@ export function Tabs({
 }
 
 export function TabsList({ className, ...props }: ViewProps) {
-  return <View className={cn('flex-row rounded-md bg-secondary p-1', className)} {...props} />;
+  return <View className={cn('flex-row rounded-full bg-secondary p-1', className)} {...props} />;
 }
 
 export function TabsTrigger({ value, label }: { value: string; label: string }) {
@@ -59,12 +59,12 @@ export function TabsTrigger({ value, label }: { value: string; label: string }) 
       onPress={() => setValue(value)}
       accessibilityRole="tab"
       accessibilityState={{ selected: isActive }}
-      className={cn('flex-1 items-center rounded-sm py-2', isActive && 'bg-background')}
+      className={cn('flex-1 items-center rounded-full py-2', isActive && 'bg-primary')}
     >
       <Text
         className={cn(
           'text-sm font-medium',
-          isActive ? 'text-foreground' : 'text-muted-foreground',
+          isActive ? 'text-primary-foreground' : 'text-muted-foreground',
         )}
       >
         {label}

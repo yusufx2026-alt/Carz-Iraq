@@ -36,7 +36,7 @@ import { useLocaleStore } from '@/stores/localeStore';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CAROUSEL_WIDTH = SCREEN_WIDTH - 32; // 16px horizontal margin
-const CAROUSEL_HEIGHT = 200;
+const CAROUSEL_HEIGHT = 220;
 
 export function HeroCarousel() {
   const { t } = useTranslation();
@@ -129,25 +129,26 @@ export function HeroCarousel() {
   // Fallback branded banner when no slides are configured
   if (slides.length === 0) {
     return (
-      <Card className="mx-4 overflow-hidden rounded-2xl border-0 bg-slate-900 shadow-md">
+      <Card className="mx-4 overflow-hidden rounded-3xl border-0 bg-card shadow-md">
         <View className="relative h-[180px] w-full justify-end p-5">
-          <View className="absolute inset-0 bg-gradient-to-tr from-slate-950 via-slate-900 to-indigo-950/80" />
+          <View className="absolute inset-0 bg-gradient-to-tr from-background via-card to-card" />
           <View className="relative z-10 gap-2">
             <View className="flex-row items-center gap-1.5">
               <Sparkles size={14} color="#FBBF24" />
               <Text className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                Iraq's Premier Marketplace
+                {"Iraq's Premier Marketplace"}
               </Text>
             </View>
-            <Text className="text-xl font-black text-white">Find Your Perfect Vehicle</Text>
-            <Text className="text-xs text-slate-300">
+            <Text className="text-xl font-black text-foreground">Find Your Perfect Vehicle</Text>
+            <Text className="text-xs text-muted-foreground">
               Browse verified dealership listings across Baghdad, Erbil, and Basra.
             </Text>
 
-            <TouchableOpacity
+            <Button
+              variant="gradient"
+              size="sm"
               onPress={() => router.push('/(customer)/(tabs)/explore')}
-              className="mt-1 self-start flex-row items-center gap-1.5 rounded-xl bg-primary px-4 py-2"
-              activeOpacity={0.8}
+              className="mt-1 self-start"
             >
               <Text className="text-xs font-bold text-white">{t('nav.explore')}</Text>
               {isRtl ? (
@@ -155,7 +156,7 @@ export function HeroCarousel() {
               ) : (
                 <ArrowRight size={14} color="#FFFFFF" />
               )}
-            </TouchableOpacity>
+            </Button>
           </View>
         </View>
       </Card>
@@ -183,7 +184,7 @@ export function HeroCarousel() {
           return (
             <Card
               style={{ width: CAROUSEL_WIDTH, height: CAROUSEL_HEIGHT }}
-              className="mr-3 overflow-hidden rounded-2xl border-0 bg-slate-950 shadow-md"
+              className="mr-3 overflow-hidden rounded-[28px] border border-white/10 bg-card shadow-lg"
             >
               {/* Background Image */}
               <Image
@@ -193,32 +194,32 @@ export function HeroCarousel() {
               />
 
               {/* Gradient Overlay */}
-              <View className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/20" />
+              <View className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
               {/* Content Box */}
-              <View className="relative z-10 flex-1 justify-end p-4 gap-1.5">
+              <View className="relative z-10 flex-1 justify-end p-5 gap-1.5">
                 {item.subtitle && (
                   <Text className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
                     {item.subtitle}
                   </Text>
                 )}
 
-                <Text className="text-lg font-black text-white leading-tight" numberOfLines={2}>
+                <Text className="text-xl font-black text-white leading-tight" numberOfLines={2}>
                   {item.title}
                 </Text>
 
                 {item.description && (
-                  <Text className="text-xs text-slate-200 leading-4 line-clamp-1" numberOfLines={1}>
+                  <Text className="text-xs text-slate-200 leading-4" numberOfLines={1}>
                     {item.description}
                   </Text>
                 )}
 
                 {/* Action Buttons */}
-                <View className="flex-row items-center gap-2 pt-1">
+                <View className="flex-row items-center gap-2 pt-2">
                   {item.button_text && item.button_action !== 'NONE' && (
                     <TouchableOpacity
                       onPress={() => handleAction(item, false)}
-                      className="flex-row items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 shadow-sm"
+                      className="flex-row items-center gap-1.5 rounded-full bg-primary px-4 py-2 shadow-sm"
                       activeOpacity={0.8}
                     >
                       <Text className="text-xs font-bold text-white">{item.button_text}</Text>
@@ -233,7 +234,7 @@ export function HeroCarousel() {
                   {item.secondary_button_text && item.secondary_button_action !== 'NONE' && (
                     <TouchableOpacity
                       onPress={() => handleAction(item, true)}
-                      className="rounded-xl border border-white/30 bg-white/10 px-3 py-1.5"
+                      className="rounded-full border border-white/30 bg-white/10 px-3.5 py-2"
                       activeOpacity={0.8}
                     >
                       <Text className="text-xs font-semibold text-white">
@@ -243,24 +244,24 @@ export function HeroCarousel() {
                   )}
                 </View>
               </View>
+
+              {/* Pagination Dots (overlaid on the image, modern-carousel style) */}
+              {slides.length > 1 && (
+                <View className="absolute bottom-4 right-4 z-10 flex-row items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-1.5">
+                  {slides.map((slide, idx) => (
+                    <View
+                      key={slide.id}
+                      className={`h-1.5 rounded-full ${
+                        activeIndex === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/40'
+                      }`}
+                    />
+                  ))}
+                </View>
+              )}
             </Card>
           );
         }}
       />
-
-      {/* Pagination Dots */}
-      {slides.length > 1 && (
-        <View className="flex-row items-center justify-center gap-1.5 mt-2">
-          {slides.map((_, idx) => (
-            <View
-              key={idx}
-              className={`h-1.5 rounded-full transition-all ${
-                activeIndex === idx ? 'w-5 bg-primary' : 'w-1.5 bg-muted-foreground/40'
-              }`}
-            />
-          ))}
-        </View>
-      )}
     </View>
   );
 }

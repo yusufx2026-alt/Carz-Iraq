@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { Compass, FileText, Heart, House, User } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useThemeColor } from '@/hooks/useThemeColor';
 
@@ -12,6 +12,7 @@ export default function CustomerTabsLayout() {
   const inactiveColor = useThemeColor('mutedForeground');
   const background = useThemeColor('background');
   const border = useThemeColor('border');
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -22,8 +23,8 @@ export default function CustomerTabsLayout() {
         tabBarStyle: {
           backgroundColor: background,
           borderTopColor: border,
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 10,
+          height: 54 + insets.bottom,
+          paddingBottom: insets.bottom + 8,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
@@ -67,19 +68,8 @@ export default function CustomerTabsLayout() {
           tabBarIcon: ({ color, size }) => <User color={color} size={size} />,
         }}
       />
-      {/* Hide legacy tab items if present in directory */}
-      <Tabs.Screen
-        name="messages"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="search"
-        options={{
-          href: null,
-        }}
-      />
+      {/* Hidden routes — still registered so Expo Router resolves their files */}
+      <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -33,8 +33,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to attach reference images to a car request.",
-          "cameraPermission": false,
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to attach reference images to a car request or update your profile photo.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to take a profile photo or a car request reference photo.",
           "microphonePermission": false
         }
       ],

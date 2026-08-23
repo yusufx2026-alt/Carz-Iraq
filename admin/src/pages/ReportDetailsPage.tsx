@@ -208,7 +208,9 @@ function EntityPreviewBody({ preview }: { preview: ReportedEntityPreview }) {
             <Field label={t('reports.detail.entity.email')} value={preview.profile.email || '—'} />
             <Field
               label={t('reports.detail.entity.role')}
-              value={t(`roles.${preview.profile.role}`)}
+              value={t(`roles.${preview.profile.role}`, {
+                defaultValue: `roles.${preview.profile.role}`,
+              })}
             />
             <div className="flex flex-col gap-0.5">
               <span className="text-xs text-muted-foreground">

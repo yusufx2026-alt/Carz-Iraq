@@ -3,7 +3,6 @@ import {
   Calendar,
   Car,
   CheckCircle2,
-  ChevronRight,
   Clock,
   LogIn,
   MapPin,
@@ -29,8 +28,10 @@ import {
 
 import { Screen } from '@/components/common/screen';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DisclosureChevron } from '@/components/ui/disclosure-chevron';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Text } from '@/components/ui/text';
@@ -64,10 +65,10 @@ export default function CustomerRequestsTabScreen() {
           {/* Header */}
           <View>
             <Text variant="title" className="font-bold">
-              {t('carRequest.myRequests.title', 'Car Requests')}
+              {t('carRequest.myRequests.title')}
             </Text>
             <Text variant="caption">
-              Reverse car marketplace — let dealerships come to you
+              {t('carRequest.myRequests.guestSubtitle')}
             </Text>
           </View>
 
@@ -79,10 +80,10 @@ export default function CustomerRequestsTabScreen() {
               </View>
               <View className="flex-1">
                 <Text variant="heading" className="font-bold text-foreground">
-                  Can't Find Your Dream Car?
+                  {t('carRequest.myRequests.guestHeroTitle')}
                 </Text>
                 <Text className="text-xs text-muted-foreground">
-                  Post a custom request and receive direct dealer quotes.
+                  {t('carRequest.myRequests.guestHeroSubtitle')}
                 </Text>
               </View>
             </View>
@@ -95,10 +96,10 @@ export default function CustomerRequestsTabScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-foreground">
-                    Specify Your Budget & Specs
+                    {t('carRequest.myRequests.guestStep1Title')}
                   </Text>
                   <Text className="text-[11px] text-muted-foreground">
-                    Choose make, model, year, body type, and target price range.
+                    {t('carRequest.myRequests.guestStep1Body')}
                   </Text>
                 </View>
               </View>
@@ -109,10 +110,10 @@ export default function CustomerRequestsTabScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-foreground">
-                    Receive Dealer Offers
+                    {t('carRequest.myRequests.guestStep2Title')}
                   </Text>
                   <Text className="text-[11px] text-muted-foreground">
-                    100+ verified showrooms across Baghdad, Erbil, & Basra submit matching vehicles.
+                    {t('carRequest.myRequests.guestStep2Body')}
                   </Text>
                 </View>
               </View>
@@ -123,10 +124,10 @@ export default function CustomerRequestsTabScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-foreground">
-                    Compare & Chat Directly
+                    {t('carRequest.myRequests.guestStep3Title')}
                   </Text>
                   <Text className="text-[11px] text-muted-foreground">
-                    Review photos, negotiate price in private chat, and schedule inspection.
+                    {t('carRequest.myRequests.guestStep3Body')}
                   </Text>
                 </View>
               </View>
@@ -141,7 +142,7 @@ export default function CustomerRequestsTabScreen() {
                 onPress={() => router.push('/(auth)/login')}
               >
                 <LogIn size={18} color="#FFFFFF" />
-                <Text className="font-bold text-white">Sign In to Post Request</Text>
+                <Text className="font-bold text-white">{t('carRequest.myRequests.guestSignInCta')}</Text>
               </Button>
 
               <Button
@@ -151,7 +152,7 @@ export default function CustomerRequestsTabScreen() {
                 onPress={() => router.push('/(auth)/register')}
               >
                 <UserPlus size={18} color={primaryColor} />
-                <Text className="font-semibold text-foreground">Create Free Account</Text>
+                <Text className="font-semibold text-foreground">{t('carRequest.myRequests.guestCreateAccountCta')}</Text>
               </Button>
             </View>
           </Card>
@@ -165,8 +166,8 @@ export default function CustomerRequestsTabScreen() {
       {/* Header */}
       <View className="flex-row items-center justify-between px-4 pt-2 pb-3">
         <View>
-          <Text variant="title" className="font-bold">{t('carRequest.myRequests.title', 'My Requests')}</Text>
-          <Text variant="caption">Request a car directly from verified dealerships</Text>
+          <Text variant="title" className="font-bold">{t('carRequest.myRequests.title')}</Text>
+          <Text variant="caption">{t('carRequest.myRequests.subtitle')}</Text>
         </View>
         <Button
           size="sm"
@@ -174,7 +175,7 @@ export default function CustomerRequestsTabScreen() {
           className="flex-row items-center gap-1"
         >
           <Plus size={16} color="#FFFFFF" />
-          <Text className="text-white font-semibold text-xs">{t('common.submit', 'New Request')}</Text>
+          <Text className="text-white font-semibold text-xs">{t('carRequest.myRequests.newRequest')}</Text>
         </Button>
       </View>
 
@@ -216,9 +217,9 @@ export default function CustomerRequestsTabScreen() {
           </View>
         ) : requests.length === 0 ? (
           <EmptyState
-            title={t('carRequest.empty.title', 'No Requests in this tab')}
-            description="Create a request to let dealerships send you quotes for your ideal car."
-            actionLabel="Create Request"
+            title={t('carRequest.myRequests.emptyTitle')}
+            description={t('carRequest.myRequests.emptyDescription')}
+            actionLabel={t('carRequest.myRequests.createAction')}
             onAction={() => router.push('/(customer)/requests/create')}
           />
         ) : (
@@ -241,11 +242,11 @@ export default function CustomerRequestsTabScreen() {
                 >
                   <View className="flex-row items-center justify-between">
                     <Text className="font-bold text-base text-foreground">
-                      {item.brand?.name} {item.model?.name} ({item.year_min} - {item.year_max})
+                      {item.brand_name} {item.model_name} ({item.min_year ?? ''} - {item.max_year ?? ''})
                     </Text>
-                    <Badge
-                      variant={item.status === 'ACTIVE' ? 'default' : 'secondary'}
-                      label={item.status}
+                    <StatusBadge
+                      domain="carRequest"
+                      status={item.status}
                     />
                   </View>
 
@@ -253,7 +254,7 @@ export default function CustomerRequestsTabScreen() {
                     <View className="flex-row items-center gap-1">
                       <Tag size={13} color={mutedColor} />
                       <Text className="text-xs text-muted-foreground">
-                        {formatCurrency(item.budget_min, item.currency)} - {formatCurrency(item.budget_max, item.currency)}
+                        {formatCurrency(item.min_price ?? 0, item.currency)} - {formatCurrency(item.max_price ?? 0, item.currency)}
                       </Text>
                     </View>
                     <View className="flex-row items-center gap-1">
@@ -272,9 +273,9 @@ export default function CustomerRequestsTabScreen() {
                     <View className="flex-row items-center gap-1 text-primary">
                       <MessageCircle size={14} color={primaryColor} />
                       <Text className="text-xs font-bold text-primary">
-                        {item.responses_count ?? 0} Quotes Received
+                        {t('carRequest.myRequests.responseCount', { count: item.response_count ?? 0 })}
                       </Text>
-                      <ChevronRight size={14} color={primaryColor} />
+                      <DisclosureChevron size={14} color={primaryColor} />
                     </View>
                   </View>
                 </Pressable>

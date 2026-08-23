@@ -1,3 +1,4 @@
+import type { ParseKeys } from 'i18next';
 import { Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -120,7 +121,7 @@ export function PlatformHealthPage() {
 
   const allHealthy = Object.values(status).every((s) => s === 'healthy');
 
-  const services: Array<{ key: keyof ServiceCheckResult; labelKey: string }> = [
+  const services: Array<{ key: keyof ServiceCheckResult; labelKey: ParseKeys<'common'> }> = [
     { key: 'database', labelKey: 'health.database' },
     { key: 'auth', labelKey: 'health.auth' },
     { key: 'storage', labelKey: 'health.storage' },
