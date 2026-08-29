@@ -168,20 +168,14 @@ export interface DealerDetail {
 }
 
 export async function getDealer(dealerId: string): Promise<DealerDetail> {
-  const { data: dealer, error } = await supabase
+  const { data, error } = await supabase
     .from('dealers')
-    .select('*')
+    .select('*, profiles!owner_id (*)')
     .eq('id', dealerId)
     .single();
   if (error) throw toAppError(error);
 
-  const { data: owner, error: ownerError } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', dealer.owner_id)
-    .maybeSingle();
-  if (ownerError) throw toAppError(ownerError);
-
+  const { profiles: owner, ...dealer } = data as typeof data & { profiles: Profile | null };
   return { dealer, owner: owner ?? null };
 }
 

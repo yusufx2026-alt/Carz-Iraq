@@ -1,4 +1,4 @@
-import { roleToAppArea, type UserRole } from '@/constants/roles';
+import { isDealerRole, roleToAppArea, type UserRole } from '@/constants/roles';
 import { useAuthStore } from '@/stores/authStore';
 
 import { useProfile } from './useProfile';
@@ -40,7 +40,7 @@ export function useAuth(): UseAuthResult {
   const role = (profileQuery.data?.role as UserRole) ?? null;
   const isGuest = !isLoading && !isAuthenticated;
   const isCustomer = isAuthenticated && role === 'CUSTOMER';
-  const isDealer = isAuthenticated && role === 'DEALER';
+  const isDealer = isAuthenticated && isDealerRole(role);
   const isSuperAdmin = isAuthenticated && role === 'SUPER_ADMIN';
 
   return {

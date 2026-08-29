@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Heart, MapPin, Scale, Share2 } from 'lucide-react-native';
+import { Heart, MapPin, Share2 } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Share, View, Linking } from 'react-native';
@@ -20,22 +20,15 @@ import { toast } from '@/components/ui/toast';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCar, useSimilarCars } from '@/features/cars/useCars';
 import {
-  useAddToComparison,
-  useIsInComparison,
-  useRemoveFromComparison,
-} from '@/features/comparisons/useComparisons';
-import {
   useAddFavorite,
   useIsFavorited,
   useRemoveFavorite,
 } from '@/features/favorites/useFavorites';
-
 import { useThemeColor } from '@/hooks/useThemeColor';
 import type { CarDetail } from '@/services/cars.service';
 import { useLocaleStore } from '@/stores/localeStore';
 import { useRecentlyViewedStore } from '@/stores/recentlyViewedStore';
 import { formatNumber } from '@/utils/currency';
-import { toAppError } from '@/utils/errors';
 
 function IconButton({
   icon: Icon,
@@ -79,9 +72,6 @@ export default function CarDetailScreen() {
   const isFavoritedQuery = useIsFavorited(userId, id);
   const addFavorite = useAddFavorite();
   const removeFavorite = useRemoveFavorite();
-  const isInComparisonQuery = useIsInComparison(userId, id);
-  const addToComparison = useAddToComparison();
-  const removeFromComparison = useRemoveFromComparison();
   const similarQuery = useSimilarCars(carQuery.data);
 
   // Home's "Recently Viewed" section (Prompt 31 phase C) reads this local,
@@ -98,18 +88,6 @@ export default function CarDetailScreen() {
       removeFavorite.mutate({ profileId: userId, carId: id });
     } else {
       addFavorite.mutate({ profileId: userId, carId: id });
-    }
-  };
-
-  const toggleComparison = () => {
-    if (!userId) return;
-    if (isInComparisonQuery.data) {
-      removeFromComparison.mutate({ profileId: userId, carId: id });
-    } else {
-      addToComparison.mutate(
-        { profileId: userId, carId: id },
-        { onError: (error) => toast.error(t('errors.title'), toAppError(error).message) },
-      );
     }
   };
 
@@ -150,14 +128,6 @@ export default function CarDetailScreen() {
                         color={white}
                         activeColor={destructive}
                         accessibilityLabel={t('car.actions.favorite')}
-                      />
-                      <IconButton
-                        icon={Scale}
-                        active={!!isInComparisonQuery.data}
-                        onPress={toggleComparison}
-                        color={white}
-                        activeColor={white}
-                        accessibilityLabel={t('car.actions.compare')}
                       />
                       <IconButton
                         icon={Share2}

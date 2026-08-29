@@ -54,8 +54,7 @@ function DealerInfoForm({ dealer, ownerId }: { dealer: Dealer; ownerId: string |
     resolver: zodResolver(dealerRegistrationSchema),
     defaultValues: {
       businessName: dealer.business_name,
-      businessRegistrationNumber: dealer.business_registration_number ?? '',
-      taxNumber: dealer.tax_number ?? '',
+
     },
   });
 
@@ -93,28 +92,7 @@ function DealerInfoForm({ dealer, ownerId }: { dealer: Dealer; ownerId: string |
           />
         )}
       />
-      <Controller
-        control={form.control}
-        name="businessRegistrationNumber"
-        render={({ field }) => (
-          <Input
-            label={t('dealerApplication.fields.registrationNumber')}
-            value={field.value}
-            onChangeText={field.onChange}
-          />
-        )}
-      />
-      <Controller
-        control={form.control}
-        name="taxNumber"
-        render={({ field }) => (
-          <Input
-            label={t('dealerApplication.fields.taxNumber')}
-            value={field.value}
-            onChangeText={field.onChange}
-          />
-        )}
-      />
+
 
       <Button
         label={t('common.save')}

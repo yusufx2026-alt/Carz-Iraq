@@ -4,6 +4,7 @@ import type { Json } from '@/types/database.types';
 import type { Dealer } from '@/types/dealer';
 import type { Showroom, WorkingHours } from '@/types/showroom';
 import { toAppError } from '@/utils/errors';
+import { uploadShowroomCover, uploadShowroomLogo } from './showrooms.service';
 
 export interface DealerApplication {
   dealer: Dealer | null;
@@ -47,6 +48,8 @@ export interface DealerApplicationInput {
     phone?: string;
     whatsappNumber?: string;
     email?: string;
+    logo?: { uri: string; mimeType?: string | null };
+    cover?: { uri: string; mimeType?: string | null };
   };
   branch: {
     name: string;
@@ -129,6 +132,13 @@ export async function submitDealerApplication(
       .single();
     if (showroomError) throw toAppError(showroomError);
     showroomId = showroom.id;
+  }
+
+  if (input.showroom.logo) {
+    await uploadShowroomLogo(showroomId, input.showroom.logo);
+  }
+  if (input.showroom.cover) {
+    await uploadShowroomCover(showroomId, input.showroom.cover);
   }
 
   const { count: existingBranchCount, error: existingBranchError } = await supabase

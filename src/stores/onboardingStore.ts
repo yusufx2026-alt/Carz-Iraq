@@ -7,14 +7,16 @@ import { STORAGE_KEYS } from '@/constants/app';
 interface OnboardingState {
   hasSeenWelcome: boolean;
   setSeenWelcome: () => void;
+  resetOnboarding: () => void;
 }
 
-/** Persisted so the Welcome screen (app/(auth)/welcome.tsx) shows once per install, not every cold start. */
+/** Persisted so the Onboarding flow shows once per install, not every cold start. */
 export const useOnboardingStore = create<OnboardingState>()(
   persist(
     (set) => ({
       hasSeenWelcome: false,
       setSeenWelcome: () => set({ hasSeenWelcome: true }),
+      resetOnboarding: () => set({ hasSeenWelcome: false }),
     }),
     {
       name: STORAGE_KEYS.onboarding,

@@ -38,11 +38,6 @@ export const queryKeys = {
       ['favorites', 'check', profileId, carId] as const,
     isFavorited: (carId: string) => ['favorites', 'is-favorited', carId] as const,
   },
-  comparisons: {
-    all: () => ['comparisons'] as const,
-    isInComparison: (carId: string) => ['comparisons', 'is-in-comparison', carId] as const,
-  },
-
   notifications: {
     all: () => ['notifications'] as const,
     list: (profileIdOrCategory?: string) =>

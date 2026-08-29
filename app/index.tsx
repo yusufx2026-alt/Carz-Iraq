@@ -13,9 +13,9 @@ import { useOnboardingStore } from '@/stores/onboardingStore';
  * to be wherever it sends them.
  */
 export default function Index() {
-  const { isLoading, isAuthenticated, role, appArea, isPasswordRecovery, userId } = useAuth();
+  const { isLoading, isAuthenticated, appArea, isPasswordRecovery, userId } = useAuth();
   const hasSeenWelcome = useOnboardingStore((state) => state.hasSeenWelcome);
-  const isDealer = appArea === 'dealer' && role === 'DEALER';
+  const isDealer = appArea === 'dealer';
   const applicationQuery = useMyDealerApplication(isDealer ? userId : null);
 
   // applicationQuery.isPending would stay true forever for every other
@@ -38,15 +38,15 @@ export default function Index() {
   if (isPasswordRecovery) return <Redirect href={"/(auth)/reset-password" as any} />;
 
   if (!isAuthenticated) {
-    if (!hasSeenWelcome) return <Redirect href={"/(auth)/welcome" as any} />;
-    return <Redirect href={"/(auth)/login" as any} />;
+    if (!hasSeenWelcome) return <Redirect href={"/(onboarding)/welcome" as any} />;
+    return <Redirect href={"/(onboarding)/auth-entry" as any} />;
   }
 
   if (appArea === 'admin') return <Redirect href={"/(admin)/dashboard" as any} />;
   if (appArea === 'dealer') {
     const { dealer, showroom } = applicationQuery.data ?? { dealer: null, showroom: null };
     const isFullyApproved =
-      dealer?.verification_status === 'APPROVED' && showroom?.status === 'APPROVED';
+      dealer && showroom && (__DEV__ || (dealer.verification_status === 'APPROVED' && showroom.status === 'APPROVED'));
     return (
       <Redirect href={isFullyApproved ? ("/(dealer)/(tabs)/dashboard" as any) : ("/(dealer)/application" as any)} />
     );

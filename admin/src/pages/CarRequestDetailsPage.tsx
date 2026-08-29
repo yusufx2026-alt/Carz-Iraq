@@ -157,8 +157,8 @@ export function CarRequestDetailsPage() {
                             {response.car_title || '—'}
                             {response.car_year ? ` (${response.car_year})` : ''}
                           </span>
-                          {response.note && (
-                            <span className="text-xs text-muted-foreground">{response.note}</span>
+                          {response.message && (
+                            <span className="text-xs text-muted-foreground">{response.message}</span>
                           )}
                         </div>
                         <div className="flex items-center gap-3">

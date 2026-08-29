@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { Stack } from 'expo-router';
-import { CircleCheck, Clock, LogOut, XCircle } from 'lucide-react-native';
+import { Camera, CircleCheck, Clock, LogOut, XCircle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch, type Control, type FieldErrors } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { z } from 'zod';
 
 import { ErrorState } from '@/components/common/error-state';
@@ -15,6 +16,7 @@ import {
   WorkingHoursEditor,
   DEFAULT_WORKING_HOURS,
 } from '@/components/showrooms/working-hours-editor';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
@@ -73,10 +75,12 @@ export default function DealerApplicationScreen() {
   const [resubmitMode, setResubmitMode] = useState(false);
   const [workingHours, setWorkingHours] = useState<WorkingHours>(DEFAULT_WORKING_HOURS);
   const [slugTouched, setSlugTouched] = useState(false);
+  const [logoAsset, setLogoAsset] = useState<{ uri: string; mimeType?: string | null } | null>(null);
+  const [coverAsset, setCoverAsset] = useState<{ uri: string; mimeType?: string | null } | null>(null);
 
   const dealerForm = useForm<DealerRegistrationInput>({
     resolver: zodResolver(dealerRegistrationSchema),
-    defaultValues: { businessName: '', businessRegistrationNumber: '', taxNumber: '' },
+    defaultValues: { businessName: '' },
   });
   const showroomForm = useForm<ShowroomInput>({
     resolver: zodResolver(showroomSchema),
@@ -335,12 +339,32 @@ export default function DealerApplicationScreen() {
   const goToBranch = showroomForm.handleSubmit(() => setStep('branch'));
   const goToReview = branchForm.handleSubmit(() => setStep('review'));
 
+  const pickImage = async (onPick: (asset: { uri: string; mimeType?: string | null }) => void) => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      toast.error(t('common.photoPermissionTitle'), t('common.photoPermissionBody'));
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.7,
+    });
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    if (!asset) return;
+    onPick({ uri: asset.uri, mimeType: asset.mimeType });
+  };
+
   const submitApplication = () => {
     if (!userId) return;
     submitMutation.mutate(
       {
         dealer: dealerForm.getValues(),
-        showroom: showroomForm.getValues(),
+        showroom: {
+          ...showroomForm.getValues(),
+          logo: logoAsset || undefined,
+          cover: coverAsset || undefined,
+        },
         branch: { ...branchForm.getValues(), workingHours },
       },
       {
@@ -386,28 +410,7 @@ export default function DealerApplicationScreen() {
               />
             )}
           />
-          <Controller
-            control={dealerForm.control}
-            name="businessRegistrationNumber"
-            render={({ field }) => (
-              <Input
-                label={t('dealerApplication.fields.registrationNumber')}
-                value={field.value}
-                onChangeText={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            control={dealerForm.control}
-            name="taxNumber"
-            render={({ field }) => (
-              <Input
-                label={t('dealerApplication.fields.taxNumber')}
-                value={field.value}
-                onChangeText={field.onChange}
-              />
-            )}
-          />
+
           <Button label={t('common.next')} onPress={goToShowroom} className="mt-2" />
         </ScrollView>
       )}
@@ -416,6 +419,30 @@ export default function DealerApplicationScreen() {
         <ScrollView contentContainerClassName="gap-4 p-4 pb-10" keyboardShouldPersistTaps="handled">
           <Text variant="heading">{t('dealerApplication.steps.showroom')}</Text>
           <Text variant="caption">{t('dealerApplication.showroom.subtitle')}</Text>
+
+          <View className="items-center gap-3 py-2">
+            <Pressable
+              onPress={() => void pickImage(setLogoAsset)}
+              accessibilityRole="button"
+              accessibilityLabel={t('dealerShowroom.changeLogo')}
+            >
+              <Avatar
+                uri={logoAsset?.uri || null}
+                name={showroomForm.getValues('name') || 'S'}
+                size={88}
+              />
+              <View className="absolute bottom-0 right-0 rounded-full bg-primary p-1.5">
+                <Camera size={14} color="white" />
+              </View>
+            </Pressable>
+            <Button
+              variant="outline"
+              size="sm"
+              label={t('dealerShowroom.changeCover')}
+              onPress={() => void pickImage(setCoverAsset)}
+            />
+          </View>
+
           <ShowroomFields
             control={showroomForm.control}
             errors={showroomForm.formState.errors}

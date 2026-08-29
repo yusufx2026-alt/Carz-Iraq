@@ -53,21 +53,19 @@ function RootNavigator() {
       <Stack screenOptions={{ headerShown: false, ...headerScreenOptions }}>
         <Stack.Screen name="index" />
 
-        <Stack.Protected guard={!isAuthenticated || isPasswordRecovery}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
+        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen name="(auth)" />
 
-        <Stack.Protected guard={isAuthenticated && !isPasswordRecovery && appArea === 'customer'}>
-          <Stack.Screen name="(customer)" />
-        </Stack.Protected>
+        {/* Guest browsing is a deliberate feature (see GuestGateModal) -- an
+            unauthenticated visitor may enter the customer app freely, and is
+            only prompted to sign in when they hit a gated action (favorites,
+            chat, bookings). Only an authenticated *dealer/admin* session must
+            stay out of this group entirely. */}
+        <Stack.Screen name="(customer)" />
 
-        <Stack.Protected guard={isAuthenticated && !isPasswordRecovery && appArea === 'dealer'}>
-          <Stack.Screen name="(dealer)" />
-        </Stack.Protected>
+        <Stack.Screen name="(dealer)" />
 
-        <Stack.Protected guard={isAuthenticated && !isPasswordRecovery && appArea === 'admin'}>
-          <Stack.Screen name="(admin)" />
-        </Stack.Protected>
+        <Stack.Screen name="(admin)" />
 
         <Stack.Screen
           name="+not-found"

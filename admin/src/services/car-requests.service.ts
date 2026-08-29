@@ -50,9 +50,9 @@ export interface CarRequestResponse {
   id: string;
   request_id: string;
   showroom_id: string;
-  car_id: string;
+  vehicle_id: string;
   status: CarRequestResponseStatus;
-  note: string | null;
+  message: string | null;
   created_at: string;
   updated_at: string;
   // Joined
@@ -170,7 +170,7 @@ export async function getCarRequest(id: string): Promise<CarRequestDetail> {
           name,
           dealers!dealer_id (business_name)
         ),
-        cars!car_id (title, year, price_amount, price_currency)
+        cars!vehicle_id (title, year, price_amount, price_currency)
       `,
       )
       .eq('request_id', id)

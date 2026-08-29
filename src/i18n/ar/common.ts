@@ -9,7 +9,9 @@ export default {
   },
   common: {
     loading: 'جارٍ التحميل…',
+    or: 'أو',
     retry: 'إعادة المحاولة',
+    viewAll: 'عرض الكل',
     cancel: 'إلغاء',
     save: 'حفظ',
     submit: 'إرسال',
@@ -91,8 +93,47 @@ export default {
     showrooms: 'المعارض',
     cars: 'السيارات',
     reports: 'البلاغات',
-    compare: 'مقارنة',
     notifications: 'الإشعارات',
+  },
+  onboarding: {
+    skip: 'تخطي',
+    continue: 'متابعة',
+    welcome: {
+      title: 'أهلاً بك في كارز العراق',
+      subtitle: 'اعثر على سيارتك المثالية من أفضل المعارض والتجار الموثوقين في العراق.',
+      getStarted: 'ابدأ الآن',
+    },
+    customer: {
+      title: 'اعثر على سيارتك المثالية',
+      subtitle: 'استكشف آلاف السيارات من أفضل المعارض والتجار الموثوقين.',
+      features: {
+        explore: 'استكشاف السيارات',
+        compare: 'مقارنة السيارات',
+        favorites: 'حفظ المفضلة',
+        request: 'طلب سيارة',
+      },
+    },
+    dealer: {
+      title: 'وسّع نطاق معرضك',
+      subtitle: 'أضف سياراتك، تواصل مع العملاء، وإدارة معرضك بالكامل من مكان واحد.',
+      note: 'للتجار ومعارض السيارات',
+      features: {
+        vehicles: 'إدارة السيارات',
+        requests: 'استلام طلبات السيارات',
+        customers: 'الوصول للعملاء',
+        performance: 'متابعة الأداء',
+      },
+    },
+    auth: {
+      title: 'هل أنت جاهز للبدء؟',
+      subtitle: 'انضم إلى كارز العراق وابدأ رحلتك اليوم.',
+      register: 'إنشاء حساب',
+      login: 'تسجيل الدخول',
+      guest: 'المتابعة كزائر',
+      registerAs: 'التسجيل كـ',
+      asCustomer: 'مشتري / زبون',
+      asDealer: 'تاجر / معرض سيارات',
+    },
   },
   auth: {
     welcome: {
@@ -115,8 +156,8 @@ export default {
       hasAccount: 'لديك حساب بالفعل؟',
       login: 'تسجيل الدخول',
       accountType: 'أنا',
-      accountTypeCustomer: 'عميل',
-      accountTypeDealer: 'تاجر / معرض',
+      accountTypeCustomer: 'ابحث عن سيارات',
+      accountTypeDealer: 'صاحب معرض',
     },
     forgotPassword: {
       title: 'إعادة تعيين كلمة المرور',
@@ -148,9 +189,21 @@ export default {
     logoutConfirm: 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
     continueAsGuest: 'المتابعة كزائر ←',
   },
+  validation: {
+    emailInvalid: 'أدخل بريدًا إلكترونيًا صحيحًا.',
+    passwordRequired: 'كلمة المرور مطلوبة.',
+    passwordMinLength: 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.',
+    passwordLowercase: 'يجب أن تحتوي كلمة المرور على حرف صغير.',
+    passwordUppercase: 'يجب أن تحتوي كلمة المرور على حرف كبير.',
+    passwordNumber: 'يجب أن تحتوي كلمة المرور على رقم.',
+    fullNameRequired: 'أدخل اسمك الكامل.',
+    passwordsDontMatch: 'كلمتا المرور غير متطابقتين.',
+  },
   roles: {
     SUPER_ADMIN: 'مدير النظام الرئيسي',
-    DEALER: 'تاجر / معرض',
+    ADMIN: 'مدير',
+    DEALER_OWNER: 'تاجر / معرض',
+    DEALER_STAFF: 'موظف معرض',
     CUSTOMER: 'عميل',
   },
   profile: {
@@ -170,7 +223,6 @@ export default {
     recommended: 'مقترحة لك',
     recentlyViewed: 'شاهدتها مؤخراً',
     popularVehicles: 'السيارات الأكثر طلباً',
-    compareAction: 'مقارنة',
     contactDealer: 'التواصل مع التاجر',
     verifiedDealer: 'معرض موثق',
     inventoryCount: '{{count}} سيارة متوفرة',
@@ -178,7 +230,6 @@ export default {
       explore: 'استكشف',
       requestCar: 'اطلب سيارة',
       favorites: 'المفضلة',
-      compare: 'مقارنة',
     },
     sections: {
       popularBrands: 'أشهر الشركات',
@@ -467,7 +518,6 @@ export default {
     photo: 'صورة {{number}}',
     actions: {
       favorite: 'حفظ في المفضلة',
-      compare: 'إضافة للمقارنة',
     },
   },
   filters: {
@@ -735,13 +785,6 @@ export default {
       title: 'لا يوجد محتوى هنا بعد',
       description: 'يرجى العودة لاحقًا.',
     },
-    compare: {
-      title: 'لا يوجد شيء للمقارنة بعد',
-      description: 'أضف مركبات للمقارنة من صفحة كل مركبة.',
-    },
-  },
-  compare: {
-    addMore: 'أضف حتى 3 مركبات لمقارنتها جنبًا إلى جنب.',
   },
   errors: {
     VALIDATION_ERROR: 'بعض المعلومات غير صالحة. يرجى التحقق من الحقول والمحاولة مرة أخرى.',

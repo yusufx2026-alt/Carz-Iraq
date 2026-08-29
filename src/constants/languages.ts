@@ -5,16 +5,16 @@ export const DEFAULT_LANGUAGE: LanguageCode = 'en';
 
 interface LanguageMeta {
   nativeName: string;
+  englishName: string;
   dir: 'ltr' | 'rtl';
 }
 
 /**
- * Adding a language (e.g. Kurdish Sorani, "ckb") is meant to be: add it to
- * SUPPORTED_LANGUAGES, add its entry here, add src/i18n/ckb/common.ts. Nothing
- * else in the app should need to change -- screens only ever go through
- * useTranslation()/t(), never a hardcoded language check.
+ * Supported Languages configuration for Carz Iraq:
+ * - English (en, LTR)
+ * - Arabic (ar, RTL)
  */
 export const LANGUAGE_META: Record<LanguageCode, LanguageMeta> = {
-  en: { nativeName: 'English', dir: 'ltr' },
-  ar: { nativeName: 'العربية', dir: 'rtl' },
+  en: { nativeName: 'English', englishName: 'English', dir: 'ltr' },
+  ar: { nativeName: 'العربية', englishName: 'Arabic', dir: 'rtl' },
 };

@@ -37,6 +37,14 @@ export function Select<T extends string = string>({
   disabled = false,
 }: SelectProps<T>) {
   const [open, setOpen] = useState(false);
+  // Lazily mounted: a screen commonly renders several <Select>s at once (see
+  // Settings' language/theme/currency trio), each owning its own <BottomSheet>
+  // (an RN <Modal>). Android only reliably shows one native Modal window at a
+  // time -- pre-mounting all of them (even with visible=false) at first render
+  // makes every one of them refuse to open. Mounting a Select's BottomSheet
+  // only once it's actually been opened keeps at most one Modal instance alive
+  // at a time in the common case.
+  const [hasOpened, setHasOpened] = useState(false);
   const mutedColor = useThemeColor('mutedForeground');
   const primaryColor = useThemeColor('primary');
   const selected = options.find((option) => option.value === value);
@@ -45,7 +53,10 @@ export function Select<T extends string = string>({
     <View className="gap-1.5">
       {label && <Text variant="label">{label}</Text>}
       <Pressable
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          setHasOpened(true);
+          setOpen(true);
+        }}
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -67,31 +78,33 @@ export function Select<T extends string = string>({
         </Text>
       )}
 
-      <BottomSheet visible={open} onClose={() => setOpen(false)} contentClassName="max-h-[60vh]">
-        {sheetTitle && (
-          <Text variant="heading" className="mb-2">
-            {sheetTitle}
-          </Text>
-        )}
-        <FlatList
-          data={options}
-          keyExtractor={(item) => item.value}
-          ItemSeparatorComponent={() => <Separator />}
-          renderItem={({ item }) => (
-            <Pressable
-              onPress={() => {
-                onChange(item.value);
-                setOpen(false);
-              }}
-              className="flex-row items-center justify-between py-3"
-              accessibilityRole="menuitem"
-            >
-              <Text>{item.label}</Text>
-              {item.value === value && <Check size={18} color={primaryColor} />}
-            </Pressable>
+      {hasOpened && (
+        <BottomSheet visible={open} onClose={() => setOpen(false)} contentClassName="max-h-[60vh]">
+          {sheetTitle && (
+            <Text variant="heading" className="mb-2">
+              {sheetTitle}
+            </Text>
           )}
-        />
-      </BottomSheet>
+          <FlatList
+            data={options}
+            keyExtractor={(item) => item.value}
+            ItemSeparatorComponent={() => <Separator />}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() => {
+                  onChange(item.value);
+                  setOpen(false);
+                }}
+                className="flex-row items-center justify-between py-3"
+                accessibilityRole="menuitem"
+              >
+                <Text>{item.label}</Text>
+                {item.value === value && <Check size={18} color={primaryColor} />}
+              </Pressable>
+            )}
+          />
+        </BottomSheet>
+      )}
     </View>
   );
 }

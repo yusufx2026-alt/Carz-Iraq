@@ -24,7 +24,7 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 
 export interface VehicleGalleryProps {
   images: CarImage[];
-  /** Rendered top-end, overlaid on the cover image -- the detail screen's favorite/share/compare row. */
+  /** Rendered top-end, overlaid on the cover image -- the detail screen's favorite/share row. */
   overlayActions?: React.ReactNode;
 }
 

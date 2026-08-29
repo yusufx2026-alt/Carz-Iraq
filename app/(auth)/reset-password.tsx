@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { KeyRound, ShieldAlert } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { toast } from '@/components/ui/toast';
 import { useThemeColor } from '@/hooks/useThemeColor';
-import { resetPasswordSchema, type ResetPasswordInput } from '@/schemas/auth.schema';
+import { createResetPasswordSchema, type ResetPasswordInput } from '@/schemas/auth.schema';
 import * as authService from '@/services/auth.service';
 import { useAuthStore } from '@/stores/authStore';
 import { toAppError } from '@/utils/errors';
@@ -38,6 +38,7 @@ export default function ResetPasswordScreen() {
   const [status, setStatus] = useState<Status>('exchanging');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const exchangedCodeRef = useRef<string | null>(null);
+  const resetPasswordSchema = useMemo(() => createResetPasswordSchema(t), [t]);
 
   const {
     control,

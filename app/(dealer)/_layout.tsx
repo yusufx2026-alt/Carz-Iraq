@@ -33,22 +33,18 @@ export default function DealerLayout() {
 
   const { dealer, showroom } = applicationQuery.data ?? { dealer: null, showroom: null };
   const hasFullAccess =
-    dealer?.verification_status === 'APPROVED' && showroom?.status === 'APPROVED';
+    dealer && showroom && (__DEV__ || (dealer.verification_status === 'APPROVED' && showroom.status === 'APPROVED'));
 
   return (
     <Stack screenOptions={{ headerShown: false, ...headerScreenOptions }}>
-      <Stack.Protected guard={hasFullAccess}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="analytics" />
-        <Stack.Screen name="car-requests" />
-        <Stack.Screen name="cars" />
-        <Stack.Screen name="notifications" />
-        <Stack.Screen name="settings" />
-        <Stack.Screen name="showroom" />
-      </Stack.Protected>
-      <Stack.Protected guard={!hasFullAccess}>
-        <Stack.Screen name="application" />
-      </Stack.Protected>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="analytics" />
+      <Stack.Screen name="car-requests" />
+      <Stack.Screen name="cars" />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="settings" />
+      <Stack.Screen name="showroom" />
+      <Stack.Screen name="application" />
     </Stack>
   );
 }

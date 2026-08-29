@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { toast } from '@/components/ui/toast';
-import { forgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/auth.schema';
+import { createForgotPasswordSchema, type ForgotPasswordInput } from '@/schemas/auth.schema';
 import * as authService from '@/services/auth.service';
 import { toAppError } from '@/utils/errors';
 
@@ -18,6 +18,7 @@ export default function ForgotPasswordScreen() {
   const { t } = useTranslation();
   const [sent, setSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const forgotPasswordSchema = useMemo(() => createForgotPasswordSchema(t), [t]);
   const {
     control,
     handleSubmit,

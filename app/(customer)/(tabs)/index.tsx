@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Compass, FileText, Heart, Scale } from 'lucide-react-native';
+import { Compass, FileText, Heart } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
@@ -13,6 +13,7 @@ import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { LocationSelector } from '@/components/home/location-selector';
 import { ShowroomCard } from '@/components/showrooms/showroom-card';
 import { Avatar } from '@/components/ui/avatar';
+import { DisclosureChevron } from '@/components/ui/disclosure-chevron';
 import { SearchBar } from '@/components/ui/search-bar';
 import { Text } from '@/components/ui/text';
 import { useAuth } from '@/features/auth/useAuth';
@@ -30,6 +31,7 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query/queryClient';
 import { getAvatarUrl } from '@/lib/storage';
+import { useFiltersStore } from '@/stores/filtersStore';
 import { useLocationStore } from '@/stores/locationStore';
 import { useRecentlyViewedStore } from '@/stores/recentlyViewedStore';
 
@@ -38,6 +40,29 @@ interface QuickAction {
   label: string;
   icon: typeof Compass;
   onPress: () => void;
+}
+
+function ViewAllLink({
+  label,
+  color,
+  onPress,
+}: {
+  label: string;
+  color: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      className="flex-row items-center gap-0.5"
+    >
+      <Text variant="caption" className="font-bold text-primary">
+        {label}
+      </Text>
+      <DisclosureChevron size={14} color={color} />
+    </Pressable>
+  );
 }
 
 /**
@@ -51,7 +76,6 @@ interface QuickAction {
 export default function CustomerHomeScreen() {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const secondaryForeground = useThemeColor('secondaryForeground');
   const primary = useThemeColor('primary');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -65,6 +89,14 @@ export default function CustomerHomeScreen() {
   const setGovernorate = useLocationStore((state) => state.setGovernorate);
   const recentEntries = useRecentlyViewedStore((state) => state.entries);
   const clearRecentlyViewed = useRecentlyViewedStore((state) => state.clear);
+  const resetFilters = useFiltersStore((state) => state.resetFilters);
+  const setFilter = useFiltersStore((state) => state.setFilter);
+
+  const openBrand = (brandId: string) => {
+    resetFilters();
+    setFilter('brandId', brandId);
+    router.push('/(customer)/(tabs)/search');
+  };
 
   const popularBrandsQuery = usePopularBrands();
   const vipQuery = useVipCars();
@@ -97,12 +129,6 @@ export default function CustomerHomeScreen() {
       label: t('home.quickActions.favorites'),
       icon: Heart,
       onPress: () => router.push('/(customer)/(tabs)/favorites'),
-    },
-    {
-      key: 'compare',
-      label: t('home.quickActions.compare'),
-      icon: Scale,
-      onPress: () => router.push('/(customer)/compare'),
     },
   ];
 
@@ -142,17 +168,19 @@ export default function CustomerHomeScreen() {
           <HeroCarousel />
         </View>
 
-        <View className="flex-row gap-2.5">
+        <View className="flex-row gap-3">
           {quickActions.map((action) => (
             <Pressable
               key={action.key}
               onPress={action.onPress}
               accessibilityRole="button"
               accessibilityLabel={action.label}
-              className="flex-1 items-center gap-1.5 rounded-2xl border border-border bg-card p-3"
+              className="flex-1 items-center gap-2 rounded-2xl border border-border bg-card px-2 py-4"
             >
-              <action.icon size={20} color={secondaryForeground} />
-              <Text variant="caption" className="text-center" numberOfLines={1}>
+              <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
+                <action.icon size={22} color={primary} />
+              </View>
+              <Text variant="caption" className="text-center font-semibold" numberOfLines={1}>
                 {action.label}
               </Text>
             </Pressable>
@@ -162,6 +190,13 @@ export default function CustomerHomeScreen() {
         <QuerySection
           title={t('home.sections.popularBrands')}
           query={popularBrandsQuery}
+          headerRight={
+            <ViewAllLink
+              label={t('common.viewAll')}
+              color={primary}
+              onPress={() => router.push('/(customer)/(tabs)/search')}
+            />
+          }
           keyExtractor={(brand) => brand.brand_id}
           renderItem={(brand) => (
             <BrandCard
@@ -171,6 +206,7 @@ export default function CustomerHomeScreen() {
                 slug: brand.slug,
                 logo_url: brand.logo_url,
               }}
+              onPress={() => openBrand(brand.brand_id)}
             />
           )}
         />
@@ -178,6 +214,13 @@ export default function CustomerHomeScreen() {
         <QuerySection
           title={t('home.sections.vip')}
           query={vipQuery}
+          headerRight={
+            <ViewAllLink
+              label={t('common.viewAll')}
+              color={primary}
+              onPress={() => router.push('/(customer)/(tabs)/search')}
+            />
+          }
           keyExtractor={(car) => car.id}
           renderItem={(car) => (
             <View className="w-44">
@@ -193,6 +236,13 @@ export default function CustomerHomeScreen() {
         <QuerySection
           title={t('home.sections.best')}
           query={bestQuery}
+          headerRight={
+            <ViewAllLink
+              label={t('common.viewAll')}
+              color={primary}
+              onPress={() => router.push('/(customer)/(tabs)/search')}
+            />
+          }
           keyExtractor={(car) => car.id}
           renderItem={(car) => (
             <View className="w-44">
@@ -208,6 +258,13 @@ export default function CustomerHomeScreen() {
         <QuerySection
           title={t('home.sections.featured')}
           query={featuredQuery}
+          headerRight={
+            <ViewAllLink
+              label={t('common.viewAll')}
+              color={primary}
+              onPress={() => router.push('/(customer)/(tabs)/search')}
+            />
+          }
           keyExtractor={(car) => car.id}
           renderItem={(car) => (
             <View className="w-44">
@@ -223,6 +280,13 @@ export default function CustomerHomeScreen() {
         <QuerySection
           title={t('home.sections.newArrivals')}
           query={newArrivalsQuery}
+          headerRight={
+            <ViewAllLink
+              label={t('common.viewAll')}
+              color={primary}
+              onPress={() => router.push('/(customer)/(tabs)/search')}
+            />
+          }
           keyExtractor={(car) => car.id}
           renderItem={(car) => (
             <View className="w-44">
@@ -252,6 +316,13 @@ export default function CustomerHomeScreen() {
         <QuerySection
           title={t('home.sections.recommended')}
           query={recommendedQuery}
+          headerRight={
+            <ViewAllLink
+              label={t('common.viewAll')}
+              color={primary}
+              onPress={() => router.push('/(customer)/(tabs)/search')}
+            />
+          }
           keyExtractor={(car) => car.id}
           renderItem={(car) => (
             <View className="w-44">

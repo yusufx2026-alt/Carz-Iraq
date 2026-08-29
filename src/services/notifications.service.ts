@@ -154,8 +154,9 @@ export function subscribeToOwnNotifications(
   profileId: string,
   onInsert: (payload: unknown) => void,
 ) {
+  const channelName = `notifications:${profileId}:${Math.random().toString(36).substring(7)}`;
   const channel = supabase
-    .channel(`notifications:${profileId}`)
+    .channel(channelName)
     .on(
       'postgres_changes',
       {

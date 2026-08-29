@@ -10,7 +10,9 @@ export default {
   },
   common: {
     loading: 'Loading…',
+    or: 'or',
     retry: 'Retry',
+    viewAll: 'View All',
     cancel: 'Cancel',
     save: 'Save',
     submit: 'Submit',
@@ -92,8 +94,47 @@ export default {
     showrooms: 'Showrooms',
     cars: 'Cars',
     reports: 'Reports',
-    compare: 'Compare',
     notifications: 'Notifications',
+  },
+  onboarding: {
+    skip: 'Skip',
+    continue: 'Continue',
+    welcome: {
+      title: 'Welcome to Carz Iraq',
+      subtitle: 'Find your perfect car from trusted dealers and showrooms across Iraq.',
+      getStarted: 'Get Started',
+    },
+    customer: {
+      title: 'Find Your Perfect Car',
+      subtitle: 'Explore thousands of vehicles from trusted showrooms and dealers.',
+      features: {
+        explore: 'Explore Cars',
+        compare: 'Compare Vehicles',
+        favorites: 'Save Favorites',
+        request: 'Request a Car',
+      },
+    },
+    dealer: {
+      title: 'Grow Your Showroom',
+      subtitle: 'List your vehicles, reach customers, and manage your showroom from one place.',
+      note: 'For dealers and car showrooms',
+      features: {
+        vehicles: 'Manage Vehicles',
+        requests: 'Receive Car Requests',
+        customers: 'Reach Customers',
+        performance: 'Track Performance',
+      },
+    },
+    auth: {
+      title: 'Ready to Get Started?',
+      subtitle: 'Join Carz Iraq and start your car journey today.',
+      register: 'Register',
+      login: 'Login',
+      guest: 'Continue as Guest',
+      registerAs: 'Register as',
+      asCustomer: 'Customer',
+      asDealer: 'Dealer / Showroom',
+    },
   },
   auth: {
     welcome: {
@@ -149,9 +190,21 @@ export default {
     logoutConfirm: 'Are you sure you want to log out?',
     continueAsGuest: 'Continue as Guest →',
   },
+  validation: {
+    emailInvalid: 'Enter a valid email address.',
+    passwordRequired: 'Password is required.',
+    passwordMinLength: 'Password must be at least 8 characters.',
+    passwordLowercase: 'Password must include a lowercase letter.',
+    passwordUppercase: 'Password must include an uppercase letter.',
+    passwordNumber: 'Password must include a number.',
+    fullNameRequired: 'Enter your full name.',
+    passwordsDontMatch: "Passwords don't match.",
+  },
   roles: {
     SUPER_ADMIN: 'Super Admin',
-    DEALER: 'Dealer',
+    ADMIN: 'Admin',
+    DEALER_OWNER: 'Dealer',
+    DEALER_STAFF: 'Dealer Staff',
     CUSTOMER: 'Customer',
   },
   profile: {
@@ -171,7 +224,6 @@ export default {
     recommended: 'Recommended for You',
     recentlyViewed: 'Recently Viewed',
     popularVehicles: 'Most Popular Cars',
-    compareAction: 'Compare',
     contactDealer: 'Contact Dealer',
     verifiedDealer: 'Verified Dealer',
     inventoryCount: '{{count}} vehicles in stock',
@@ -179,7 +231,6 @@ export default {
       explore: 'Explore',
       requestCar: 'Request a Car',
       favorites: 'Favorites',
-      compare: 'Compare',
     },
     sections: {
       popularBrands: 'Popular Brands',
@@ -468,7 +519,6 @@ export default {
     photo: 'Photo {{number}}',
     actions: {
       favorite: 'Save to favorites',
-      compare: 'Add to compare',
     },
   },
   filters: {
@@ -736,13 +786,6 @@ export default {
       title: 'Nothing here yet',
       description: 'Check back later.',
     },
-    compare: {
-      title: 'Nothing to compare yet',
-      description: 'Add vehicles to compare from their listing page.',
-    },
-  },
-  compare: {
-    addMore: 'Add up to 3 vehicles to compare them side by side.',
   },
   errors: {
     VALIDATION_ERROR: "Some information isn't valid. Please check the form and try again.",

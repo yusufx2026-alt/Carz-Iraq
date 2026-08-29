@@ -1,6 +1,8 @@
 import type { LanguageCode } from '@/constants/languages';
 
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+type RelativeUnit = 'year' | 'month' | 'day' | 'hour' | 'minute';
+
+const UNITS: [RelativeUnit, number][] = [
   ['year', 60 * 60 * 24 * 365],
   ['month', 60 * 60 * 24 * 30],
   ['day', 60 * 60 * 24],
@@ -8,17 +10,49 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
+/**
+ * Hand-rolled rather than Intl.RelativeTimeFormat -- Hermes (React Native's
+ * JS engine) does not reliably ship that constructor across Android
+ * versions/builds; calling `new Intl.RelativeTimeFormat(...)` there throws
+ * "undefined cannot be used as a constructor" at runtime despite compiling
+ * fine, which is invisible until a real device actually renders one (every
+ * other formatter in this file uses the well-supported Intl.DateTimeFormat
+ * instead, so only this one needed replacing).
+ */
+const EN_UNIT_LABELS: Record<RelativeUnit, string> = {
+  year: 'year',
+  month: 'month',
+  day: 'day',
+  hour: 'hour',
+  minute: 'minute',
+};
+
+const AR_UNIT_LABELS: Record<RelativeUnit, { singular: string; dual: string; plural: string }> = {
+  year: { singular: 'سنة', dual: 'سنتين', plural: 'سنوات' },
+  month: { singular: 'شهر', dual: 'شهرين', plural: 'أشهر' },
+  day: { singular: 'يوم', dual: 'يومين', plural: 'أيام' },
+  hour: { singular: 'ساعة', dual: 'ساعتين', plural: 'ساعات' },
+  minute: { singular: 'دقيقة', dual: 'دقيقتين', plural: 'دقائق' },
+};
+
 /** "Requested 2 hours ago"-style relative timestamps (§20's own worked example). Falls back to "just now" under a minute. */
 export function formatRelativeTime(iso: string, locale: LanguageCode = 'en'): string {
   const seconds = (Date.now() - new Date(iso).getTime()) / 1000;
-  const intlLocale = locale === 'ar' ? 'ar-IQ' : 'en-US';
-  const formatter = new Intl.RelativeTimeFormat(intlLocale, { numeric: 'auto' });
 
   for (const [unit, unitSeconds] of UNITS) {
     const value = Math.floor(seconds / unitSeconds);
-    if (value >= 1) return formatter.format(-value, unit);
+    if (value >= 1) {
+      if (locale === 'ar') {
+        const labels = AR_UNIT_LABELS[unit];
+        if (value === 1) return `منذ ${labels.singular}`;
+        if (value === 2) return `منذ ${labels.dual}`;
+        return `منذ ${value} ${labels.plural}`;
+      }
+      const label = EN_UNIT_LABELS[unit];
+      return `${value} ${label}${value === 1 ? '' : 's'} ago`;
+    }
   }
-  return formatter.format(0, 'minute');
+  return locale === 'ar' ? 'الآن' : 'Just now';
 }
 
 /** "Aug 20, 2026" -- an absolute date, for anything a relative time would be ambiguous for (e.g. an appointment days out). Western digits pinned, same reasoning as formatCurrency. */

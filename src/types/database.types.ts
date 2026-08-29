@@ -310,29 +310,6 @@ export interface Database {
         Update: Record<string, never>;
         Relationships: [];
       };
-      comparisons: {
-        Row: {
-          id: string;
-          profile_id: string;
-          name: string;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: Pick<Database['public']['Tables']['comparisons']['Row'], 'profile_id'> &
-          Partial<Database['public']['Tables']['comparisons']['Row']>;
-        Update: Partial<Database['public']['Tables']['comparisons']['Row']>;
-        Relationships: [];
-      };
-      comparison_items: {
-        Row: { id: string; comparison_id: string; car_id: string; created_at: string };
-        Insert: Pick<
-          Database['public']['Tables']['comparison_items']['Row'],
-          'comparison_id' | 'car_id'
-        >;
-        Update: Record<string, never>;
-        Relationships: [];
-      };
-
       reviews: {
         Row: {
           id: string;
@@ -839,7 +816,7 @@ export interface Database {
 type StaffRoleEnum = 'MANAGER' | 'SALES_AGENT';
 type StaffStatusEnum = 'INVITED' | 'ACTIVE' | 'REMOVED';
 
-export type UserRoleEnum = 'SUPER_ADMIN' | 'CUSTOMER' | 'DEALER';
+export type UserRoleEnum = 'SUPER_ADMIN' | 'ADMIN' | 'DEALER_OWNER' | 'DEALER_STAFF' | 'CUSTOMER';
 export type ProfileStatusEnum = 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'DEACTIVATED';
 export type DealerVerificationStatusEnum = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
 export type ShowroomStatusEnum = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';

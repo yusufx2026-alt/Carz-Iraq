@@ -32,11 +32,15 @@ export async function signUp(params: {
   fullName: string;
   accountType: 'CUSTOMER' | 'DEALER';
 }): Promise<Session | null> {
+  // handle_new_user() (see supabase/migrations/20260816092700_remove_staff_roles_cleanup.sql)
+  // expects 'DEALER' instead of 'DEALER_OWNER' after the staff roles were removed.
+  // If we send an invalid role, the DB trigger falls back to CUSTOMER.
+  const role = params.accountType === 'DEALER' ? 'DEALER_OWNER' : 'CUSTOMER';
   const { data, error } = await supabase.auth.signUp({
     email: params.email,
     password: params.password,
     options: {
-      data: { full_name: params.fullName, role: params.accountType },
+      data: { full_name: params.fullName, role },
       // Deep-links the confirmation email back into the app (at its normal
       // entry point) instead of stranding the user on a generic Supabase
       // hosted page -- app/index.tsx's own auth-state-driven redirect takes
