@@ -917,6 +917,8 @@ export default {
       body: 'معرضك حاليًا قيد المراجعة. عادةً ما يستغرق ذلك بضعة أيام عمل.',
       status: 'الحالة',
       statusValue: 'قيد المراجعة',
+      stillPendingTitle: 'لا يزال قيد المراجعة',
+      stillPendingBody: 'لم تتم الموافقة على طلبك بعد. يرجى المحاولة مرة أخرى لاحقًا.',
     },
     rejected: {
       dealerTitle: 'لم تتم الموافقة على الطلب',
@@ -939,6 +941,7 @@ export default {
     actions: {
       contactSupport: 'التواصل مع الدعم',
       editAndResubmit: 'تعديل وإعادة الإرسال',
+      checkStatus: 'التحقق من حالة الموافقة',
     },
   },
   dealerHome: {

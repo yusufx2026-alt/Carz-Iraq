@@ -1481,6 +1481,11 @@ export default {
         label: 'Expiration (Days)',
         description: 'How many days an open request stays active before it expires automatically.',
       },
+      car_requests_usd_to_iqd_rate: {
+        label: 'USD to IQD Exchange Rate',
+        description:
+          'IQD per 1 USD, used to convert a car’s listed price into a request’s currency (or vice versa) when matching so a request in one currency can match inventory listed in the other.',
+      },
       car_requests_dealer_matching_enabled: {
         label: 'Dealer Matching Enabled',
         description:

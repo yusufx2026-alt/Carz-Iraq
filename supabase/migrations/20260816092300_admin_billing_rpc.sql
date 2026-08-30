@@ -13,6 +13,9 @@ alter table public.subscription_plans enable row level security;
 
 -- Everyone (including unauthenticated / mobile) can read active plans so the
 -- dealer app can show plan options. Admin sees all rows (incl. inactive).
+-- Re-declared here (already created by 20260816091000_rls_policies.sql) --
+-- dropped first so re-running this migration chain is idempotent.
+drop policy if exists "subscription_plans_select_all" on public.subscription_plans;
 create policy "subscription_plans_select_all"
   on public.subscription_plans
   for select

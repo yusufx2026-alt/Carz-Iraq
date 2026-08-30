@@ -69,7 +69,7 @@ export async function getDealers(params: DealerListParams): Promise<DealerListRe
     const { data: matchingOwners, error: ownerSearchError } = await supabase
       .from('profiles')
       .select('id')
-      .eq('role', 'DEALER_OWNER')
+      .eq('role', 'DEALER')
       .or(`full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`);
     if (ownerSearchError) throw toAppError(ownerSearchError);
 

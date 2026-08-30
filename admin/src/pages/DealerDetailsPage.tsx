@@ -313,7 +313,7 @@ function ActivitySection({ dealerId, showroomIds }: { dealerId: string; showroom
 
 export function DealerDetailsPage() {
   const { t } = useTranslation();
-  const { dealerId } = useParams<{ dealerId: string }>();
+  const { id: dealerId } = useParams<{ id: string }>();
   const dealerQuery = useDealer(dealerId);
   const showroomsQuery = useDealerShowrooms(dealerId);
   const { approve, reject, suspend, reactivate } = useDealerVerificationMutations();

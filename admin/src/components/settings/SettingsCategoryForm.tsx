@@ -62,6 +62,9 @@ function validateDraft(
     if (row.key === 'car_requests.max_active_per_customer' && value < 1) {
       errors[row.key] = messages.atLeastOne;
     }
+    if (row.key === 'car_requests.usd_to_iqd_rate' && value <= 0) {
+      errors[row.key] = messages.positive;
+    }
   }
 
   const minPrice = draft['vehicles.min_price'];

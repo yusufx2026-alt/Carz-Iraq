@@ -35,7 +35,7 @@ export async function signUp(params: {
   // handle_new_user() (see supabase/migrations/20260816092700_remove_staff_roles_cleanup.sql)
   // expects 'DEALER' instead of 'DEALER_OWNER' after the staff roles were removed.
   // If we send an invalid role, the DB trigger falls back to CUSTOMER.
-  const role = params.accountType === 'DEALER' ? 'DEALER_OWNER' : 'CUSTOMER';
+  const role = params.accountType === 'DEALER' ? 'DEALER' : 'CUSTOMER';
   const { data, error } = await supabase.auth.signUp({
     email: params.email,
     password: params.password,

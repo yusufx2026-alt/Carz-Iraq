@@ -16,7 +16,7 @@ export function useMyShowroomIds() {
         userId as string,
         role as string,
       ),
-    enabled: !!userId && role === 'DEALER_OWNER',
+    enabled: !!userId && role === 'DEALER',
   });
 }
 
@@ -57,6 +57,6 @@ export function useCanManageShowroom(showroomId: string | null) {
         role as any,
         showroomId as string,
       ),
-    enabled: !!userId && !!showroomId && role === 'DEALER_OWNER',
+    enabled: !!userId && !!showroomId && role === 'DEALER',
   });
 }

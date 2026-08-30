@@ -38,6 +38,11 @@ export default function LoginScreen() {
 
   const onSubmit = handleSubmit((values) => {
     login.mutate(values, {
+      // Force a navigation back to the root router so it can pick up the
+      // role and redirect (same pattern as register.tsx's own onSuccess) --
+      // there's no Stack.Protected guard in app/_layout.tsx to do this
+      // automatically on its own once isAuthenticated flips.
+      onSuccess: () => router.replace('/'),
       onError: (error) => toast.error(t('errors.title'), toAppError(error).message),
     });
   });

@@ -918,6 +918,8 @@ export default {
       body: 'Your showroom is currently under review. This usually takes a few business days.',
       status: 'Status',
       statusValue: 'Pending Review',
+      stillPendingTitle: 'Still Under Review',
+      stillPendingBody: 'Your application has not been approved yet. Please check back later.',
     },
     rejected: {
       dealerTitle: 'Application Not Approved',
@@ -940,6 +942,7 @@ export default {
     actions: {
       contactSupport: 'Contact Support',
       editAndResubmit: 'Edit & Resubmit',
+      checkStatus: 'Check Approval Status',
     },
   },
   dealerHome: {

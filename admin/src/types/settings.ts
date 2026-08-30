@@ -84,6 +84,7 @@ export interface SettingValueByKey {
   'car_requests.enabled': boolean;
   'car_requests.max_active_per_customer': number;
   'car_requests.expiration_days': number;
+  'car_requests.usd_to_iqd_rate': number;
   'car_requests.dealer_matching_enabled': boolean;
   'car_requests.dealer_response_enabled': boolean;
   'car_requests.match_by_price': boolean;

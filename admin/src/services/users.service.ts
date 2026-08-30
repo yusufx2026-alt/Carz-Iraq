@@ -97,7 +97,7 @@ export async function getUserStatistics(): Promise<UserStatistics> {
   const [total, customers, dealers, active, suspended] = await Promise.all([
     headCount(),
     headCount().eq('role', 'CUSTOMER'),
-    headCount().eq('role', 'DEALER_OWNER'),
+    headCount().eq('role', 'DEALER'),
     headCount().eq('status', 'ACTIVE'),
     headCount().eq('status', 'SUSPENDED'),
   ]);
@@ -226,7 +226,7 @@ export async function getUserRelations(user: Profile): Promise<UserRelations> {
     };
   }
 
-  if (user.role === 'DEALER_OWNER') {
+  if (user.role === 'DEALER') {
     const { data: dealer, error: dealerError } = await supabase
       .from('dealers')
       .select('id, business_name, verification_status')

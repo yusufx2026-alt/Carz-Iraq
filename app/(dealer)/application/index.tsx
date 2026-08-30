@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Camera, CircleCheck, Clock, LogOut, XCircle } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch, type Control, type FieldErrors } from 'react-hook-form';
@@ -154,6 +154,32 @@ export default function DealerApplicationScreen() {
   );
 
   const contactSupport = () => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`);
+
+  // Re-fetches this dealer's own row rather than waiting for the user to
+  // force-quit and relaunch the app (index.tsx's own redirect only runs on
+  // that kind of fresh mount) -- lets them find out the moment a super admin
+  // has approved both the dealer and its showroom, and jump straight into
+  // the dashboard instead of a stale "pending" screen. Mirrors index.tsx's
+  // own __DEV__ bypass so this button behaves the same as relaunching the
+  // app would during local testing.
+  const checkApprovalStatus = async () => {
+    const result = await applicationQuery.refetch();
+    const latestDealer = result.data?.dealer;
+    const latestShowroom = result.data?.showroom;
+    const isFullyApproved =
+      latestDealer &&
+      latestShowroom &&
+      (__DEV__ ||
+        (latestDealer.verification_status === 'APPROVED' && latestShowroom.status === 'APPROVED'));
+    if (isFullyApproved) {
+      router.replace('/(dealer)/(tabs)/dashboard' as any);
+    } else {
+      toast.info(
+        t('dealerApplication.pending.stillPendingTitle'),
+        t('dealerApplication.pending.stillPendingBody'),
+      );
+    }
+  };
 
   // ---------------------------------------------------------------------
   // Dealer-level SUSPENDED, or showroom-level SUSPENDED -- prevent_dealer_
@@ -320,6 +346,11 @@ export default function DealerApplicationScreen() {
             </CardContent>
           </Card>
           <View className="mt-4 w-full gap-3">
+            <Button
+              label={t('dealerApplication.actions.checkStatus')}
+              onPress={checkApprovalStatus}
+              loading={applicationQuery.isRefetching}
+            />
             <Button
               variant="outline"
               label={t('dealerApplication.actions.contactSupport')}

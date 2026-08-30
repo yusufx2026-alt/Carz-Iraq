@@ -108,6 +108,7 @@ export const SETTINGS_FIELD_ORDER: Record<SettingCategoryEnum, SettingKey[]> = {
     'car_requests.enabled',
     'car_requests.max_active_per_customer',
     'car_requests.expiration_days',
+    'car_requests.usd_to_iqd_rate',
     'car_requests.dealer_matching_enabled',
     'car_requests.dealer_response_enabled',
     'car_requests.match_by_price',

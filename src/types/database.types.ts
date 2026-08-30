@@ -816,7 +816,7 @@ export interface Database {
 type StaffRoleEnum = 'MANAGER' | 'SALES_AGENT';
 type StaffStatusEnum = 'INVITED' | 'ACTIVE' | 'REMOVED';
 
-export type UserRoleEnum = 'SUPER_ADMIN' | 'ADMIN' | 'DEALER_OWNER' | 'DEALER_STAFF' | 'CUSTOMER';
+export type UserRoleEnum = 'SUPER_ADMIN' | 'ADMIN' | 'DEALER' | 'DEALER_STAFF' | 'CUSTOMER';
 export type ProfileStatusEnum = 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'DEACTIVATED';
 export type DealerVerificationStatusEnum = 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
 export type ShowroomStatusEnum = 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';

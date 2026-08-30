@@ -606,7 +606,7 @@ function ActivitySection({ reportId }: { reportId: string }) {
 
 export function ReportDetailsPage() {
   const { t } = useTranslation();
-  const { reportId } = useParams<{ reportId: string }>();
+  const { id: reportId } = useParams<{ id: string }>();
   const reportQuery = useReport(reportId);
 
   return (

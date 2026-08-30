@@ -34,5 +34,5 @@ export async function canManageShowroom(
   role: UserRoleEnum,
   showroomId: string,
 ): Promise<boolean> {
-  return role === 'DEALER_OWNER';
+  return role === 'DEALER';
 }

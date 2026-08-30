@@ -58,6 +58,29 @@ function RootGate() {
   return <AppLayout />;
 }
 
+/**
+ * /login has no reactive guard of its own, unlike the "/" tree (RootGate
+ * above) -- without this, a successful login flips isAuthenticated but
+ * nothing ever navigates away from /login, since LoginPage's own onSubmit
+ * doesn't navigate either. Mirrors RootGate's isLoading/isAuthenticated
+ * check so both directions (staying logged in and just having logged in)
+ * land back on "/" reactively.
+ */
+function LoginRoute() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const { t } = useTranslation();
+
+  if (isLoading) {
+    return <LoadingState message={t('common.loading')} />;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <LoginPage />;
+}
+
 export function App() {
   useInitializeAuth();
   useLocaleSync();
@@ -66,7 +89,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <HashRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<LoginRoute />} />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
 
           <Route path="/" element={<RootGate />}>

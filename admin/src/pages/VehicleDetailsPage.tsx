@@ -289,7 +289,7 @@ function ActivitySection({ carId }: { carId: string }) {
 export function VehicleDetailsPage() {
   const { t, i18n } = useTranslation();
   const language = i18n.language as LanguageCode;
-  const { vehicleId } = useParams<{ vehicleId: string }>();
+  const { id: vehicleId } = useParams<{ id: string }>();
   const vehicleQuery = useVehicle(vehicleId);
   const { approve, reject, suspend, restore, archive } = useVehicleModerationMutations();
 
