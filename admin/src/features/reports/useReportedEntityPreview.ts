@@ -7,10 +7,11 @@ import type { ReportTargetTypeEnum } from '@/types/database.types';
 export function useReportedEntityPreview(
   targetType: ReportTargetTypeEnum | undefined,
   targetId: string | undefined,
+  reportId: string | undefined,
 ) {
   return useQuery({
-    queryKey: queryKeys.reports.entityPreview(targetType ?? '', targetId ?? ''),
-    queryFn: () => getReportedEntityPreview(targetType!, targetId!),
-    enabled: !!targetType && !!targetId,
+    queryKey: queryKeys.reports.entityPreview(targetType ?? '', targetId ?? '', reportId ?? ''),
+    queryFn: () => getReportedEntityPreview(targetType!, targetId!, reportId!),
+    enabled: !!targetType && !!targetId && !!reportId,
   });
 }

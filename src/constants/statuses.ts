@@ -200,6 +200,7 @@ export const SUBSCRIPTION_STATUSES = [
   'TRIALING',
   'ACTIVE',
   'PAST_DUE',
+  'SUSPENDED',
   'CANCELED',
   'EXPIRED',
 ] as const;

@@ -8,6 +8,8 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useLogout } from '@/features/auth/useLogout';
 import { useUnreadCount } from '@/features/notifications/useUnreadCount';
 
+import { GlobalSearch } from './GlobalSearch';
+
 export function Header() {
   const { t, i18n } = useTranslation();
   const { profile, email } = useAuth();
@@ -26,10 +28,11 @@ export function Header() {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border px-6">
-      <span className="text-sm font-medium text-muted-foreground">{t('roles.SUPER_ADMIN')}</span>
+    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border px-6">
+      <GlobalSearch />
 
       <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-muted-foreground">{t('roles.SUPER_ADMIN')}</span>
         <button
           type="button"
           onClick={() => navigate('/notifications')}

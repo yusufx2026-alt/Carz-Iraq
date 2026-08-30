@@ -4,6 +4,7 @@ import type {
   CarRequestStatusEnum,
   DealerVerificationStatusEnum,
   ListingStatusEnum,
+  PaymentStatusEnum,
   ReportStatusEnum,
   ShowroomStatusEnum,
   UserRoleEnum,
@@ -189,6 +190,28 @@ export interface ActivityAnalytics {
   dealer_approvals: number;
   dealer_suspensions: number;
   report_resolutions: number;
+}
+
+export interface RevenueByDay {
+  day: string;
+  usd: number;
+  iqd: number;
+}
+
+export interface RevenueByPlan {
+  plan_id: string;
+  plan_name: string;
+  usd: number;
+  iqd: number;
+}
+
+export interface RevenueAnalytics {
+  /** Only currencies with at least one SUCCEEDED payment in range appear -- not zero-filled (there is no fixed currency list to zero-fill against). */
+  total_revenue: Record<string, number>;
+  revenue_by_day: RevenueByDay[];
+  /** Only plans with revenue > 0 in either currency appear -- not zero-filled. */
+  revenue_by_plan: RevenueByPlan[];
+  payment_counts: Record<PaymentStatusEnum, number>;
 }
 
 export interface KpiSummary {

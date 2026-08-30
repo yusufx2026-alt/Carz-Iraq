@@ -10,6 +10,7 @@ import { KpiSection } from '@/components/analytics/sections/kpi-section';
 import { MarketplaceHealthSection } from '@/components/analytics/sections/marketplace-health-section';
 import { ReportSection } from '@/components/analytics/sections/report-section';
 import { RequiresAttentionSection } from '@/components/analytics/sections/requires-attention-section';
+import { RevenueSection } from '@/components/analytics/sections/revenue-section';
 import { ShowroomSection } from '@/components/analytics/sections/showroom-section';
 import { UserSection } from '@/components/analytics/sections/user-section';
 import { VehicleSection } from '@/components/analytics/sections/vehicle-section';
@@ -22,10 +23,12 @@ import {
 import { SectionShell } from '@/components/analytics/section-shell';
 import { Button } from '@/components/ui/button';
 import { useAnalyticsRealtime } from '@/features/analytics/useAnalyticsRealtime';
+import { useAuth } from '@/features/auth/useAuth';
 import { useRefreshAnalytics } from '@/features/analytics/useRefreshAnalytics';
 
 export function AnalyticsPage() {
   const { t, i18n } = useTranslation();
+  const { isSuperAdmin } = useAuth();
   const [range, setRange] = useState<DateRange>(() => computeDateRange(DEFAULT_DATE_RANGE_PRESET));
   const { refresh, lastRefreshedAt } = useRefreshAnalytics();
 
@@ -60,6 +63,7 @@ export function AnalyticsPage() {
         <RequiresAttentionSection {...sectionProps} />
       </SectionShell>
       <MarketplaceHealthSection {...sectionProps} />
+      {isSuperAdmin && <RevenueSection {...sectionProps} />}
       <UserSection {...sectionProps} />
       <DealerSection {...sectionProps} />
       <ShowroomSection {...sectionProps} />

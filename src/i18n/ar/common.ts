@@ -851,6 +851,7 @@ export default {
       TRIALING: 'تجريبي',
       ACTIVE: 'نشط',
       PAST_DUE: 'متأخر السداد',
+      SUSPENDED: 'موقوف',
       CANCELED: 'ملغى',
       EXPIRED: 'منتهي',
     },

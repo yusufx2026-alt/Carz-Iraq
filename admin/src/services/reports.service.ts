@@ -51,7 +51,6 @@ export interface ReportListResult {
 type Report = import('@/types/database.types').Database['public']['Tables']['reports']['Row'];
 type ReportNote =
   import('@/types/database.types').Database['public']['Tables']['report_notes']['Row'];
-type Message = import('@/types/database.types').Database['public']['Tables']['messages']['Row'];
 type Appointment =
   import('@/types/database.types').Database['public']['Tables']['appointments']['Row'];
 type Review = import('@/types/database.types').Database['public']['Tables']['reviews']['Row'];
@@ -286,6 +285,23 @@ export async function getReport(reportId: string): Promise<ReportDetail> {
   return { report, reporter, assignedAdmin };
 }
 
+export interface ReportConversationMessage {
+  id: string;
+  sender_id: string;
+  sender_name: string | null;
+  message_type: string;
+  body: string | null;
+  attachment_url: string | null;
+  deleted_at: string | null;
+  created_at: string;
+}
+
+export interface ReportConversation {
+  conversation_id: string;
+  flagged_message_id: string;
+  messages: ReportConversationMessage[];
+}
+
 export type ReportedEntityPreview =
   | {
       kind: 'VEHICLE';
@@ -300,7 +316,7 @@ export type ReportedEntityPreview =
   | { kind: 'DEALER'; dealer: Dealer; ownerName: string | null }
   | { kind: 'SHOWROOM'; showroom: Showroom; dealerName: string | null; dealerId: string | null }
   | { kind: 'USER'; profile: Profile }
-  | { kind: 'MESSAGE'; message: Message; senderName: string | null }
+  | { kind: 'MESSAGE'; conversation: ReportConversation }
   | {
       kind: 'APPOINTMENT';
       appointment: Appointment;
@@ -320,6 +336,7 @@ export type ReportedEntityPreview =
 export async function getReportedEntityPreview(
   targetType: ReportTargetTypeEnum,
   targetId: string,
+  reportId: string,
 ): Promise<ReportedEntityPreview> {
   switch (targetType) {
     case 'VEHICLE': {
@@ -422,20 +439,19 @@ export async function getReportedEntityPreview(
       return profile ? { kind: 'USER', profile } : { kind: 'NOT_FOUND' };
     }
     case 'MESSAGE': {
-      const { data: message, error } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('id', targetId)
-        .maybeSingle();
+      // Routed through get_conversation_for_report() rather than a direct
+      // `messages` query -- this is the one path to message content, and it
+      // unconditionally writes its own audit row (see the migration), so
+      // there is no separate/skippable client-side audit call to remember.
+      const { data, error } = await supabase.rpc('get_conversation_for_report', {
+        p_report_id: reportId,
+      });
       if (error) throw toAppError(error);
-      if (!message) return { kind: 'NOT_FOUND' };
-      const { data: sender, error: senderError } = await supabase
-        .from('profiles')
-        .select('full_name')
-        .eq('id', message.sender_id)
-        .maybeSingle();
-      if (senderError) throw toAppError(senderError);
-      return { kind: 'MESSAGE', message, senderName: sender?.full_name ?? null };
+      if (!data) return { kind: 'NOT_FOUND' };
+      // Json's object variant has no required keys, so it doesn't structurally
+      // overlap with ReportConversation -- same unknown-bridge cast settings.service.ts
+      // uses for the reverse direction.
+      return { kind: 'MESSAGE', conversation: data as unknown as ReportConversation };
     }
     case 'APPOINTMENT': {
       const { data: appointment, error } = await supabase

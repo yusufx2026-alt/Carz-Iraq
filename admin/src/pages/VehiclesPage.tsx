@@ -101,17 +101,26 @@ export function VehiclesPage() {
     pageSize,
   });
 
-  const { approve, reject, suspend, restore } = useVehicleModerationMutations();
+  const { approve, reject, suspend, restore, bulkApprove, bulkReject } =
+    useVehicleModerationMutations();
   const [rejectTarget, setRejectTarget] = useState<VehicleListRow | null>(null);
   const [suspendTarget, setSuspendTarget] = useState<VehicleListRow | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<VehicleListRow | null>(null);
   const [reason, setReason] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkRejectOpen, setBulkRejectOpen] = useState(false);
 
   function resetToFirstPage<T>(setter: (value: T) => void) {
     return (value: T) => {
       setter(value);
       setPage(1);
+      setSelectedIds(new Set());
     };
+  }
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    setSelectedIds(new Set());
   }
 
   function handleApprove(row: VehicleListRow) {
@@ -160,6 +169,31 @@ export function VehiclesPage() {
       },
       onError: () => toast.error(t('vehicles.mutationError')),
     });
+  }
+
+  function handleBulkApprove() {
+    bulkApprove.mutate(Array.from(selectedIds), {
+      onSuccess: () => {
+        toast.success(t('vehicles.bulk.approveSuccess'));
+        setSelectedIds(new Set());
+      },
+      onError: () => toast.error(t('vehicles.mutationError')),
+    });
+  }
+
+  function confirmBulkReject() {
+    bulkReject.mutate(
+      { carIds: Array.from(selectedIds), reason },
+      {
+        onSuccess: () => {
+          toast.success(t('vehicles.bulk.rejectSuccess'));
+          setBulkRejectOpen(false);
+          setSelectedIds(new Set());
+          setReason('');
+        },
+        onError: () => toast.error(t('vehicles.mutationError')),
+      },
+    );
   }
 
   const columns: DataTableColumn<VehicleListRow>[] = [
@@ -252,6 +286,46 @@ export function VehiclesPage() {
   ];
 
   const stats = statsQuery.data;
+  const rows = vehiclesQuery.data?.rows ?? [];
+  const selectedRows = rows.filter((row) => selectedIds.has(row.car.id));
+  const canBulkModerate =
+    selectedRows.length > 0 && selectedRows.every((row) => row.car.status === 'PENDING_REVIEW');
+
+  const bulkActionsBar = (
+    <>
+      <span className="text-sm font-medium text-foreground">
+        {t('vehicles.bulk.selectedCount', { count: selectedIds.size })}
+      </span>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!canBulkModerate}
+        loading={bulkApprove.isPending}
+        onClick={handleBulkApprove}
+      >
+        {t('vehicles.bulk.approve')}
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!canBulkModerate}
+        onClick={() => setBulkRejectOpen(true)}
+      >
+        {t('vehicles.bulk.reject')}
+      </Button>
+      {!canBulkModerate && (
+        <span className="text-xs text-muted-foreground">{t('vehicles.bulk.ineligibleNote')}</span>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ms-auto"
+        onClick={() => setSelectedIds(new Set())}
+      >
+        {t('common.clearSelection')}
+      </Button>
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -437,16 +511,19 @@ export function VehiclesPage() {
         <>
           <DataTable
             columns={columns}
-            rows={vehiclesQuery.data?.rows ?? []}
+            rows={rows}
             getRowId={(row) => row.car.id}
             onRowClick={(row) => navigate(`/vehicles/${row.car.id}`)}
             isLoading={vehiclesQuery.isPending}
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            bulkActionsBar={bulkActionsBar}
           />
           <PaginationBar
             page={page}
             pageSize={pageSize}
             totalCount={vehiclesQuery.data?.totalCount ?? 0}
-            onPageChange={setPage}
+            onPageChange={handlePageChange}
           />
         </>
       )}
@@ -499,6 +576,26 @@ export function VehiclesPage() {
         description={t('vehicles.restore.description')}
         confirmLabel={t('vehicles.restore.confirm')}
         loading={restore.isPending}
+      />
+
+      <ConfirmDialog
+        open={bulkRejectOpen}
+        onClose={() => {
+          setBulkRejectOpen(false);
+          setReason('');
+        }}
+        onConfirm={confirmBulkReject}
+        title={t('vehicles.bulk.rejectTitle', { count: selectedIds.size })}
+        description={t('vehicles.reject.description')}
+        confirmLabel={t('vehicles.reject.confirm')}
+        variant="destructive"
+        loading={bulkReject.isPending}
+        reason={{
+          value: reason,
+          onChange: setReason,
+          label: t('vehicles.reject.reasonLabel'),
+          required: true,
+        }}
       />
     </div>
   );

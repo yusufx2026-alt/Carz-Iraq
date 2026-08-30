@@ -204,6 +204,8 @@ function subscriptionLabel(
       return t('billing.subscriptionStatus.ACTIVE');
     case 'PAST_DUE':
       return t('billing.subscriptionStatus.PAST_DUE');
+    case 'SUSPENDED':
+      return t('billing.subscriptionStatus.SUSPENDED');
     case 'CANCELED':
       return t('billing.subscriptionStatus.CANCELED');
     case 'EXPIRED':
@@ -215,6 +217,7 @@ const SUBSCRIPTION_VARIANT: Record<SubscriptionStatus, Variant> = {
   TRIALING: 'warning',
   ACTIVE: 'success',
   PAST_DUE: 'destructive',
+  SUSPENDED: 'destructive',
   CANCELED: 'secondary',
   EXPIRED: 'destructive',
 };

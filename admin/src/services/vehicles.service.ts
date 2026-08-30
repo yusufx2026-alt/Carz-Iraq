@@ -364,3 +364,26 @@ export const suspendVehicle = (carId: string, reason: string) =>
 // via the dealer's own existing REJECTED -> DRAFT -> resubmit flow.
 export const restoreVehicle = (carId: string) => setVehicleStatus(carId, 'PUBLISHED');
 export const archiveVehicle = (carId: string) => setVehicleStatus(carId, 'ARCHIVED');
+
+/**
+ * Bulk approve/reject (Prompt 33 Phase M): a single `.in('id', ...)` UPDATE
+ * through the exact same RLS policy + validate_car_status_transition()
+ * trigger as the single-row actions above -- there is no separate bulk
+ * authorization path. The trigger fires per-row, so a selection mixing
+ * eligible and ineligible rows fails the whole statement atomically rather
+ * than partially applying; VehiclesPage only enables these actions once
+ * every selected row is already PENDING_REVIEW, so that failure mode is a
+ * defense in depth, not the expected path.
+ */
+export async function bulkApproveVehicles(carIds: string[]): Promise<void> {
+  const { error } = await supabase.from('cars').update({ status: 'APPROVED' }).in('id', carIds);
+  if (error) throw toAppError(error);
+}
+
+export async function bulkRejectVehicles(carIds: string[], reason: string): Promise<void> {
+  const { error } = await supabase
+    .from('cars')
+    .update({ status: 'REJECTED', rejection_reason: reason })
+    .in('id', carIds);
+  if (error) throw toAppError(error);
+}

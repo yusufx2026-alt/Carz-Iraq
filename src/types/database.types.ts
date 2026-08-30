@@ -785,6 +785,18 @@ export interface Database {
         Args: { p_email: string };
         Returns: { id: string; full_name: string | null; role: UserRoleEnum }[];
       };
+      verify_payment: {
+        Args: { p_payment_id: string; p_decision: string; p_note?: string | null };
+        Returns: void;
+      };
+      get_conversation_for_report: {
+        Args: { p_report_id: string };
+        Returns: Json;
+      };
+      analytics_revenue_stats: {
+        Args: { date_from: string; date_to: string };
+        Returns: Json;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
@@ -879,7 +891,8 @@ export type ReportReasonEnum =
 export type ReportStatusEnum =
   'OPEN' | 'UNDER_REVIEW' | 'INVESTIGATING' | 'RESOLVED' | 'REJECTED' | 'ESCALATED' | 'REOPENED';
 export type ReportPriorityEnum = 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL';
-export type SubscriptionStatusEnum = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED' | 'EXPIRED';
+export type SubscriptionStatusEnum =
+  'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'SUSPENDED' | 'CANCELED' | 'EXPIRED';
 export type PaymentStatusEnum = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED';
 export type PaymentMethodEnum =
   'CREDIT_CARD' | 'DEBIT_CARD' | 'BANK_TRANSFER' | 'ZAIN_CASH' | 'QI_CARD' | 'CASH' | 'OTHER';

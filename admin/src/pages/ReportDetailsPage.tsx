@@ -224,20 +224,50 @@ function EntityPreviewBody({ preview }: { preview: ReportedEntityPreview }) {
           </Link>
         </div>
       );
-    case 'MESSAGE':
+    case 'MESSAGE': {
+      const { conversation } = preview;
       return (
-        <div className="flex flex-col gap-1 text-sm">
-          <Field label={t('reports.detail.entity.sender')} value={preview.senderName || '—'} />
-          <Field
-            label={t('reports.detail.entity.message')}
-            value={preview.message.body || t('reports.detail.entity.noMessageBody')}
-          />
-          <Field
-            label={t('reports.detail.entity.sentAt')}
-            value={new Date(preview.message.created_at).toLocaleString()}
-          />
+        <div className="flex flex-col gap-3">
+          <p className="text-xs text-muted-foreground">
+            {t('reports.detail.entity.messageViewLogged')}
+          </p>
+          <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto rounded-md border border-border p-3">
+            {conversation.messages.map((message) => {
+              const isFlagged = message.id === conversation.flagged_message_id;
+              return (
+                <li
+                  key={message.id}
+                  className={`flex flex-col gap-0.5 rounded-md p-2 text-sm ${
+                    isFlagged
+                      ? 'border border-destructive bg-destructive/5'
+                      : 'border border-transparent bg-secondary/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-foreground">
+                      {message.sender_name || t('reports.detail.entity.unknownSender')}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {new Date(message.created_at).toLocaleString()}
+                    </span>
+                  </div>
+                  {isFlagged && (
+                    <span className="text-[10px] font-medium uppercase text-destructive">
+                      {t('reports.detail.entity.flaggedMessage')}
+                    </span>
+                  )}
+                  <span className="text-foreground">
+                    {message.deleted_at
+                      ? t('reports.detail.entity.messageDeleted')
+                      : message.body || t('reports.detail.entity.noMessageBody')}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       );
+    }
     case 'APPOINTMENT':
       return (
         <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
@@ -275,7 +305,11 @@ function EntityPreviewBody({ preview }: { preview: ReportedEntityPreview }) {
 
 function EntityPreviewSection({ detail }: { detail: ReportDetail }) {
   const { t } = useTranslation();
-  const previewQuery = useReportedEntityPreview(detail.report.target_type, detail.report.target_id);
+  const previewQuery = useReportedEntityPreview(
+    detail.report.target_type,
+    detail.report.target_id,
+    detail.report.id,
+  );
 
   return (
     <Card>

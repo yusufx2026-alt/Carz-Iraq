@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { DealerVerificationBadge } from '@/components/dealers/dealer-verification-badge';
 import { ShowroomStatusBadge } from '@/components/dealers/showroom-status-badge';
@@ -26,9 +26,16 @@ import type {
   DealerListSortKey,
   DealerListVerificationFilter,
 } from '@/services/dealers.service';
+import type { DealerVerificationStatusEnum } from '@/types/database.types';
 import { toast } from '@/stores/toastStore';
 
 const PAGE_SIZE = 25;
+const VALID_VERIFICATION_STATUSES: DealerVerificationStatusEnum[] = [
+  'PENDING',
+  'APPROVED',
+  'REJECTED',
+  'SUSPENDED',
+];
 
 function toDataTableSort(sortKey: DealerListSortKey): DataTableSort | undefined {
   if (sortKey === 'newest' || sortKey === 'oldest') {
@@ -43,9 +50,19 @@ function toDataTableSort(sortKey: DealerListSortKey): DataTableSort | undefined 
 export function DealersPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
+  // Dashboard's "Review Dealers" quick action links here with ?verificationStatus=PENDING.
+  const initialVerificationStatus = searchParams.get('verificationStatus');
   const [search, setSearch] = useState('');
-  const [verificationStatus, setVerificationStatus] = useState<DealerListVerificationFilter>('all');
+  const [verificationStatus, setVerificationStatus] = useState<DealerListVerificationFilter>(
+    initialVerificationStatus &&
+      VALID_VERIFICATION_STATUSES.includes(
+        initialVerificationStatus as DealerVerificationStatusEnum,
+      )
+      ? (initialVerificationStatus as DealerVerificationStatusEnum)
+      : 'all',
+  );
   const [sort, setSort] = useState<DealerListSortKey>('newest');
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);

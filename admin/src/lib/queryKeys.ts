@@ -12,6 +12,9 @@ export const queryKeys = {
   dashboard: {
     stats: () => ['dashboard', 'stats'] as const,
   },
+  platformHealth: {
+    all: () => ['platform-health'] as const,
+  },
   users: {
     all: () => ['users'] as const,
     list: <TFilters extends object>(filters?: TFilters) =>
@@ -50,8 +53,8 @@ export const queryKeys = {
       ['reports', 'list', filters ?? {}] as const,
     stats: () => ['reports', 'stats'] as const,
     detail: (reportId: string) => ['reports', 'detail', reportId] as const,
-    entityPreview: (targetType: string, targetId: string) =>
-      ['reports', 'entity-preview', targetType, targetId] as const,
+    entityPreview: (targetType: string, targetId: string, reportId: string) =>
+      ['reports', 'entity-preview', targetType, targetId, reportId] as const,
     notes: (reportId: string) => ['reports', reportId, 'notes'] as const,
     activity: (reportId: string) => ['reports', reportId, 'activity'] as const,
     assignableAdmins: () => ['reports', 'assignable-admins'] as const,
@@ -65,6 +68,32 @@ export const queryKeys = {
     activity: (appointmentId: string) => ['appointments', appointmentId, 'activity'] as const,
     conflicts: (appointmentId: string) => ['appointments', appointmentId, 'conflicts'] as const,
     calendar: (monthStartIso: string) => ['appointments', 'calendar', monthStartIso] as const,
+  },
+  plans: {
+    all: () => ['plans'] as const,
+    list: () => ['plans', 'list'] as const,
+    detail: (planId: string) => ['plans', 'detail', planId] as const,
+  },
+  subscriptions: {
+    all: () => ['subscriptions'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['subscriptions', 'list', filters ?? {}] as const,
+    stats: () => ['subscriptions', 'stats'] as const,
+    detail: (subscriptionId: string) => ['subscriptions', 'detail', subscriptionId] as const,
+  },
+  payments: {
+    all: () => ['payments'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['payments', 'list', filters ?? {}] as const,
+    stats: () => ['payments', 'stats'] as const,
+    detail: (paymentId: string) => ['payments', 'detail', paymentId] as const,
+  },
+  carRequests: {
+    all: () => ['car-requests'] as const,
+    list: <TFilters extends object>(filters?: TFilters) =>
+      ['car-requests', 'list', filters ?? {}] as const,
+    stats: () => ['car-requests', 'stats'] as const,
+    detail: (requestId: string) => ['car-requests', 'detail', requestId] as const,
   },
   notifications: {
     all: () => ['notifications'] as const,
@@ -108,11 +137,16 @@ export const queryKeys = {
       ['analytics', 'reports', dateFrom, dateTo] as const,
     activity: (dateFrom: string, dateTo: string) =>
       ['analytics', 'activity', dateFrom, dateTo] as const,
+    revenue: (dateFrom: string, dateTo: string) =>
+      ['analytics', 'revenue', dateFrom, dateTo] as const,
   },
   // A single key: the whole ~70-row table is always fetched in full (no
   // filters/pagination/detail-view -- see settings.service.ts), so there is
   // exactly one cache entry to invalidate on every update/reset/Realtime event.
   settings: {
     all: () => ['settings'] as const,
+  },
+  search: {
+    query: (term: string) => ['search', term] as const,
   },
 } as const;

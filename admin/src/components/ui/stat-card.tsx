@@ -12,10 +12,13 @@ export interface StatCardProps {
   to?: string;
   /** Rendered under the value -- typically a <TrendIndicator />. */
   trend?: ReactNode;
+  /** Overrides the default .toLocaleString() -- e.g. formatCurrency for a revenue card. */
+  formatValue?: (value: number) => string;
 }
 
 /** Shared by the Dashboard's own widgets and the Analytics page's KPI row -- one implementation of "a clickable number with a label." */
-export function StatCard({ icon: Icon, label, value, to, trend }: StatCardProps) {
+export function StatCard({ icon: Icon, label, value, to, trend, formatValue }: StatCardProps) {
+  const format = formatValue ?? ((v: number) => v.toLocaleString());
   const content = (
     <Card className="p-5">
       <CardHeader className="flex-row items-center justify-between gap-4 p-0">
@@ -23,7 +26,7 @@ export function StatCard({ icon: Icon, label, value, to, trend }: StatCardProps)
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </CardHeader>
       <CardContent className="p-0 pt-3">
-        <p className="text-2xl font-semibold text-foreground">{value.toLocaleString()}</p>
+        <p className="text-2xl font-semibold text-foreground">{format(value)}</p>
         {trend}
       </CardContent>
     </Card>

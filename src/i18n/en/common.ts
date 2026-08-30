@@ -851,6 +851,7 @@ export default {
       TRIALING: 'Trial',
       ACTIVE: 'Active',
       PAST_DUE: 'Past due',
+      SUSPENDED: 'Suspended',
       CANCELED: 'Canceled',
       EXPIRED: 'Expired',
     },

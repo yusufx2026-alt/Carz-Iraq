@@ -151,6 +151,21 @@ export async function reactivateUser(userId: string): Promise<Profile> {
   return data;
 }
 
+/**
+ * Bulk suspend (Prompt 33 Phase M): same profiles_update_own RLS policy +
+ * prevent_profile_status_abuse() trigger as suspendUser() above, applied to
+ * every selected id in one statement -- no separate bulk authorization
+ * path. UsersPage only enables this once every selected row is not already
+ * SUSPENDED.
+ */
+export async function bulkSuspendUsers(userIds: string[], reason: string): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ status: 'SUSPENDED', status_reason: reason })
+    .in('id', userIds);
+  if (error) throw toAppError(error);
+}
+
 export interface UserActivityEntry {
   id: string;
   action: string;

@@ -19,6 +19,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useBulkSuspendUsers } from '@/features/users/useBulkSuspendUsers';
 import { useReactivateUser } from '@/features/users/useReactivateUser';
 import { useSuspendUser } from '@/features/users/useSuspendUser';
 import { useUserStatistics } from '@/features/users/useUserStatistics';
@@ -72,15 +73,24 @@ export function UsersPage() {
 
   const suspendMutation = useSuspendUser();
   const reactivateMutation = useReactivateUser();
+  const bulkSuspendMutation = useBulkSuspendUsers();
   const [suspendTarget, setSuspendTarget] = useState<Profile | null>(null);
   const [reactivateTarget, setReactivateTarget] = useState<Profile | null>(null);
   const [suspendReason, setSuspendReason] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkSuspendOpen, setBulkSuspendOpen] = useState(false);
 
   function resetToFirstPage<T>(setter: (value: T) => void) {
     return (value: T) => {
       setter(value);
       setPage(1);
+      setSelectedIds(new Set());
     };
+  }
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    setSelectedIds(new Set());
   }
 
   function handleSortChange(column: string) {
@@ -115,6 +125,21 @@ export function UsersPage() {
       },
       onError: () => toast.error(t('users.mutationError')),
     });
+  }
+
+  function confirmBulkSuspend() {
+    bulkSuspendMutation.mutate(
+      { userIds: Array.from(selectedIds), reason: suspendReason },
+      {
+        onSuccess: () => {
+          toast.success(t('users.bulk.suspendSuccess'));
+          setBulkSuspendOpen(false);
+          setSelectedIds(new Set());
+          setSuspendReason('');
+        },
+        onError: () => toast.error(t('users.mutationError')),
+      },
+    );
   }
 
   const columns: DataTableColumn<Profile>[] = [
@@ -169,6 +194,37 @@ export function UsersPage() {
   ];
 
   const stats = statsQuery.data;
+  const rows = usersQuery.data?.rows ?? [];
+  const selectedRows = rows.filter((user) => selectedIds.has(user.id));
+  const canBulkSuspend =
+    selectedRows.length > 0 && selectedRows.every((user) => user.status !== 'SUSPENDED');
+
+  const bulkActionsBar = (
+    <>
+      <span className="text-sm font-medium text-foreground">
+        {t('users.bulk.selectedCount', { count: selectedIds.size })}
+      </span>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={!canBulkSuspend}
+        onClick={() => setBulkSuspendOpen(true)}
+      >
+        {t('users.bulk.suspend')}
+      </Button>
+      {!canBulkSuspend && (
+        <span className="text-xs text-muted-foreground">{t('users.bulk.ineligibleNote')}</span>
+      )}
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ms-auto"
+        onClick={() => setSelectedIds(new Set())}
+      >
+        {t('common.clearSelection')}
+      </Button>
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -252,18 +308,21 @@ export function UsersPage() {
         <>
           <DataTable
             columns={columns}
-            rows={usersQuery.data?.rows ?? []}
+            rows={rows}
             getRowId={(user) => user.id}
             onRowClick={(user) => navigate(`/users/${user.id}`)}
             sort={toDataTableSort(sort)}
             onSortChange={handleSortChange}
             isLoading={usersQuery.isPending}
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            bulkActionsBar={bulkActionsBar}
           />
           <PaginationBar
             page={page}
             pageSize={PAGE_SIZE}
             totalCount={usersQuery.data?.totalCount ?? 0}
-            onPageChange={setPage}
+            onPageChange={handlePageChange}
           />
         </>
       )}
@@ -300,6 +359,26 @@ export function UsersPage() {
         description={t('users.reactivate.description')}
         confirmLabel={t('users.reactivate.confirm')}
         loading={reactivateMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={bulkSuspendOpen}
+        onClose={() => {
+          setBulkSuspendOpen(false);
+          setSuspendReason('');
+        }}
+        onConfirm={confirmBulkSuspend}
+        title={t('users.bulk.suspendTitle', { count: selectedIds.size })}
+        description={t('users.suspend.description')}
+        confirmLabel={t('users.suspend.confirm')}
+        variant="destructive"
+        loading={bulkSuspendMutation.isPending}
+        reason={{
+          value: suspendReason,
+          onChange: setSuspendReason,
+          label: t('users.suspend.reasonLabel'),
+          required: true,
+        }}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import type {
   DealerAnalytics,
   KpiSummary,
   ReportAnalytics,
+  RevenueAnalytics,
   ShowroomAnalytics,
   UserAnalytics,
   VehicleAnalytics,
@@ -30,7 +31,8 @@ async function callAnalyticsRpc<T>(
     | 'analytics_car_request_stats'
     | 'analytics_report_stats'
     | 'analytics_activity_stats'
-    | 'analytics_kpi_summary',
+    | 'analytics_kpi_summary'
+    | 'analytics_revenue_stats',
   dateFrom: Date,
   dateTo: Date,
 ): Promise<T> {
@@ -88,6 +90,11 @@ export async function getActivityAnalytics(
 
 export async function getKpiSummary(dateFrom: Date, dateTo: Date): Promise<KpiSummary> {
   return callAnalyticsRpc<KpiSummary>('analytics_kpi_summary', dateFrom, dateTo);
+}
+
+/** SUPER_ADMIN-only (see 20260816092700_admin_billing_and_moderation.sql) -- unlike every other analytics_*_stats() RPC, which just needs is_admin(). */
+export async function getRevenueAnalytics(dateFrom: Date, dateTo: Date): Promise<RevenueAnalytics> {
+  return callAnalyticsRpc<RevenueAnalytics>('analytics_revenue_stats', dateFrom, dateTo);
 }
 
 /**

@@ -14,6 +14,8 @@ export interface DashboardStats {
   unassignedReports: number;
   pendingAppointments: number;
   appointmentConflicts: number;
+  activeSubscriptions: number;
+  openCarRequests: number;
 }
 
 /**
@@ -35,6 +37,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     unassignedReports,
     pendingAppointments,
     appointmentConflicts,
+    activeSubscriptions,
+    openCarRequests,
   ] = await Promise.all([
     supabase.from('profiles').select('*', { count: 'exact', head: true }),
     supabase.from('dealers').select('*', { count: 'exact', head: true }),
@@ -53,6 +57,14 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       .select('*', { count: 'exact', head: true })
       .eq('status', 'PENDING'),
     getAppointmentConflictCount(),
+    supabase
+      .from('subscriptions')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'ACTIVE'),
+    supabase
+      .from('car_requests')
+      .select('*', { count: 'exact', head: true })
+      .in('status', ['OPEN', 'MATCHING', 'RESPONSES_AVAILABLE']),
   ]);
 
   for (const result of [
@@ -66,6 +78,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     criticalReports,
     unassignedReports,
     pendingAppointments,
+    activeSubscriptions,
+    openCarRequests,
   ]) {
     if (result.error) throw toAppError(result.error);
   }
@@ -82,5 +96,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     unassignedReports: unassignedReports.count ?? 0,
     pendingAppointments: pendingAppointments.count ?? 0,
     appointmentConflicts,
+    activeSubscriptions: activeSubscriptions.count ?? 0,
+    openCarRequests: openCarRequests.count ?? 0,
   };
 }
