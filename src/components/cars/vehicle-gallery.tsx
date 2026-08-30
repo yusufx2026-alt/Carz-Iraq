@@ -21,6 +21,12 @@ import type { CarImage } from '@/types/car';
 import { Text } from '../ui/text';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
+// Screen (the shared route wrapper) already applies px-4, so the gallery's
+// available width is the screen width minus that padding -- no extra inset
+// margin is added here, keeping it flush with the rest of the page content.
+const CARD_WIDTH = SCREEN_WIDTH - 32;
+const CARD_HEIGHT = Math.round(CARD_WIDTH * (9 / 16));
+const MAX_DOTS = 8;
 
 export interface VehicleGalleryProps {
   images: CarImage[];
@@ -35,6 +41,9 @@ export interface VehicleGalleryProps {
  * maximumZoomScale rather than a gesture library: no pinch-zoom dependency
  * exists anywhere in this app, and RN's built-in zoomable ScrollView needs
  * none for a single-image lightbox.
+ *
+ * Rendered as an inset, rounded card (not edge-to-edge) so it reads as a
+ * compact modern gallery rather than a dominant full-bleed banner.
  */
 export function VehicleGallery({ images, overlayActions }: VehicleGalleryProps) {
   const { t } = useTranslation();
@@ -45,9 +54,9 @@ export function VehicleGallery({ images, overlayActions }: VehicleGalleryProps) 
 
   if (images.length === 0) {
     return (
-      <View className="-mx-4 aspect-[16/10] bg-muted">
+      <View style={{ height: CARD_HEIGHT }} className="overflow-hidden rounded-3xl bg-muted">
         {overlayActions && (
-          <View className="absolute flex-row gap-2" style={{ top: 16, insetInlineEnd: 16 }}>
+          <View className="absolute flex-row gap-2" style={{ top: 12, insetInlineEnd: 12 }}>
             {overlayActions}
           </View>
         )}
@@ -56,77 +65,102 @@ export function VehicleGallery({ images, overlayActions }: VehicleGalleryProps) 
   }
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const index = Math.round(event.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+    const index = Math.round(event.nativeEvent.contentOffset.x / CARD_WIDTH);
     setActiveIndex(index);
   };
 
   return (
-    <View className="-mx-4">
-      <Pressable onPress={() => setFullscreenVisible(true)} accessibilityRole="imagebutton">
-        <FlatList
-          data={images}
-          keyExtractor={(image) => image.id}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handleScroll}
-          getItemLayout={(_data, index) => ({
-            length: SCREEN_WIDTH,
-            offset: SCREEN_WIDTH * index,
-            index,
-          })}
-          renderItem={({ item }) => (
-            <View style={{ width: SCREEN_WIDTH }} className="aspect-[16/10] bg-muted">
-              <Image
-                source={{ uri: getPublicUrl('car-images', item.storage_path) }}
-                style={{ flex: 1 }}
-                contentFit="cover"
-              />
-            </View>
-          )}
-        />
-        {images.length > 1 && (
-          <View className="absolute bottom-3 self-center rounded-full bg-black/60 px-3 py-1">
-            <Text className="text-xs font-medium text-white">
-              {activeIndex + 1} / {images.length}
-            </Text>
-          </View>
-        )}
-      </Pressable>
-
-      {overlayActions && (
-        <View className="absolute flex-row gap-2" style={{ top: 16, insetInlineEnd: 16 }}>
-          {overlayActions}
-        </View>
-      )}
-
-      {images.length > 1 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-2 px-4 pt-2"
-        >
-          {images.map((image, index) => (
-            <Pressable
-              key={image.id}
-              onPress={() => setActiveIndex(index)}
-              accessibilityRole="button"
-              accessibilityLabel={t('car.photo', { number: index + 1 })}
-            >
+    <>
+      <View style={{ width: CARD_WIDTH }}>
+        <Pressable onPress={() => setFullscreenVisible(true)} accessibilityRole="imagebutton">
+          <FlatList
+            data={images}
+            keyExtractor={(image) => image.id}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={handleScroll}
+            getItemLayout={(_data, index) => ({
+              length: CARD_WIDTH,
+              offset: CARD_WIDTH * index,
+              index,
+            })}
+            renderItem={({ item }) => (
               <View
-                className="h-14 w-14 overflow-hidden rounded-md border-2 bg-muted"
-                style={{ borderColor: index === activeIndex ? foregroundColor : 'transparent' }}
+                style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}
+                className="overflow-hidden rounded-3xl bg-muted"
               >
                 <Image
-                  source={{ uri: getPublicUrl('car-images', image.storage_path) }}
+                  source={{ uri: getPublicUrl('car-images', item.storage_path) }}
                   style={{ flex: 1 }}
                   contentFit="cover"
                 />
               </View>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
+            )}
+          />
+
+          {images.length > 1 && (
+            <View
+              className="absolute rounded-full bg-black/55 px-2.5 py-1"
+              style={{ bottom: 10, insetInlineEnd: 10 }}
+            >
+              <Text className="text-[11px] font-semibold text-white">
+                {activeIndex + 1}/{images.length}
+              </Text>
+            </View>
+          )}
+
+          {images.length > 1 && images.length <= MAX_DOTS && (
+            <View
+              className="absolute inset-x-0 flex-row items-center justify-center gap-1.5"
+              style={{ bottom: 12 }}
+            >
+              {images.map((image, index) => (
+                <View
+                  key={image.id}
+                  className={`h-1.5 rounded-full ${
+                    index === activeIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/50'
+                  }`}
+                />
+              ))}
+            </View>
+          )}
+        </Pressable>
+
+        {overlayActions && (
+          <View className="absolute flex-row gap-2" style={{ top: 12, insetInlineEnd: 12 }}>
+            {overlayActions}
+          </View>
+        )}
+
+        {images.length > 1 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerClassName="gap-2 pt-2.5"
+          >
+            {images.map((image, index) => (
+              <Pressable
+                key={image.id}
+                onPress={() => setActiveIndex(index)}
+                accessibilityRole="button"
+                accessibilityLabel={t('car.photo', { number: index + 1 })}
+              >
+                <View
+                  className="h-11 w-11 overflow-hidden rounded-xl border-2 bg-muted"
+                  style={{ borderColor: index === activeIndex ? foregroundColor : 'transparent' }}
+                >
+                  <Image
+                    source={{ uri: getPublicUrl('car-images', image.storage_path) }}
+                    style={{ flex: 1 }}
+                    contentFit="cover"
+                  />
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        )}
+      </View>
 
       <Modal
         visible={fullscreenVisible}
@@ -169,6 +203,6 @@ export function VehicleGallery({ images, overlayActions }: VehicleGalleryProps) 
           </ScrollView>
         </View>
       </Modal>
-    </View>
+    </>
   );
 }
